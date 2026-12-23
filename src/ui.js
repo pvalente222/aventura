@@ -49,9 +49,9 @@
     els.lvl.textContent = s.name + ' · Nível ' + s.level;
     var area = G.data.lore.areas[s.mapId];
     els.area.textContent = area ? area.name : '';
-    els.gold.textContent = '🪙 ' + s.gold;
+    if (els.gold._v !== s.gold) els.gold.textContent = '🪙 ' + (els.gold._v = s.gold);
     var g = '🎯 ' + objective();
-    if (goal.textContent !== g) goal.textContent = g;
+    if (goal._v !== g) goal.textContent = goal._v = g;
     drawPowers();
   }
 

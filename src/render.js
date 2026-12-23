@@ -502,7 +502,8 @@
     if (!p) return;
     ctx.font = 'bold ' + (size || 12) + 'px system-ui,sans-serif';
     ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,5,20,.85)';
-    ctx.strokeText(t, p[0], p[1]); ctx.fillStyle = col || '#fff'; ctx.fillText(t, p[0], p[1]);
+    ctx.fillStyle = col || '#fff';
+    G.icons.draw(ctx, t, p[0], p[1], size || 12);
   }
   function hpbar(x, y, z, k, w) {
     if (G.cut && G.cut.active()) return;
