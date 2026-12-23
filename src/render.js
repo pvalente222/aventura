@@ -497,6 +497,7 @@
     return [(px * 0.5 + 0.5) * ov.clientWidth, (0.5 - py * 0.5) * ov.clientHeight];
   }
   function label(t, x, y, z, col, size) {
+    if (G.cut && G.cut.active()) return;
     var p = project(x, y, z);
     if (!p) return;
     ctx.font = 'bold ' + (size || 12) + 'px system-ui,sans-serif';
@@ -504,6 +505,7 @@
     ctx.strokeText(t, p[0], p[1]); ctx.fillStyle = col || '#fff'; ctx.fillText(t, p[0], p[1]);
   }
   function hpbar(x, y, z, k, w) {
+    if (G.cut && G.cut.active()) return;
     var p = project(x, y, z);
     if (!p) return;
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(p[0] - w / 2 - 1, p[1] - 1, w + 2, 7);
@@ -571,7 +573,13 @@
     shake = Math.max(0, shake - dt * 3);
     var jx = Math.sin(clock * 70) * shake * 0.15;
     var at = [s.x + jx, 0.4, s.y + (asp < 1 ? 1 : 0.2)];
-    var H = begin(th, [at[0], at[1] + dist * 0.79, at[2] + dist * 0.62], at, 0.72);
+    var eye = [at[0], at[1] + dist * 0.79, at[2] + dist * 0.62], cine = G.cut && G.cut.cam();
+    if (cine) {
+      var cd = cine.dist * (asp < 1 ? 1.25 : 1);
+      at = [cine.x, cine.y, cine.z];
+      eye = [at[0] + Math.sin(cine.yaw) * cd * 0.8, at[1] + cd * 0.55, at[2] + Math.cos(cine.yaw) * cd * 0.8];
+    }
+    var H = begin(th, eye, at, 0.72);
     gl.uniform3fv(loc.hero, [s.x, 0.7, s.y]);
     put(world, trs(0, 0, 0), [1, 1, 1]);
 
@@ -676,7 +684,7 @@
     });
     if (Math.random() < dt * 7) spark(s.x + (Math.random() - 0.5) * 11, 0.3 + Math.random(), s.y + (Math.random() - 0.5) * 11, th.mote, 1, 0.12, 0.16, 0.25, 3);
     drawParts(dt, H);
-    minimap(s, map);
+    if (!cine) minimap(s, map);
   }
 
   var mini = null, miniId = '';

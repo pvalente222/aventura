@@ -127,3 +127,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .layer:not(.title){z-index:7}
 
 .btn.update{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:99;background:#ffd166;color:#241a05;box-shadow:0 6px 24px #0008;white-space:nowrap}
+
+/* cutscenes */
+.cinema{position:absolute;inset:0;z-index:20;cursor:pointer;-webkit-user-select:none;user-select:none}
+.cinema .bar{position:absolute;left:0;right:0;height:9%;background:#000;border-radius:0;animation:cine-bar .6s ease}
+.cinema .bar.top{top:0}.cinema .bar.bottom{bottom:0}
+@keyframes cine-bar{from{height:0}}
+.cine-text{position:absolute;left:12px;right:12px;bottom:calc(9% + 12px);max-width:640px;margin:0 auto;padding:14px 16px 10px;border-radius:18px;background:linear-gradient(#1c1440ee,#0e0a22f2);border:2px solid #ffd16688;box-shadow:0 12px 40px #000a}
+.cine-text b{display:inline-block;margin-bottom:6px;padding:3px 12px;border-radius:20px;background:#ffd166;color:#2a1a00;font-size:13px}
+.cine-text p{margin:0;font-size:17px;line-height:1.45;min-height:50px}
+.cine-text small{display:block;text-align:right;opacity:.55;font-size:11px}
+.cine-text.boss{border-color:#ff4d6e}.cine-text.boss b{background:#ff4d6e;color:#fff}
+.cine-text.hero b{background:#7ad7ff}
+.cinema .skip{position:absolute;right:12px;top:calc(9% + 10px);min-height:34px;padding:6px 14px;background:#0009;border:1px solid #fff5}
+#app.cine .hud,#app.cine .goal,#app.cine .controls,#app.cine .burger,#app.cine .toasts,#app.cine .levelup{visibility:hidden}
+@media (orientation:landscape) and (max-height:600px){.cinema .bar{height:7%}.cine-text{bottom:calc(7% + 6px);padding:8px 14px 6px}.cine-text p{font-size:15px;min-height:42px}.cinema .skip{top:calc(7% + 6px)}}

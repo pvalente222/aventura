@@ -223,7 +223,8 @@
     var id = pendingEnding;
     pendingEnding = false;
     G.save();
-    showDialog(G.data.lore.title, G.data.lore.bossScenes[id]);
+    if (G.cut) { pause(); G.cut.defeat(id, resume); }
+    else showDialog(G.data.lore.title, G.data.lore.bossScenes[id]);
   }
 
   function move(dt) {

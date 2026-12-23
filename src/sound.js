@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, ac = null, out = null, musicT = null, step = 0;
-  var prefs = { sfx: true, music: true };
+  var prefs = { sfx: true, music: true, voz: true };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem('aurora.som'))); } catch (e) { /* padrão */ }
 
   function start() {

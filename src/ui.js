@@ -143,9 +143,11 @@
     if (dialogEl) dialogEl.remove();
     var i = 0, d = dialogEl = el('div', 'card dialog', null, app);
     el('h3', null, title, d);
-    var p = el('p', null, lines[0] || '', d);
+    var p = el('p', null, lines[0] || '', d), voz = G.voice.npc(title);
+    G.voice.say(lines[0] || '', voz);
     var b = btn('Continuar ▶', function () {
-      if (++i < lines.length) { p.textContent = lines[i]; return; }
+      if (++i < lines.length) { p.textContent = lines[i]; G.voice.say(lines[i], voz); return; }
+      G.voice.stop();
       d.remove();
       dialogEl = null;
       if (done) done();
@@ -396,7 +398,7 @@
       'Leve até 3 pets no squad. Monte em Pets.'
     ].forEach(function (t) { el('div', 'card', t, c); });
     var snd = el('div', 'card row', null, c);
-    [['sfx', '🔊 Efeitos'], ['music', '🎵 Música']].forEach(function (x) {
+    [['sfx', '🔊 Efeitos'], ['music', '🎵 Música'], ['voz', '🗣️ Voz']].forEach(function (x) {
       var b = btn(x[1] + (G.sound.prefs[x[0]] ? ': sim' : ': não'), function () { b.textContent = x[1] + (G.sound.toggle(x[0]) ? ': sim' : ': não'); }, snd);
     });
     btn('📲 Instalar no celular', install, c);
@@ -445,7 +447,7 @@
           G.save();
           play();
           G.engine.pause();
-          dialog(G.data.lore.title, G.data.lore.intro, G.engine.resume);
+          G.cut.intro(G.engine.resume);
         });
       }, t);
     });
