@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "saves": { "$uid": { ".read": "auth.uid === $uid", ".write": "auth.uid === $uid", ".validate": "newData.hasChildren(['json'])", "json": { ".validate": "newData.isString() && newData.val().length < 60000" } } },
+    "ranking": { ".read": "auth != null", ".indexOn": ["score"], "$uid": { ".write": "auth.uid === $uid",
+      ".validate": "newData.hasChildren(['name','level','score'])", "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+      "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30" }, "score": { ".validate": "newData.isNumber()" },
+      "wins": { ".validate": "newData.isNumber()" }, "clan": { ".validate": "newData.isString() && newData.val().length <= 16" }, "$other": { ".validate": false } } },
+    "presence": { ".read": "auth != null", "$uid": { ".write": "auth.uid === $uid", "name": { ".validate": "newData.isString() && newData.val().length <= 20" } } },
+    "chat": { ".read": "auth != null", "$id": { ".write": "auth != null && !data.exists()",
+      ".validate": "newData.hasChildren(['uid','name','text','ts']) && newData.child('uid').val() === auth.uid && newData.child('name').val().length <= 20 && newData.child('text').val().length <= 200" } },
+    "clans": { ".read": "auth != null", "$clan": { ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && !newData.exists()))",
+      ".validate": "newData.hasChildren(['name','owner']) && newData.child('name').val().length <= 16" } },
+    "members": { ".read": "auth != null", "$clan": { "$uid": { ".write": "auth.uid === $uid", ".validate": "newData.child('name').val().length <= 20" } } },
+    "userClan": { "$uid": { ".read": "auth.uid === $uid", ".write": "auth.uid === $uid" } },
+    "clanChat": { "$clan": { ".read": "auth != null && root.child('members').child($clan).child(auth.uid).exists()",
+      "$id": { ".write": "auth != null && !data.exists() && root.child('members').child($clan).child(auth.uid).exists()",
+        ".validate": "newData.child('uid').val() === auth.uid && newData.child('name').val().length <= 20 && newData.child('text').val().length <= 200" } } },
+    "duel": { "$to": { ".read": "auth.uid === $to", ".write": "auth.uid === $to",
+      "$id": { ".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid", ".validate": "newData.child('json').isString() && newData.child('json').val().length < 2000" } } }
+  }
+}

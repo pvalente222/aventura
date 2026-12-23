@@ -152,8 +152,8 @@
 
   /* ---------- humanoide (herói e NPCs) ---------- */
   function human(base, h, walk, atk) {
-    var fem = h.body === 'f', armor = h.outfit === 1, skin = h.skin, cloth = h.cloth;
-    var trim = armor ? '#d9dee8' : '#f2d38a', legc = armor ? '#59606e' : (fem ? skin : '#4a3b33');
+    var o = h.outfit, fem = h.body === 'f', armor = o === 1 || o === 4, skin = h.skin, cloth = h.cloth;
+    var trim = o === 4 ? '#ffd84a' : armor ? '#d9dee8' : o === 3 ? '#c23b4e' : '#f2d38a', legc = o === 3 ? '#22222e' : armor ? '#59606e' : (fem ? skin : '#4a3b33');
     var sw = Math.sin(walk) * 0.7, bob = Math.abs(Math.cos(walk)) * 0.04;
     [-1, 1].forEach(function (s) {
       var leg = J(base, s * 0.11, 0.42, 0, s * sw, 0, 0);
@@ -162,11 +162,15 @@
     });
     var b = J(base, 0, bob, 0);
     P(b, 'taper', 0, 0.63, 0, fem ? 0.4 : 0.46, 0.44, fem ? 0.3 : 0.32, cloth);
-    if (fem && !armor) P(b, 'taper', 0, 0.43, 0, 0.58, 0.3, 0.5, cloth);
+    if (o === 2) P(b, 'taper', 0, 0.38, 0, 0.62, 0.52, 0.54, cloth);
+    else if (fem && !armor && o !== 3) P(b, 'taper', 0, 0.43, 0, 0.58, 0.3, 0.5, cloth);
+    if (o === 2) for (var st2 = 0; st2 < 3; st2++) P(b, 'ball', (st2 - 1) * 0.13, 0.36 + (st2 % 2) * 0.1, 0.25 - Math.abs(st2 - 1) * 0.03, 0.06, 0.06, 0.04, '#ffe36b', { e: 1 });
+    if (o === 3) P(b, 'box', 0.2, 0.7, -0.2, 0.08, 0.66, 0.08, '#c23b4e', { rz: 0.6 });
+    if (o === 4) P(b, 'box', 0, 0.58, -0.24, 0.52, 0.72, 0.04, '#7a1f8a', { rx: 0.2 + Math.abs(sw) * 0.25 });
     P(b, 'cyl', 0, 0.47, 0, fem ? 0.43 : 0.45, 0.07, 0.34, armor ? '#c9a23a' : '#6b4226');
     if (armor) {
       P(b, 'box', 0, 0.68, 0.13, 0.26, 0.26, 0.08, trim);
-      P(b, 'box', 0, 0.62, -0.2, 0.4, 0.55, 0.04, '#9c2f3c', { rx: 0.18 + Math.abs(sw) * 0.25 });
+      P(b, 'box', 0, 0.62, -0.2, 0.4, 0.55, 0.04, o === 4 ? '#7a1f8a' : '#9c2f3c', { rx: 0.18 + Math.abs(sw) * 0.25 });
     } else P(b, 'box', 0, 0.68, 0.15, 0.07, 0.3, 0.05, trim);
     [-1, 1].forEach(function (s) {
       var rx = -s * sw * 0.8;
@@ -184,8 +188,9 @@
     P(hd, 'ball', 0, 0, 0, 0.46, 0.46, 0.44, skin);
     [-1, 1].forEach(function (s) {
       P(hd, 'ball', s * 0.085, 0.01, 0.2, 0.07, 0.085, 0.04, '#ffffff', { e: 0.3 });
-      P(hd, 'ball', s * 0.085, 0.005, 0.222, 0.042, 0.058, 0.02, '#2a1d18');
+      P(hd, 'ball', s * 0.085, 0.005, 0.222, 0.042, 0.058, 0.02, h.eyes || '#2a1d18');
     });
+    if (o === 3) P(hd, 'ball', 0, -0.1, 0.02, 0.475, 0.22, 0.455, cloth);
     P(hd, 'box', 0, -0.11, 0.205, 0.09, 0.022, 0.02, '#9c4a44');
     var hc = h.hair, st = h.style;
     if (st !== 4) {
@@ -197,6 +202,14 @@
     if (st === 3) for (var i = 0; i < 9; i++) { var a = i * 0.7; P(hd, 'ball', Math.sin(a) * 0.21, 0.14 + (i % 3) * 0.05, Math.cos(a) * 0.17 - 0.06, 0.2, 0.2, 0.2, hc); }
     if (st === 4) for (var k = -3; k <= 3; k++) P(hd, 'cone', 0, 0.26 - Math.abs(k) * 0.025, k * 0.06, 0.09, 0.2, 0.09, hc, { rx: k * 0.2 });
     if (h.crown) for (var c = 0; c < 6; c++) P(hd, 'cone', Math.sin(c * 1.047) * 0.17, 0.33, Math.cos(c * 1.047) * 0.17, 0.08, 0.2, 0.08, h.crown, { e: 0.4 });
+    var ac = h.acc;
+    if (ac === 1) for (var q = 0; q < 6; q++) P(hd, 'cone', Math.sin(q * 1.047) * 0.17, 0.33, Math.cos(q * 1.047) * 0.17, 0.08, 0.18, 0.08, '#ffd84a', { e: 0.4 });
+    if (ac === 2) { P(hd, 'cyl', 0, 0.2, 0, 0.66, 0.04, 0.66, cloth); P(hd, 'cone', 0, 0.46, 0, 0.42, 0.52, 0.42, cloth, { rx: -0.15 }); P(hd, 'ball', 0, 0.72, -0.05, 0.09, 0.09, 0.09, '#ffe36b', { e: 1 }); }
+    if (ac === 3) [-1, 1].forEach(function (k) { P(hd, 'cone', k * 0.16, 0.34, 0, 0.17, 0.24, 0.1, h.hair, { rz: -k * 0.3 }); P(hd, 'cone', k * 0.16, 0.33, 0.04, 0.09, 0.15, 0.05, '#ff9ac0', { rz: -k * 0.3 }); });
+    if (ac === 4) { P(hd, 'cyl', 0, 0.13, 0, 0.5, 0.07, 0.48, '#e0303f'); P(hd, 'box', 0.08, 0.06, -0.29, 0.07, 0.26, 0.03, '#e0303f', { rx: 0.4, rz: 0.3 }); }
+    if (ac === 5) { [-1, 1].forEach(function (k) { P(hd, 'box', k * 0.09, 0.01, 0.245, 0.14, 0.11, 0.012, '#8fe8ff', { a: 0.45, e: 0.6 }); P(hd, 'box', k * 0.09, 0.07, 0.25, 0.15, 0.022, 0.018, '#20242e'); }); P(hd, 'box', 0, 0.05, 0.25, 0.05, 0.018, 0.018, '#20242e'); }
+    if (ac === 6) [-1, 1].forEach(function (k) { var wg = J(b, k * 0.1, 0.78, -0.2, 0, k * (0.5 + Math.sin(clock * 4) * 0.3), 0); P(wg, 'ball', k * 0.32, 0.1, -0.04, 0.6, 0.34, 0.04, '#e8f6ff', { a: 0.85, e: 0.5, rz: k * 0.4 }); P(wg, 'ball', k * 0.24, -0.14, -0.04, 0.42, 0.24, 0.04, '#bfe4ff', { a: 0.8, e: 0.5, rz: -k * 0.3 }); });
+    if (ac === 7) { P(hd, 'ball', 0, 0.36, 0, 0.3, 0.05, 0.3, '#ffe36b', { e: 1, a: 0.9 }); P(hd, 'ball', 0, 0.36, 0, 0.18, 0.06, 0.18, '#fff8d0', { e: 1, a: 0.6 }); }
     if (h.hat) { P(hd, 'cyl', 0, 0.2, 0, 0.66, 0.04, 0.66, h.hat); P(hd, 'cone', 0, 0.45, 0, 0.42, 0.5, 0.42, h.hat, { rx: -0.15 }); }
   }
 
@@ -673,7 +686,7 @@
       var col = { '#': '#3a3444', T: '#1f5a2c', R: '#77707f', '~': '#2f8fd0', L: '#ff6a1c', d: th.path };
       for (var y = 0; y < map.h; y++) for (var x = 0; x < map.w; x++) { m.fillStyle = col[map.tiles[y][x]] || th.g[0]; m.fillRect(x * k, y * k, k, k); }
     }
-    var vw = ov.clientWidth, sc = Math.min(1.15, vw / 700 + 0.25), w = mini.width * sc, h = mini.height * sc;
+    var vw = ov.clientWidth, sc = vw > ov.clientHeight && ov.clientHeight < 600 ? 0.72 : Math.min(1.15, vw / 700 + 0.25), w = mini.width * sc, h = mini.height * sc;
     var ox = vw - w - 8, oy = vw > ov.clientHeight ? 52 : 150;
     ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(mini, ox, oy, w, h); ctx.globalAlpha = 1;
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, w, h);
@@ -687,10 +700,10 @@
   }
 
   /* imagem de capa: heróis, pets e o dragão ao amanhecer */
-  function cover() {
+  function cover(icon) {
     if (!ok && !setup()) return;
     clock = 1.3;
-    begin({ sky: '#f39a6b', fog: '#c97a8a', sun: [0.85, 0.62, 0.4], amb: [0.62, 0.55, 0.75] }, [0, 2.6, 7.2], [0, 1.35, 0], 0.62);
+    begin({ sky: '#f39a6b', fog: '#c97a8a', sun: [0.85, 0.62, 0.4], amb: [0.62, 0.55, 0.75] }, icon ? [0, 1.9, 4.6] : [0, 2.6, 7.2], icon ? [0, 1.05, 0.6] : [0, 1.35, 0], 0.62);
     put(mesh.ball, trs(0, 1.6, -9, 0, 0, 0, 6), color('#ffd56a'), { e: 1 });
     put(mesh.ball, trs(0, -3.2, -0.5, 0, 0, 0, 16, 6.4, 8), color('#4a8a52'));
     for (var i = 0; i < 14; i++) { var x = (i - 6.5) * 1.05, z = -3 - (i % 3); if (Math.abs(x) < 1.6) continue; for (var j = 0; j < 3; j++) put(mesh.cone, trs(x, 0.3 + j * 0.45, z, 0, 0, 0, 1.2 - j * 0.3, 0.9, 1.2 - j * 0.3), color(j % 2 ? '#2e7d4e' : '#236a44')); }

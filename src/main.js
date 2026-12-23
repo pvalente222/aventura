@@ -19,7 +19,7 @@
     booted = true;
     run('ui', 'init');
     run('shop', 'init');
-    run('chat', 'init');
+    run('online', 'init');
     run('arena', 'init');
     run('ui', 'showTitle');
   }

@@ -1,6 +1,6 @@
 /* gera o index.html a partir de src/  (uso: node build.js) */
 const fs = require('fs');
-const order = 'core cloud lore progression monsters maps shop render pets combat loot engine ui admin chat arena main'.split(' ');
+const order = 'core sound cloud lore progression monsters maps shop render pets combat loot engine ui admin online arena main'.split(' ');
 const css = fs.readFileSync('src/style.css', 'utf8');
 fs.writeFileSync('index.html', `<!doctype html>
 <html lang="pt-BR">
@@ -15,7 +15,9 @@ fs.writeFileSync('index.html', `<!doctype html>
 <title>A Última Aurora</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>${css}</style>
 <div id="app"></div>
+<script src="firebase-config.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
 ` + order.map(f => `<script>\n${fs.readFileSync('src/' + f + '.js', 'utf8').replace(/<\/script/gi, '<\\/script')}\n</script>`).join('\n'));

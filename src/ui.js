@@ -81,7 +81,7 @@
       s.powers.slice(0, 5).forEach(function (id) {
         var p = G.data.powers[id];
         if (!p) return;
-        var b = action(p.emoji, p.name.split(' ')[0], function () { G.combat.cast(id); });
+        var b = action(p.emoji, p.name.split(' ')[0], function () { if (G.combat.cast(id)) G.sound.play('spell'); });
         b.classList.add('pw');
         b.dataset.id = id;
       });
@@ -261,6 +261,7 @@
   function reward(title, list) {
     var old = app.querySelector('.reward');
     if (old) old.remove();
+    G.sound.play('chest');
     var box = el('div', 'card reward', null, app);
     el('div', 'big-emoji', '🎁', box);
     el('h3', null, title, box);
@@ -276,6 +277,16 @@
     d.requestFullscreen().then(function () {
       if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
     }).catch(function () { toast('Vire o celular para jogar deitado.'); });
+  }
+
+  var installEvent = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvent = e; });
+  function standalone() { return window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && !document.fullscreenElement || navigator.standalone; }
+  function install() {
+    if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+    var ios = /iphone|ipad/i.test(navigator.userAgent);
+    dialog('Instalar no celular', [ios ? 'No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".'
+      : 'No Chrome, toque nos três pontinhos ⋮ e depois em "Instalar app" ou "Adicionar à tela inicial".']);
   }
 
   /* levar o progresso de um endereço para outro */
@@ -348,11 +359,13 @@
       });
     }
     group('Personagem', [['Masculino', 'm'], ['Feminino', 'f']], 'body');
-    group('Roupa', [['Aventura', 0], ['Armadura', 1]], 'outfit');
+    group('Roupa', [['Aventura', 0], ['Armadura', 1], ['Mago', 2], ['Ninja', 3], ['Realeza', 4]], 'outfit');
+    group('Acessório', [['Nenhum', 0], ['👑 Coroa', 1], ['🎩 Chapéu', 2], ['🐱 Orelhas', 3], ['🎀 Faixa', 4], ['👓 Óculos', 5], ['🦋 Asas', 6], ['😇 Auréola', 7]], 'acc');
+    group('Cor dos olhos', [['castanho', '#2a1d18'], ['azul', '#1f6fd4'], ['verde', '#1f8a4a'], ['mel', '#a86a18'], ['roxo', '#7a3fd0'], ['vermelho', '#c2203a']], 'eyes', true);
     group('Cabelo', [['Curto', 0], ['Longo', 1], ['Rabo', 2], ['Cacheado', 3], ['Moicano', 4]], 'style');
-    group('Cor do cabelo', [['preto', '#17120f'], ['castanho', '#4a2c1a'], ['loiro', '#e3b64f'], ['ruivo', '#b8431f'], ['branco', '#e9e9ee'], ['azul', '#3b7ee0'], ['rosa', '#e968a8']], 'hair', true);
+    group('Cor do cabelo', [['preto', '#17120f'], ['castanho', '#4a2c1a'], ['loiro', '#e3b64f'], ['ruivo', '#b8431f'], ['branco', '#e9e9ee'], ['azul', '#3b7ee0'], ['rosa', '#e968a8'], ['verde', '#3fbf6a'], ['roxo', '#8a4fe0'], ['turquesa', '#2fd0c4']], 'hair', true);
     group('Cor da pele', [['1', '#ffdfc4'], ['2', '#f0c4a0'], ['3', '#e8b791'], ['4', '#c98d65'], ['5', '#a5673f'], ['6', '#7a4a2c'], ['7', '#4f2f1f']], 'skin', true);
-    group('Cor da roupa', [['azul', '#3b6fd4'], ['vermelho', '#c23b4e'], ['verde', '#2f9a62'], ['roxo', '#7b4fc9'], ['preto', '#2b2b38'], ['rosa', '#e06aa0']], 'cloth', true);
+    group('Cor da roupa', [['azul', '#3b6fd4'], ['vermelho', '#c23b4e'], ['verde', '#2f9a62'], ['roxo', '#7b4fc9'], ['preto', '#2b2b38'], ['rosa', '#e06aa0'], ['amarelo', '#e0a828'], ['branco', '#d8dbe8'], ['turquesa', '#1f9a9a'], ['laranja', '#e0702a']], 'cloth', true);
     if (!G.pets.owns(s.pet)) group('Seu primeiro pet', [['🦊 Lume', 'lume'], ['🐢 Tuga', 'tuga'], ['🦉 Nix', 'coruja']], 'pet');
     function mark() {
       form.querySelectorAll('[data-k]').forEach(function (b) {
@@ -380,6 +393,12 @@
       'Siga o objetivo 🎯 no topo: ele sempre diz o próximo passo.',
       'Leve até 3 pets no squad. Monte em Pets.'
     ].forEach(function (t) { el('div', 'card', t, c); });
+    var snd = el('div', 'card row', null, c);
+    [['sfx', '🔊 Efeitos'], ['music', '🎵 Música']].forEach(function (x) {
+      var b = btn(x[1] + (G.sound.prefs[x[0]] ? ': sim' : ': não'), function () { b.textContent = x[1] + (G.sound.toggle(x[0]) ? ': sim' : ': não'); }, snd);
+    });
+    btn('📲 Instalar no celular', install, c);
+    if (G.cloud.user) btn('Sair da conta Google', G.cloud.logout, c);
     transfer(c);
     btn('⛶ Tela cheia / deitar', fullscreen, c);
     btn('Mudar aparência', function () { closePanel(); G.engine.stop(); creator(function () { G.save(); play(); }); }, c);
@@ -398,11 +417,16 @@
     var t = el('div', 'layer title', null, app);
     el('h1', null, G.data.lore.title, t);
     el('p', null, 'Uma aventura 3D', t);
-    btn('⛶ Jogar deitado em tela cheia', fullscreen, t, 'btn ghost');
+    var extra = el('div', 'row center', null, t);
+    btn('⛶ Tela cheia', fullscreen, extra, 'btn ghost');
+    if (!standalone()) btn('📲 Instalar', install, extra, 'btn ghost');
     var wait = el('p', null, 'Carregando seu progresso…', t);
     G.cloud.ready.then(function () {
       var saved = G.load();
-      wait.textContent = G.cloud.status === 'conta' ? '☁️ Progresso salvo na sua conta do claude.ai' : '💾 Progresso salvo só neste aparelho';
+      wait.textContent = G.cloud.status === 'conta' ? '☁️ Conectado: ' + (G.cloud.user.displayName || 'conta Google') : '💾 Progresso salvo só neste aparelho';
+      if (G.cloud.configured && !G.cloud.user) btn('🔐 Entrar com Google', function () {
+        G.cloud.login().then(function () { t.remove(); showTitle(); }).catch(function () { toast('Não foi possível entrar.'); });
+      }, t, 'btn google');
       if (saved) btn('Continuar: ' + G.state.name + ' (nível ' + G.state.level + ')', function () {
         t.remove();
         if (G.pets.owns(G.state.pet)) play(); else creator(function () { G.save(); play(); });
@@ -442,7 +466,7 @@
     controls = el('div', 'controls', null, app);
     joystick(controls);
     actions = el('div', 'actions', null, controls);
-    action('⚔️', 'Atacar', function () { G.combat.attack(); });
+    action('⚔️', 'Atacar', function () { if (G.combat.attack()) G.sound.play('attack'); }).classList.add('main');
     action('✋', 'Usar', function () { G.engine.interact(); });
     action('🧪', 'Poção', function () {
       var inv = G.state.inventory;
@@ -462,6 +486,20 @@
     addPanel('loja', '🛒 Loja', function (c) { G.shop.render(c); });
     addPanel('ajuda', '❔ Ajuda', help);
     G.bus.on('toast', toast);
+    var hpWas = 0, goldWas = 0, veil = el('div', 'hurt', null, app);
+    G.bus.on('stats', function () {
+      var s = G.state;
+      if (!s) return;
+      if (s.hp < hpWas) { G.sound.play('hurt'); veil.classList.remove('on'); void veil.offsetWidth; veil.classList.add('on'); }
+      else if (s.gold > goldWas) G.sound.play('coin');
+      hpWas = s.hp; goldWas = s.gold;
+    });
+    G.bus.on('kill', function () { G.sound.play('hit'); });
+    G.bus.on('levelup', function (n) {
+      G.sound.play('level');
+      var b = el('div', 'levelup', 'NÍVEL ' + n + '!', app);
+      setTimeout(function () { b.remove(); }, 2000);
+    });
     G.bus.on('map', function (id) { G.state.flags['visit_' + id] = true; });
     G.bus.on('stats', refresh);
     G.bus.on('levelup', function () { learnPowers(); refresh(); G.render.burst(G.state.x, G.state.y, '#ffe36b'); });
