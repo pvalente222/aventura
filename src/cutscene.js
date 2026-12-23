@@ -112,7 +112,7 @@
     var m = G.data.maps[id], boss = m.lair, b = m.bossAt, s = G.state, name = bossName(boss);
     var shots = BOSS[boss].pre.map(function (l, i) {
       if (l[0] === 'hero') return shot(s.name, l[1], heroVoice(), at(s.x, s.y, 7, -0.6, 1), at(s.x, s.y, 4.8, -0.2, 1), { kind: 'hero' });
-      if (l[0] === 'boss') return shot(name, l[1], boss === 'morvan' ? 'vilao' : boss === 'rei_sombrio' ? 'velho' : 'monstro',
+      if (l[0] === 'boss') return shot(name, l[1], boss,
         at(b.x, b.y, 9, 0.5, 1.4), at(b.x, b.y, 6, 0, 1.4), { kind: 'boss', sound: 'boss', burst: { x: b.x, z: b.y, c: '#ff4d6e' } });
       return shot(l[0], l[1], l[0] === 'Lia' ? 'lia' : 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });

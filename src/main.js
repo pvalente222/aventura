@@ -24,6 +24,17 @@
     run('ui', 'showTitle');
   }
 
+  // iPhone: bloqueia o zoom por dois toques e por pinça
+  var lastTap = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now(), quick = now - lastTap < 350;
+    lastTap = now;
+    if (quick && !(e.target.closest && e.target.closest('button,input,textarea,a,.cinema'))) e.preventDefault();
+  }, { passive: false });
+  ['dblclick', 'gesturestart', 'gesturechange'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {

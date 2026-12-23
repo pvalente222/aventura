@@ -210,3 +210,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 
 .menu .btn{aspect-ratio:auto;min-height:58px;gap:2px}.menu .btn span{font-size:22px}
 .menu .close{min-height:34px}
 }
+
+/* sem zoom por toque duplo no iPhone */
+html,body,#app,#app *{touch-action:manipulation}
+#app .layer>.body,#app .menu,#app .creator .form,#app .chatlist{touch-action:pan-y}
+#app .pad,#app .round,#app .controls,#app .controls .actions{touch-action:none}
