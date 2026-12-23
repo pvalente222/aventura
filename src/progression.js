@@ -223,6 +223,7 @@
     s.flags = s.flags || {};
     if (s.flags['quest_' + quest.id] || questProgress(quest) < quest.count) return false;
     s.flags['quest_' + quest.id] = true;
+    if (G.sound) G.sound.play('mission');
     var r = quest.reward;
     s.gold += r.gold || 0;
     toast('Missão concluída: ' + quest.name);
@@ -254,6 +255,7 @@
     var b = bounties()[i];
     if (b.have < b.need) return false;
     delete G.state.bounty[i];
+    if (G.sound) G.sound.play('mission');
     G.state.gold += b.gold;
     addXp(b.xp);
     toast('Caçada concluída: +' + b.gold + ' de ouro');

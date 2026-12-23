@@ -50,6 +50,7 @@
     var id = pool[Math.floor(Math.random() * pool.length)], sp = species[id];
     if (owns(id)) { G.state.gold += 200; return sp.emoji + ' ' + sp.name + ' repetido: +200 de ouro'; }
     G.state.petsOwned.push(id);
+    if (G.sound) G.sound.play('pet');
     if (G.state.squad.length < MAX) { G.state.squad.push(id); place(); }
     return sp.emoji + ' NOVO PET: ' + sp.name + '!';
   }
@@ -62,7 +63,7 @@
   function adopt(id) {
     var s = G.state;
     if (!species[id] || !species[id].price || owns(id) || s.gold < species[id].price) return false;
-    s.gold -= species[id].price; s.petsOwned.push(id); G.save();
+    s.gold -= species[id].price; s.petsOwned.push(id); G.save(); if (G.sound) G.sound.play('pet');
     return true;
   }
   function place() {

@@ -139,6 +139,7 @@
   }
 
   function dialog(title, lines, done) {
+    G.sound.play('talk');
     if (dialogEl) dialogEl.remove();
     var i = 0, d = dialogEl = el('div', 'card dialog', null, app);
     el('h3', null, title, d);
@@ -168,6 +169,7 @@
     G.save();
   }
   function openPanel(id) {
+    G.sound.play('open');
     var p = panels[id];
     if (!p || !G.state) return;
     if (layer) layer.remove();
@@ -494,6 +496,10 @@
       else if (s.gold > goldWas) G.sound.play('coin');
       hpWas = s.hp; goldWas = s.gold;
     });
+    G.bus.on('death', function () { G.sound.play('death'); });
+    G.bus.on('boss', function () { G.sound.play('boss'); });
+    var mapWas = null;
+    G.bus.on('map', function (id) { if (mapWas && mapWas !== id) G.sound.play('portal'); mapWas = id; });
     G.bus.on('kill', function () { G.sound.play('hit'); });
     G.bus.on('levelup', function (n) {
       G.sound.play('level');

@@ -6,13 +6,17 @@
   try { Object.assign(prefs, JSON.parse(localStorage.getItem('aurora.som'))); } catch (e) { /* padrão */ }
 
   function start() {
+    // no iPhone, 'playback' faz o jogo tocar mesmo com o botão de silencioso ligado
+    try { if (navigator.audioSession) navigator.audioSession.type = prefs.sfx || prefs.music ? 'playback' : 'auto'; } catch (e) { /* navegador sem suporte */ }
     if (!ac) {
       var A = window.AudioContext || window.webkitAudioContext;
       if (!A) return;
-      ac = new A(); out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+      ac = new A(); out = ac.createGain(); out.gain.value = 1.6;
+      var comp = ac.createDynamicsCompressor(); // mais volume sem estourar o alto-falante do celular
+      out.connect(comp); comp.connect(ac.destination);
       music();
     }
-    if (ac.state === 'suspended' && !document.hidden) ac.resume();
+    if (ac.state !== 'running' && !document.hidden) ac.resume();
   }
   function tone(f, dur, type, vol, to, delay) {
     if (!ac) return;
@@ -31,6 +35,13 @@
     coin: function () { tone(988, 0.08, 'square', 0.07); tone(1319, 0.18, 'square', 0.07, null, 0.08); },
     chest: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.18, null, i * 0.09); }); },
     level: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.25, 'square', 0.08, null, i * 0.11); }); },
+    talk: function () { tone(440, 0.07, 'square', 0.07, 520); tone(560, 0.07, 'square', 0.07, 480, 0.09); tone(500, 0.09, 'square', 0.07, 620, 0.18); },
+    open: function () { tone(300, 0.14, 'triangle', 0.14, 900); },
+    portal: function () { tone(200, 0.6, 'sine', 0.22, 1200); tone(205, 0.6, 'triangle', 0.1, 1250, 0.08); },
+    mission: function () { [659, 784, 988, 1319].forEach(function (f, i) { tone(f, i === 3 ? 0.5 : 0.15, 'triangle', 0.2, null, i * 0.12); }); },
+    pet: function () { tone(700, 0.12, 'sine', 0.2, 1400); tone(900, 0.18, 'sine', 0.2, 1800, 0.14); },
+    death: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.35, 'triangle', 0.18, null, i * 0.2); }); },
+    boss: function () { [98, 98, 147, 196].forEach(function (f, i) { tone(f, 0.4, 'sawtooth', 0.14, null, i * 0.18); }); },
     msg: function () { tone(880, 0.12, 'sine', 0.15, 1100); }
   };
   function play(n) { if (prefs.sfx && SFX[n]) SFX[n](); }
@@ -48,7 +59,7 @@
     try { localStorage.setItem('aurora.som', JSON.stringify(prefs)); } catch (e) { /* sem armazenamento */ }
     return prefs[k];
   }
-  ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, start, true); });
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, start, true); });
   document.addEventListener('visibilitychange', function () { if (ac) { if (document.hidden) ac.suspend(); else ac.resume(); } });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) play('click'); }, true);
   G.sound = { play: play, toggle: toggle, prefs: prefs };
