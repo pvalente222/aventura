@@ -119,6 +119,7 @@
     s.maxMp = 30 + 5 * n;
     s.atk = Math.round((10 + 2.5 * n) * (passes.indexOf('pet') >= 0 ? 1.1 : 1));
     s.def = Math.round(3 + 1.5 * n);
+    if (G.gear) G.gear.apply(s);
     s.hp = s.hp == null ? s.maxHp : Math.min(s.hp, s.maxHp);
     s.mp = s.mp == null ? s.maxMp : Math.min(s.mp, s.maxMp);
     emit('stats');

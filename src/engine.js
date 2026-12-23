@@ -238,7 +238,7 @@
     if (!len) return;
     s.facing = { x: dx / len, y: dy / len };
     if (len > 1) { dx /= len; dy /= len; }
-    var step = SPEED * dt;
+    var step = SPEED * (s.speed || 1) * dt;
     if (fits(s.x + dx * step, s.y)) s.x += dx * step;
     if (fits(s.x, s.y + dy * step)) s.y += dy * step;
   }

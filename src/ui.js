@@ -485,6 +485,8 @@
     var fechar = btn('✕ Voltar ao jogo', function () { menu.hidden = true; G.engine.resume(); }, menu, 'btn close');
     new MutationObserver(function () { if (menu.lastChild !== fechar) menu.appendChild(fechar); }).observe(menu, { childList: true });
     addPanel('mochila', '🎒 Mochila', bag);
+    addPanel('atributos', '💪 Atributos', G.gear.attrPanel);
+    addPanel('equip', '🗡️ Equipamento', G.gear.gearPanel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
     addPanel('petshop', '🏪 Loja de Pets', petShop);

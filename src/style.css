@@ -215,3 +215,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 
 html,body,#app,#app *{touch-action:manipulation}
 #app .layer>.body,#app .menu,#app .creator .form,#app .chatlist{touch-action:pan-y}
 #app .pad,#app .round,#app .controls,#app .controls .actions{touch-action:none}
+
+.card.attr{display:flex;align-items:center;gap:12px}.attr .mid{flex:1;min-width:0}.attr .mid p{margin:0 0 6px;font-size:12px;opacity:.8}.attr .mid h3{margin:0}
+.attr .big-ico{font-size:30px}.attr .btn{min-width:56px;font-size:17px}
+.card.gear.on{border-color:#6dff9e;box-shadow:0 0 16px #3dff8455}.stats{font-weight:700}

@@ -130,11 +130,12 @@
 
   function damageEnemy(e, raw) {
     if (e.hp <= 0) return;
-    var dmg = Math.max(1, Math.round((raw - num(e.def.def, 0)) * (0.9 + Math.random() * 0.2)));
+    var crit = Math.random() < num(G.state && G.state.crit, 0);
+    var dmg = Math.max(1, Math.round((raw * (crit ? 1.8 : 1) - num(e.def.def, 0)) * (0.9 + Math.random() * 0.2)));
     e.hp -= dmg;
     e.flash = 0.15;
     e.aggro = AGGRO_HIT_TIME;
-    text(e.x, e.y - 0.4, dmg, '#ffe066');
+    text(e.x, e.y - 0.4, crit ? dmg + '!' : dmg, '#ffe066', crit ? 19 : undefined);
     if (e.hp <= 0) kill(e);
   }
 
@@ -150,7 +151,7 @@
     emit('kill', { id: e.id, xp: num(d.xp, 0), x: e.x, y: e.y, boss: e.boss, elite: e.elite });
 
     var mult = G.shop && G.shop.goldMult ? num(G.shop.goldMult(), 1) : 1;
-    var gold = Math.round(num(d.gold, 0) * mult);
+    var gold = Math.round(num(d.gold, 0) * mult * (1 + num(s.luck, 0)));
     s.gold = num(s.gold, 0) + gold;
     if (gold) text(e.x, e.y - 0.8, '+' + gold + ' 🪙', '#ffd23f');
 

@@ -229,10 +229,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 
 html,body,#app,#app *{touch-action:manipulation}
 #app .layer>.body,#app .menu,#app .creator .form,#app .chatlist{touch-action:pan-y}
 #app .pad,#app .round,#app .controls,#app .controls .actions{touch-action:none}
+
+.card.attr{display:flex;align-items:center;gap:12px}.attr .mid{flex:1;min-width:0}.attr .mid p{margin:0 0 6px;font-size:12px;opacity:.8}.attr .mid h3{margin:0}
+.attr .big-ico{font-size:30px}.attr .btn{min-width:56px;font-size:17px}
+.card.gear.on{border-color:#6dff9e;box-shadow:0 0 16px #3dff8455}.stats{font-weight:700}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '9e49ee0e04f3';</script>
+<script>window.APP_VERSION = 'e433ac7be781';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -275,7 +279,7 @@ html,body,#app,#app *{touch-action:manipulation}
       powers: ['golpe_luz'], inventory: {}, flags: {}, kills: {},
       passes: [], codes: [], wins: 0, losses: 0,
       hero: { body: 'm', outfit: 0, skin: '#e8b791', hair: '#4a2c1a', style: 0, cloth: '#3b6fd4', acc: 0, eyes: '#2a1d18' },
-      buffs: {}, stats: {}, bounty: {}, pet: '', squad: [], admin: false, petsOwned: [], petXp: {}, savedAt: 0
+      buffs: {}, stats: {}, bounty: {}, attr: {}, gear: {}, pet: '', squad: [], admin: false, petsOwned: [], petXp: {}, savedAt: 0
     };
   }
 
@@ -456,6 +460,9 @@ html,body,#app,#app *{touch-action:manipulation}
     '🔐': P('M9 15V9q0-7 7-7t7 7v6', null, 3.500) + R(5, 14, 22, 16, GREEN, 4) + P('M12 21l3 3 6-6', null, 2.600),
     '☰': L('M5 8h22M5 16h22M5 24h22', WHITE, 4.200),
     '🎒': bag(RED),
+    '💪': P('M4 26q0-8 8-9l2-9q-3-6 3-6 6 0 5 8l-2 5q8 0 8 8t-12 7q-10 0-12-4z', '#f0c9a0') + L('M14 17q5-2 8 2', O, 1.8),
+    '🗡️': P('M28 2L13 17l2 4 3 1L30 7z', STEEL) + L('M27 5L16 19', WHITE, 1.5) + P('M7 16l11 11M5 29l7-7', null, 6) + L('M7 16l11 11', GOLD, 2.6) + L('M5 29l7-7', WOOD, 3) + D(5, 29, 2.5, GOLD),
+    '🍀': P('M16 15Q4 16 6 8q3-4 6 0 0-7 4-6t4 6q4-4 6 0 2 8-10 7zM16 17q12-1 10 7-3 4-6 0 0 7-4 6t-4-6q-4 4-6 0-2-8 10-7z', GREEN) + L('M16 16q2 9 8 13', '#2f8f4a', 2),
     '📜': scroll(WOOD),
     '🗺️': P('M3 7l8-4 10 4 8-4v22l-8 4-10-4-8 4z', '#fbe7b5') + P('M11 3v22M21 7v22', null, 1.200) + L('M6 21q5-10 10-6t9-5', RED, 2) + D(25, 10, 2.500, RED),
     '🏪': R(5, 13, 22, 17, '#f0dcbb') + P('M3 4h26l2 8q-3 4-6 0-3 4-6 0-3 4-6 0-3 4-6 0-3 4-6 0z', RED) + R(13, 20, 7, 10, WOOD) + R(7, 18, 4, 5, CYAN, 1) + R(22, 18, 3, 5, CYAN, 1),
@@ -864,6 +871,7 @@ html,body,#app,#app *{touch-action:manipulation}
     s.maxMp = 30 + 5 * n;
     s.atk = Math.round((10 + 2.5 * n) * (passes.indexOf('pet') >= 0 ? 1.1 : 1));
     s.def = Math.round(3 + 1.5 * n);
+    if (G.gear) G.gear.apply(s);
     s.hp = s.hp == null ? s.maxHp : Math.min(s.hp, s.maxHp);
     s.mp = s.mp == null ? s.maxMp : Math.min(s.mp, s.maxMp);
     emit('stats');
@@ -1014,6 +1022,180 @@ html,body,#app,#app *{touch-action:manipulation}
     useItem: useItem, recalcStats: recalcStats, canLevel: canLevel, tryLevelUp: tryLevelUp,
     questProgress: questProgress, claimQuest: claimQuest
   };
+})();
+
+</script>
+<script>
+/* gear.js: atributos por nível, armas e armaduras com melhorias */
+(function () {
+  'use strict';
+  var G = window.G, POINTS = 3, MAX_ATTR = 30, MAX_PLUS = 5;
+
+  var ATTR = [
+    ['forca', '💪', 'Força', '+2 de ataque'], ['vida', '💚', 'Vitalidade', '+12 de HP'], ['defesa', '🛡️', 'Resistência', '+1 de defesa'],
+    ['energia', '🔷', 'Energia', '+5 de MP'], ['agilidade', '💨', 'Agilidade', '+1,5% de velocidade'], ['sorte', '🍀', 'Sorte', '+1,5% de golpe crítico e +2% de ouro']
+  ];
+  function w(id, name, atk, level, price, kind, color, crit, boss, desc) { return { id: id, name: name, atk: atk, level: level, price: price, kind: kind, color: color, crit: crit || 0, boss: boss, desc: desc }; }
+  var WEAPONS = [
+    w('madeira', 'Espada de Treino', 0, 1, 0, 'espada', '#c9975a', 0, null, 'Simples, mas é sua.'),
+    w('ferro', 'Espada de Ferro', 7, 3, 250, 'espada', '#dfe8f5', 0, null, 'Forjada por Bruna.'),
+    w('machado', 'Machado do Lenhador', 13, 6, 700, 'machado', '#b8c4d8', 0.03, null, 'Pesado e certeiro.'),
+    w('lanca', 'Lança da Maré', 19, 9, 1500, 'lanca', '#6fe3ff', 0.05, null, 'Presente do mar.'),
+    w('cristal', 'Lâmina de Cristal', 28, 12, 3000, 'espada', '#8fd8ff', 0.08, null, 'Corta como gelo.'),
+    w('brasa', 'Espada em Brasa', 40, 15, 6000, 'espada', '#ff8a3c', 0.1, null, 'Nunca esfria.'),
+    w('martelo', 'Martelo de Baruk', 16, 1, 0, 'martelo', '#9a97ad', 0.02, 'golem_pedra', 'Prêmio por libertar o Golem.'),
+    w('gelo', 'Lança do Yeti', 33, 1, 0, 'lanca', '#dff6ff', 0.1, 'yeti', 'Prêmio por vencer o Yeti.'),
+    w('presa', 'Presa de Ignar', 52, 1, 0, 'machado', '#ff5468', 0.12, 'dragao', 'Prêmio por libertar o dragão.'),
+    w('aurora', 'Lâmina da Aurora', 75, 1, 0, 'espada', '#ffd95a', 0.18, 'rei_sombrio', 'A espada dos reis de Alvorim.')
+  ];
+  function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: price, color: color }; }
+  var ARMORS = [
+    a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 200, '#a8692f'),
+    a('ferro', 'Cota de Ferro', 7, 50, 7, 900, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 2800, '#6fd0ff'),
+    a('brasa', 'Armadura de Brasa', 18, 170, 16, 6500, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 12000, '#2fa86a')
+  ];
+
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
+  function bag() {
+    var s = G.state;
+    s.attr = s.attr || {};
+    s.gear = s.gear || {};
+    s.gear.owned = s.gear.owned || {};
+    s.gear.arms = s.gear.arms || {};
+    if (s.gear.owned.madeira == null) s.gear.owned.madeira = 0;
+    if (s.gear.arms.tecido == null) s.gear.arms.tecido = 0;
+    // armas de chefes já vencidos entram na coleção
+    WEAPONS.forEach(function (x) { if (x.boss && s.flags['boss_' + x.boss] && s.gear.owned[x.id] == null) s.gear.owned[x.id] = 0; });
+    return s.gear;
+  }
+  function spent() { var t = 0, at = G.state.attr || {}; ATTR.forEach(function (x) { t += at[x[0]] || 0; }); return t; }
+  function free() { return Math.max(0, (G.state.level - 1) * POINTS - spent()); }
+  function factor(plus) { return 1 + 0.12 * (plus || 0); }
+  function wAtk(x, plus) { return Math.round(x.atk * factor(plus) + 2 * (plus || 0)); }
+  function aDef(x, plus) { return Math.round(x.def * factor(plus) + (plus || 0)); }
+  function aHp(x, plus) { return Math.round(x.hp * factor(plus) + 8 * (plus || 0)); }
+  function upCost(x, plus) { return Math.round(Math.max(120, x.price * 0.4, x.atk * 25 || 0) * (plus + 1)); }
+
+  /* somado aos atributos base em recalcStats */
+  function apply(s) {
+    var g = bag(), at = s.attr, wp = find(WEAPONS, g.weapon), ar = find(ARMORS, g.armor), v = (s.passes || []).indexOf('pet') >= 0 ? 1.1 : 1;
+    s.atk += Math.round((wAtk(wp, g.owned[wp.id]) + 2 * (at.forca || 0)) * v);
+    s.def += aDef(ar, g.arms[ar.id]) + (at.defesa || 0);
+    s.maxHp += aHp(ar, g.arms[ar.id]) + 12 * (at.vida || 0);
+    s.maxMp += 5 * (at.energia || 0);
+    s.speed = 1 + 0.015 * (at.agilidade || 0);
+    s.crit = 0.03 + wp.crit + 0.015 * (at.sorte || 0);
+    s.luck = 0.02 * (at.sorte || 0);
+  }
+  function changed() { G.prog.recalcStats(); G.save(); }
+  function add(id) {
+    var s = G.state;
+    if ((s.attr[id] || 0) >= MAX_ATTR || free() < 1) return false;
+    s.attr[id] = (s.attr[id] || 0) + 1;
+    changed();
+    return true;
+  }
+  function reset() {
+    var s = G.state, cost = s.level * 50;
+    if (!spent() || s.gold < cost) return false;
+    s.gold -= cost; s.attr = {}; changed();
+    return true;
+  }
+  function info(type) { var g = bag(); return type === 'arm' ? { list: ARMORS, own: g.arms, key: 'armor' } : { list: WEAPONS, own: g.owned, key: 'weapon' }; }
+  function buy(type, id) {
+    var t = info(type), x = find(t.list, id), s = G.state;
+    if (t.own[x.id] != null || x.boss || s.level < x.level || s.gold < x.price) return false;
+    s.gold -= x.price; t.own[x.id] = 0; s.gear[t.key] = x.id;
+    G.sound.play('chest'); changed();
+    return true;
+  }
+  function equip(type, id) {
+    var t = info(type);
+    if (t.own[id] == null) return false;
+    G.state.gear[t.key] = id; G.sound.play('open'); changed();
+    return true;
+  }
+  function upgrade(type, id) {
+    var t = info(type), x = find(t.list, id), s = G.state, plus = t.own[id];
+    if (plus == null || plus >= MAX_PLUS || s.gold < upCost(x, plus)) return false;
+    s.gold -= upCost(x, plus); t.own[id] = plus + 1;
+    G.sound.play('level'); changed();
+    return true;
+  }
+  /* aparência do herói com o equipamento atual */
+  function look(o) {
+    var g = G.state && G.state.gear;
+    if (!g) return o;
+    var wp = find(WEAPONS, g.weapon), ar = find(ARMORS, g.armor);
+    o.wpn = { kind: wp.kind, color: wp.color, glow: wp.level >= 12 || !!wp.boss };
+    o.arm = ar.color;
+    return o;
+  }
+
+  /* ---------- telas ---------- */
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function btn(text, fn, parent) { var b = el('button', 'btn', text, parent); b.type = 'button'; b.onclick = fn; return b; }
+
+  function attrPanel(c) {
+    var s = G.state;
+    bag();
+    c.textContent = '';
+    var top = el('div', 'card gold', null, c);
+    el('h3', null, '✨ Pontos para gastar: ' + free(), top);
+    el('p', null, 'Você ganha ' + POINTS + ' pontos a cada nível.', top);
+    el('p', 'stats', '⚔️ Ataque ' + s.atk + ' · 🛡️ Defesa ' + s.def + ' · 💚 HP ' + s.maxHp + ' · 🔷 MP ' + s.maxMp + ' · ⚡ Crítico ' + Math.round(s.crit * 100) + '%', top);
+    ATTR.forEach(function (x) {
+      var card = el('div', 'card attr', null, c), n = s.attr[x[0]] || 0;
+      el('span', 'big-ico', x[1], card);
+      var mid = el('div', 'mid', null, card);
+      el('h3', null, x[2] + ' ' + n + '/' + MAX_ATTR, mid);
+      el('p', null, x[3] + ' por ponto', mid);
+      el('i', null, null, el('div', 'prog', null, mid)).style.width = (n / MAX_ATTR * 100) + '%';
+      btn('+1', function () { if (add(x[0])) { G.sound.play('pet'); attrPanel(c); } }, card).disabled = !free() || n >= MAX_ATTR;
+    });
+    var r = btn('Redistribuir pontos (' + s.level * 50 + ' 🪙)', function () { if (reset()) attrPanel(c); }, c);
+    r.disabled = !spent() || s.gold < s.level * 50;
+  }
+
+  function gearPanel(c) {
+    var s = G.state, g = bag(), top = c.scrollTop;
+    c.textContent = '';
+    el('div', 'card gold', '🪙 ' + s.gold + ' · ⚔️ ' + s.atk + ' · 🛡️ ' + s.def + ' · 💚 ' + s.maxHp, c);
+    [['weapon', '⚔️ Armas'], ['arm', '🛡️ Armaduras']].forEach(function (sec) {
+      el('h2', null, sec[1], c);
+      var t = info(sec[0]);
+      t.list.forEach(function (x) {
+        var plus = t.own[x.id], has = plus != null, on = g[t.key] === x.id || (!g[t.key] && x === t.list[0]);
+        var card = el('div', 'card gear' + (on ? ' on' : ''), null, c);
+        el('h3', null, x.name + (has && plus ? ' +' + plus : '') + (on ? ' · em uso' : ''), card);
+        el('p', null, sec[0] === 'arm' ? '🛡️ +' + aDef(x, plus) + ' defesa · 💚 +' + aHp(x, plus) + ' HP'
+          : '⚔️ +' + wAtk(x, plus) + ' ataque' + (x.crit ? ' · ⚡ +' + Math.round(x.crit * 100) + '% crítico' : '') + (x.desc ? ' · ' + x.desc : ''), card);
+        var row = el('div', 'row', null, card);
+        if (!has) {
+          if (x.boss) el('span', 'hint', '🔒 Vença: ' + G.data.monsters[x.boss].name, row);
+          else btn(s.level < x.level ? '🔒 Nível ' + x.level : 'Comprar (' + x.price + ' 🪙)', function () { if (buy(sec[0], x.id)) gearPanel(c); }, row).disabled = s.level < x.level || s.gold < x.price;
+        } else {
+          if (!on) btn('Usar', function () { equip(sec[0], x.id); gearPanel(c); }, row);
+          if (plus < MAX_PLUS && (x.atk || x.def)) btn('Melhorar +' + (plus + 1) + ' (' + upCost(x, plus) + ' 🪙)', function () { if (upgrade(sec[0], x.id)) gearPanel(c); }, row).disabled = s.gold < upCost(x, plus);
+        }
+      });
+    });
+    c.scrollTop = top;
+  }
+
+  G.bus.on('levelup', function () { G.bus.emit('toast', '✨ +' + POINTS + ' pontos! Abra Atributos no menu.'); });
+  G.bus.on('boss', function (id) {
+    WEAPONS.forEach(function (x) { if (x.boss === id) G.bus.emit('toast', '⚔️ Arma nova: ' + x.name + '! Abra Equipamento.'); });
+    bag();
+  });
+
+  G.gear = { apply: apply, look: look, free: free, attrPanel: attrPanel, gearPanel: gearPanel, add: add, buy: buy, equip: equip, upgrade: upgrade, WEAPONS: WEAPONS, ARMORS: ARMORS };
 })();
 
 </script>
@@ -1721,9 +1903,20 @@ html,body,#app,#app *{touch-action:manipulation}
       if (armor) P(arm, 'ball', 0, 0, 0, 0.21, 0.19, 0.21, trim);
       P(arm, 'cyl', 0, -0.13, 0, 0.12, 0.26, 0.12, cloth);
       P(arm, 'ball', 0, -0.3, 0, 0.13, 0.13, 0.13, skin);
+      if (h.arm) P(arm, 'ball', 0, 0.01, 0, 0.24, 0.2, 0.24, h.arm);
       if (s === 1 && h.sword) {
-        P(arm, 'box', 0, -0.31, 0.3, 0.05, 0.03, 0.52, '#dfe8f5', atk > 0 ? { e: 0.7 } : {});
-        P(arm, 'box', 0, -0.31, 0.06, 0.18, 0.05, 0.05, '#c9a23a');
+        var wp = h.wpn || { kind: 'espada', color: '#dfe8f5' }, lit = atk > 0 ? { e: 0.8 } : wp.glow ? { e: 0.45 } : {};
+        if (wp.kind === 'lanca') {
+          P(arm, 'box', 0, -0.31, 0.3, 0.045, 0.045, 0.85, '#8a5a32');
+          P(arm, 'box', 0, -0.31, 0.8, 0.11, 0.04, 0.2, wp.color, lit);
+        } else if (wp.kind === 'machado' || wp.kind === 'martelo') {
+          P(arm, 'box', 0, -0.31, 0.25, 0.05, 0.05, 0.6, '#8a5a32');
+          if (wp.kind === 'martelo') P(arm, 'box', 0, -0.31, 0.55, 0.3, 0.18, 0.18, wp.color, lit);
+          else P(arm, 'box', 0.1, -0.31, 0.5, 0.22, 0.05, 0.26, wp.color, lit);
+        } else {
+          P(arm, 'box', 0, -0.31, 0.34, wp.glow ? 0.075 : 0.055, 0.035, 0.6, wp.color, lit);
+          P(arm, 'box', 0, -0.31, 0.06, 0.2, 0.05, 0.05, '#c9a23a');
+        }
       }
     });
     var hd = J(b, 0, 1.08, 0);
@@ -2085,7 +2278,7 @@ html,body,#app,#app *{touch-action:manipulation}
     return h;
   }
 
-  function look(h) { var o = { sword: true }; for (var k in h) o[k] = h[k]; return o; }
+  function look(h) { var o = { sword: true }; for (var k in h) o[k] = h[k]; return G.gear ? G.gear.look(o) : o; }
 
   function preview(hero, pet) {
     if (!ok && !setup()) return;
@@ -2537,11 +2730,12 @@ html,body,#app,#app *{touch-action:manipulation}
 
   function damageEnemy(e, raw) {
     if (e.hp <= 0) return;
-    var dmg = Math.max(1, Math.round((raw - num(e.def.def, 0)) * (0.9 + Math.random() * 0.2)));
+    var crit = Math.random() < num(G.state && G.state.crit, 0);
+    var dmg = Math.max(1, Math.round((raw * (crit ? 1.8 : 1) - num(e.def.def, 0)) * (0.9 + Math.random() * 0.2)));
     e.hp -= dmg;
     e.flash = 0.15;
     e.aggro = AGGRO_HIT_TIME;
-    text(e.x, e.y - 0.4, dmg, '#ffe066');
+    text(e.x, e.y - 0.4, crit ? dmg + '!' : dmg, '#ffe066', crit ? 19 : undefined);
     if (e.hp <= 0) kill(e);
   }
 
@@ -2557,7 +2751,7 @@ html,body,#app,#app *{touch-action:manipulation}
     emit('kill', { id: e.id, xp: num(d.xp, 0), x: e.x, y: e.y, boss: e.boss, elite: e.elite });
 
     var mult = G.shop && G.shop.goldMult ? num(G.shop.goldMult(), 1) : 1;
-    var gold = Math.round(num(d.gold, 0) * mult);
+    var gold = Math.round(num(d.gold, 0) * mult * (1 + num(s.luck, 0)));
     s.gold = num(s.gold, 0) + gold;
     if (gold) text(e.x, e.y - 0.8, '+' + gold + ' 🪙', '#ffd23f');
 
@@ -3052,7 +3246,7 @@ html,body,#app,#app *{touch-action:manipulation}
     if (!len) return;
     s.facing = { x: dx / len, y: dy / len };
     if (len > 1) { dx /= len; dy /= len; }
-    var step = SPEED * dt;
+    var step = SPEED * (s.speed || 1) * dt;
     if (fits(s.x + dx * step, s.y)) s.x += dx * step;
     if (fits(s.x, s.y + dy * step)) s.y += dy * step;
   }
@@ -3840,6 +4034,8 @@ html,body,#app,#app *{touch-action:manipulation}
     var fechar = btn('✕ Voltar ao jogo', function () { menu.hidden = true; G.engine.resume(); }, menu, 'btn close');
     new MutationObserver(function () { if (menu.lastChild !== fechar) menu.appendChild(fechar); }).observe(menu, { childList: true });
     addPanel('mochila', '🎒 Mochila', bag);
+    addPanel('atributos', '💪 Atributos', G.gear.attrPanel);
+    addPanel('equip', '🗡️ Equipamento', G.gear.gearPanel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
     addPanel('petshop', '🏪 Loja de Pets', petShop);

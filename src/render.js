@@ -179,9 +179,20 @@
       if (armor) P(arm, 'ball', 0, 0, 0, 0.21, 0.19, 0.21, trim);
       P(arm, 'cyl', 0, -0.13, 0, 0.12, 0.26, 0.12, cloth);
       P(arm, 'ball', 0, -0.3, 0, 0.13, 0.13, 0.13, skin);
+      if (h.arm) P(arm, 'ball', 0, 0.01, 0, 0.24, 0.2, 0.24, h.arm);
       if (s === 1 && h.sword) {
-        P(arm, 'box', 0, -0.31, 0.3, 0.05, 0.03, 0.52, '#dfe8f5', atk > 0 ? { e: 0.7 } : {});
-        P(arm, 'box', 0, -0.31, 0.06, 0.18, 0.05, 0.05, '#c9a23a');
+        var wp = h.wpn || { kind: 'espada', color: '#dfe8f5' }, lit = atk > 0 ? { e: 0.8 } : wp.glow ? { e: 0.45 } : {};
+        if (wp.kind === 'lanca') {
+          P(arm, 'box', 0, -0.31, 0.3, 0.045, 0.045, 0.85, '#8a5a32');
+          P(arm, 'box', 0, -0.31, 0.8, 0.11, 0.04, 0.2, wp.color, lit);
+        } else if (wp.kind === 'machado' || wp.kind === 'martelo') {
+          P(arm, 'box', 0, -0.31, 0.25, 0.05, 0.05, 0.6, '#8a5a32');
+          if (wp.kind === 'martelo') P(arm, 'box', 0, -0.31, 0.55, 0.3, 0.18, 0.18, wp.color, lit);
+          else P(arm, 'box', 0.1, -0.31, 0.5, 0.22, 0.05, 0.26, wp.color, lit);
+        } else {
+          P(arm, 'box', 0, -0.31, 0.34, wp.glow ? 0.075 : 0.055, 0.035, 0.6, wp.color, lit);
+          P(arm, 'box', 0, -0.31, 0.06, 0.2, 0.05, 0.05, '#c9a23a');
+        }
       }
     });
     var hd = J(b, 0, 1.08, 0);
@@ -543,7 +554,7 @@
     return h;
   }
 
-  function look(h) { var o = { sword: true }; for (var k in h) o[k] = h[k]; return o; }
+  function look(h) { var o = { sword: true }; for (var k in h) o[k] = h[k]; return G.gear ? G.gear.look(o) : o; }
 
   function preview(hero, pet) {
     if (!ok && !setup()) return;

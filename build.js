@@ -1,6 +1,6 @@
 /* gera o index.html a partir de src/  (uso: node build.js) */
 const fs = require('fs');
-const order = 'core icons sound cloud lore progression monsters maps shop render pets combat loot engine voice cutscene ui admin online arena update main'.split(' ');
+const order = 'core icons sound cloud lore progression gear monsters maps shop render pets combat loot engine voice cutscene ui admin online arena update main'.split(' ');
 const css = fs.readFileSync('src/style.css', 'utf8');
 // a versão muda sempre que o conteúdo do jogo muda
 const version = require('crypto').createHash('sha256').update([...order.map(f => 'src/' + f + '.js'), 'src/style.css', 'firebase-config.js', 'build.js', 'sw.js'].map(f => fs.readFileSync(f, 'utf8')).join('')).digest('hex').slice(0, 12);
