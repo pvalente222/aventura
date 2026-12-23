@@ -70,7 +70,7 @@
     if (f.boss_dragao) return s.level < 18 ? 'Treine até o nível 18 para o castelo' : 'Enfrente o Rei Sombrio no castelo';
     if (f.boss_golem_pedra) return s.level < 11 ? 'Treine até o nível 11 para o vulcão' : 'Derrote o dragão no Monte Ignar';
     if (s.level < 5) return 'Treine nos campos (oeste) ou na floresta (leste) até o nível 5';
-    return 'Derrote o Golem de Pedra na caverna';
+    return 'Derrote o Golem de Pedra: entre no portal vermelho da caverna';
   }
 
   function drawPowers() {
@@ -229,7 +229,7 @@
     el('div', 'card', 'Viagem rápida para áreas que você já visitou. No mapa pequeno: roxo é portal, amarelo é baú, azul é personagem.', c);
     var grid = el('div', 'grid', null, c);
     Object.keys(G.data.maps).forEach(function (id) {
-      if (id === 'arena') return;
+      if (id === 'arena' || G.data.maps[id].lair) return;
       var seen = id === 'vila' || G.state.flags['visit_' + id];
       var b = btn((G.state.mapId === id ? '📍 ' : seen ? '' : '🔒 ') + (seen ? G.data.lore.areas[id].name : 'Não descoberto'), function () {
         closePanel(); G.engine.changeMap(id);

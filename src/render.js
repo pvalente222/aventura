@@ -386,7 +386,9 @@
   var ROOFS = ['#c4483c', '#3f6fb8', '#c47a2c', '#7a4fa8', '#2f9a62', '#b8456f'];
 
   function build(id) {
-    var map = G.data.maps[id], th = THEME[id] || THEME.vila, d = [];
+    var map = G.data.maps[id], lairId = id, d = [];
+    id = map.theme || id;
+    var th = THEME[id] || THEME.vila;
     decor = [];
     var houses = map.houses.map(function (h, i) { return h.concat(ROOFS[i % ROOFS.length]); });
     function house(x, y) { return houses.some(function (h) { return x >= h[0] && x < h[0] + h[2] && y >= h[1] && y < h[1] + h[3]; }); }
@@ -447,7 +449,7 @@
     }
     if (world) gl.deleteBuffer(world.b);
     world = upload(d);
-    worldId = id;
+    worldId = lairId;
   }
 
   /* ---------- partículas ---------- */
@@ -563,7 +565,7 @@
     var dt = lastT ? Math.min(0.05, clock - lastT) : 0.016;
     lastT = clock;
     if (worldId !== s.mapId) { build(s.mapId); parts.length = 0; texts.length = 0; }
-    var th = THEME[s.mapId] || THEME.vila;
+    var th = THEME[map.theme || s.mapId] || THEME.vila;
     var asp = cv.clientWidth / Math.max(1, cv.clientHeight);
     var dist = Math.max(11.5, Math.min(17, 4.6 / (Math.tan(0.36) * asp)));
     shake = Math.max(0, shake - dt * 3);
@@ -583,13 +585,14 @@
     /* portais */
     (map.portals || []).forEach(function (p, i) {
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);
-      var c = locked ? '#777788' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
+      var c = locked ? '#777788' : p.lair ? '#ff4d6e' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
       if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 16) return;
       put(mesh.cyl, trs(x, 0.04, z, 0, 0, 0, 0.95, 0.06, 0.95), color(c), { e: 0.8 });
       for (var k = 0; k < 3; k++) put(mesh.rock, trs(x + Math.sin(clock * 2 + k * 2.1) * 0.38, 0.4 + k * 0.28, z + Math.cos(clock * 2 + k * 2.1) * 0.38, clock * 3, 0, 0, 0.14, 0.2, 0.14), color(c), { e: 0.9 });
       if (!locked && Math.random() < dt * 8) spark(x + Math.random() - 0.5, 0.1, z + Math.random() - 0.5, '#c9a0ff', 1, 0.15, 0.2, 1.2, 1);
       var area = G.data.lore.areas[p.to];
-      if (i % 2 === 0 && area) label((locked ? '🔒 ' : '➜ ') + area.name, x, 1.6, z + 0.5, '#e6d4ff', 11);
+      if (p.lair && area) label('Chefe: ' + area.name, x, 1.9, z + 0.5, '#ffb3bd', 13);
+      else if (i % 2 === 0 && area) label((locked ? '🔒 ' : '➜ ') + area.name, x, 1.6, z + 0.5, '#e6d4ff', 11);
     });
     /* baús do mapa e baús deixados por monstros */
     var TC = [['#9a5a28', '#ffe36b'], ['#2f6ab8', '#7ad7ff'], ['#6a2f9a', '#e59cff']];
@@ -682,7 +685,7 @@
     if (miniId !== s.mapId) {
       miniId = s.mapId;
       mini = document.createElement('canvas'); mini.width = map.w * k; mini.height = map.h * k;
-      var m = mini.getContext('2d'), th = THEME[s.mapId] || THEME.vila;
+      var m = mini.getContext('2d'), th = THEME[map.theme || s.mapId] || THEME.vila;
       var col = { '#': '#3a3444', T: '#1f5a2c', R: '#77707f', '~': '#2f8fd0', L: '#ff6a1c', d: th.path };
       for (var y = 0; y < map.h; y++) for (var x = 0; x < map.w; x++) { m.fillStyle = col[map.tiles[y][x]] || th.g[0]; m.fillRect(x * k, y * k, k, k); }
     }
@@ -691,7 +694,7 @@
     ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(mini, ox, oy, w, h); ctx.globalAlpha = 1;
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, w, h);
     function dot(x, y, c, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox + x * k * sc, oy + y * k * sc, r, 0, 6.3); ctx.fill(); }
-    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, '#c58bff', 3); });
+    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, p.lair ? '#ff4d6e' : '#c58bff', p.lair ? 4.5 : 3); });
     map.chests.forEach(function (c) { if (!s.flags['chest_' + s.mapId + '_' + c.id]) dot(c.x + 0.5, c.y + 0.5, '#ffe36b', 2.5); });
     map.npcs.forEach(function (n) { dot(n.x + 0.5, n.y + 0.5, '#6fe8ff', 2.5); });
     G.combat.enemies.forEach(function (e) { if (e.boss) dot(e.x, e.y, '#ff4d5e', 4); });

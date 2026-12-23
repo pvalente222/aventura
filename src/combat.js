@@ -93,7 +93,8 @@
   function spawn(id) {
     var d = monsterDef(id);
     if (!d || (d.boss && isBossDefeated(id))) return false;
-    var p = findSpot();
+    var at = d.boss && G.data.maps[mapId] && G.data.maps[mapId].bossAt;
+    var p = at ? { x: at.x, y: at.y } : findSpot();
     if (!p) return false;
     var elite = !d.boss && Math.random() < 0.08;
     if (elite) d = Object.assign({}, d, { name: 'Campeão ' + d.name, hp: d.hp * 3, atk: Math.round(d.atk * 1.25), xp: d.xp * 3, gold: d.gold * 4 });

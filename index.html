@@ -144,7 +144,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '7bdf52038bfd';</script>
+<script>window.APP_VERSION = 'f21dd837e9f8';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -926,6 +926,50 @@ input,textarea{-webkit-user-select:text;user-select:text}
   };
   M.arena.chests = [];
 
+  /* ---------- covis: cada chefe tem uma área própria, sempre alcançável ---------- */
+  var LAIRS = { golem_pedra: ['caverna', 'Salão do Golem', '#'], yeti: ['neve', 'Cume do Yeti', 'T'],
+    dragao: ['vulcao', 'Cratera do Dragão', 'R'], rei_sombrio: ['castelo', 'Sala do Trono', '#'], morvan: ['torre', 'Topo do Eclipse', '#'] };
+
+  /* piso alcançável mais longe do centro: é onde fica a entrada do covil */
+  function entrance(map) {
+    var seen = {}, queue = [[MX, MY]], best = null, back = null, i = 0;
+    seen[MX + ',' + MY] = [null];
+    function open(x, y) { return '.,d'.indexOf(map.tiles[y] && map.tiles[y][x]) >= 0; }
+    var busy = map.portals.concat(map.npcs, map.chests);
+    while (i < queue.length) {
+      var c = queue[i++];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (!seen[k] && open(nx, ny)) { seen[k] = [c]; queue.push([nx, ny]); }
+      });
+      if (c[0] > 3 && c[1] > 3 && c[0] < W - 5 && c[1] < H - 5 && busy.every(function (o) { return Math.hypot(o.x - c[0], o.y - c[1]) >= 3; })) best = c;
+    }
+    var p = seen[best[0] + ',' + best[1]][0];
+    back = seen[p[0] + ',' + p[1]][0] || p;
+    return { at: best, back: back };
+  }
+
+  Object.keys(LAIRS).forEach(function (boss) {
+    var L = LAIRS[boss], id = 'covil_' + boss, parent = M[L[0]], w = 26, h = 22, g = [], x, y;
+    for (y = 0; y < h; y++) {
+      g.push([]);
+      for (x = 0; x < w; x++) g[y].push(Math.hypot((x - 12.5) / 11.5, (y - 10.5) / 9.8) < 1 ? '.' : L[2]);
+    }
+    for (y = 4; y < 19; y++) g[y][12] = g[y][13] = 'd';
+    [[7, 7], [18, 7], [6, 13], [19, 13]].forEach(function (c) {
+      g[c[1]][c[0]] = boss === 'dragao' ? 'L' : 'R';
+      if (boss === 'dragao') g[c[1]][c[0] + 1] = g[c[1] + 1][c[0]] = 'L';
+    });
+    var e = entrance(parent);
+    parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss });
+    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: L[0], lair: boss,
+      bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }, { x: 13, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }],
+      npcs: [], chests: [], houses: [], lamps: [[9, 5], [16, 5], [4, 10], [21, 10], [8, 16], [17, 16]] };
+    G.data.lore.areas[id] = { name: L[1] };
+    G.data.levels[L[0]].spawns = G.data.levels[L[0]].spawns.filter(function (s) { return s.monster !== boss; });
+    G.data.levels[id] = { spawns: [{ monster: boss, count: 1 }] };
+  });
+
   function p(name, emoji, desc, mp, cd, lv, type, power, range, color) {
     return { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cd, minLevel: lv, type: type, power: power, range: range, color: color };
   }
@@ -1615,7 +1659,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
   var ROOFS = ['#c4483c', '#3f6fb8', '#c47a2c', '#7a4fa8', '#2f9a62', '#b8456f'];
 
   function build(id) {
-    var map = G.data.maps[id], th = THEME[id] || THEME.vila, d = [];
+    var map = G.data.maps[id], lairId = id, d = [];
+    id = map.theme || id;
+    var th = THEME[id] || THEME.vila;
     decor = [];
     var houses = map.houses.map(function (h, i) { return h.concat(ROOFS[i % ROOFS.length]); });
     function house(x, y) { return houses.some(function (h) { return x >= h[0] && x < h[0] + h[2] && y >= h[1] && y < h[1] + h[3]; }); }
@@ -1676,7 +1722,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     }
     if (world) gl.deleteBuffer(world.b);
     world = upload(d);
-    worldId = id;
+    worldId = lairId;
   }
 
   /* ---------- partículas ---------- */
@@ -1792,7 +1838,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     var dt = lastT ? Math.min(0.05, clock - lastT) : 0.016;
     lastT = clock;
     if (worldId !== s.mapId) { build(s.mapId); parts.length = 0; texts.length = 0; }
-    var th = THEME[s.mapId] || THEME.vila;
+    var th = THEME[map.theme || s.mapId] || THEME.vila;
     var asp = cv.clientWidth / Math.max(1, cv.clientHeight);
     var dist = Math.max(11.5, Math.min(17, 4.6 / (Math.tan(0.36) * asp)));
     shake = Math.max(0, shake - dt * 3);
@@ -1812,13 +1858,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
     /* portais */
     (map.portals || []).forEach(function (p, i) {
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);
-      var c = locked ? '#777788' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
+      var c = locked ? '#777788' : p.lair ? '#ff4d6e' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
       if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 16) return;
       put(mesh.cyl, trs(x, 0.04, z, 0, 0, 0, 0.95, 0.06, 0.95), color(c), { e: 0.8 });
       for (var k = 0; k < 3; k++) put(mesh.rock, trs(x + Math.sin(clock * 2 + k * 2.1) * 0.38, 0.4 + k * 0.28, z + Math.cos(clock * 2 + k * 2.1) * 0.38, clock * 3, 0, 0, 0.14, 0.2, 0.14), color(c), { e: 0.9 });
       if (!locked && Math.random() < dt * 8) spark(x + Math.random() - 0.5, 0.1, z + Math.random() - 0.5, '#c9a0ff', 1, 0.15, 0.2, 1.2, 1);
       var area = G.data.lore.areas[p.to];
-      if (i % 2 === 0 && area) label((locked ? '🔒 ' : '➜ ') + area.name, x, 1.6, z + 0.5, '#e6d4ff', 11);
+      if (p.lair && area) label('Chefe: ' + area.name, x, 1.9, z + 0.5, '#ffb3bd', 13);
+      else if (i % 2 === 0 && area) label((locked ? '🔒 ' : '➜ ') + area.name, x, 1.6, z + 0.5, '#e6d4ff', 11);
     });
     /* baús do mapa e baús deixados por monstros */
     var TC = [['#9a5a28', '#ffe36b'], ['#2f6ab8', '#7ad7ff'], ['#6a2f9a', '#e59cff']];
@@ -1911,7 +1958,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     if (miniId !== s.mapId) {
       miniId = s.mapId;
       mini = document.createElement('canvas'); mini.width = map.w * k; mini.height = map.h * k;
-      var m = mini.getContext('2d'), th = THEME[s.mapId] || THEME.vila;
+      var m = mini.getContext('2d'), th = THEME[map.theme || s.mapId] || THEME.vila;
       var col = { '#': '#3a3444', T: '#1f5a2c', R: '#77707f', '~': '#2f8fd0', L: '#ff6a1c', d: th.path };
       for (var y = 0; y < map.h; y++) for (var x = 0; x < map.w; x++) { m.fillStyle = col[map.tiles[y][x]] || th.g[0]; m.fillRect(x * k, y * k, k, k); }
     }
@@ -1920,7 +1967,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(mini, ox, oy, w, h); ctx.globalAlpha = 1;
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, w, h);
     function dot(x, y, c, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox + x * k * sc, oy + y * k * sc, r, 0, 6.3); ctx.fill(); }
-    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, '#c58bff', 3); });
+    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, p.lair ? '#ff4d6e' : '#c58bff', p.lair ? 4.5 : 3); });
     map.chests.forEach(function (c) { if (!s.flags['chest_' + s.mapId + '_' + c.id]) dot(c.x + 0.5, c.y + 0.5, '#ffe36b', 2.5); });
     map.npcs.forEach(function (n) { dot(n.x + 0.5, n.y + 0.5, '#6fe8ff', 2.5); });
     G.combat.enemies.forEach(function (e) { if (e.boss) dot(e.x, e.y, '#ff4d5e', 4); });
@@ -2175,7 +2222,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
   function spawn(id) {
     var d = monsterDef(id);
     if (!d || (d.boss && isBossDefeated(id))) return false;
-    var p = findSpot();
+    var at = d.boss && G.data.maps[mapId] && G.data.maps[mapId].bossAt;
+    var p = at ? { x: at.x, y: at.y } : findSpot();
     if (!p) return false;
     var elite = !d.boss && Math.random() < 0.08;
     if (elite) d = Object.assign({}, d, { name: 'Campeão ' + d.name, hp: d.hp * 3, atk: Math.round(d.atk * 1.25), xp: d.xp * 3, gold: d.gold * 4 });
@@ -2870,7 +2918,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     if (f.boss_dragao) return s.level < 18 ? 'Treine até o nível 18 para o castelo' : 'Enfrente o Rei Sombrio no castelo';
     if (f.boss_golem_pedra) return s.level < 11 ? 'Treine até o nível 11 para o vulcão' : 'Derrote o dragão no Monte Ignar';
     if (s.level < 5) return 'Treine nos campos (oeste) ou na floresta (leste) até o nível 5';
-    return 'Derrote o Golem de Pedra na caverna';
+    return 'Derrote o Golem de Pedra: entre no portal vermelho da caverna';
   }
 
   function drawPowers() {
@@ -3029,7 +3077,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     el('div', 'card', 'Viagem rápida para áreas que você já visitou. No mapa pequeno: roxo é portal, amarelo é baú, azul é personagem.', c);
     var grid = el('div', 'grid', null, c);
     Object.keys(G.data.maps).forEach(function (id) {
-      if (id === 'arena') return;
+      if (id === 'arena' || G.data.maps[id].lair) return;
       var seen = id === 'vila' || G.state.flags['visit_' + id];
       var b = btn((G.state.mapId === id ? '📍 ' : seen ? '' : '🔒 ') + (seen ? G.data.lore.areas[id].name : 'Não descoberto'), function () {
         closePanel(); G.engine.changeMap(id);
