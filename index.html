@@ -1,11 +1,21 @@
 <!doctype html>
+<html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160f2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="A Última Aurora">
+<meta property="og:description" content="Aventura 3D no navegador: pets, missões, chefes e baús.">
+<meta property="og:image" content="https://pvalente222.github.io/aventura/cover.jpg">
 <title>A Última Aurora</title>
-<style data-jogo>:root{color-scheme:dark;--bg:#12101a;--card:#1f1b2e;--line:#3b3457;--txt:#f1eefc;--gold:#ffd166;--acc:#7c5cff}
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>:root{color-scheme:dark;--bg:#12101a;--card:#1f1b2e;--line:#3b3457;--txt:#f1eefc;--gold:#ffd166;--acc:#7c5cff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,sans-serif;overscroll-behavior:none}
-#app{height:100vh;height:100dvh;max-width:720px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#app{height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 14px system-ui,sans-serif;cursor:pointer;min-height:42px}
 .btn:disabled{opacity:.4;cursor:default}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
@@ -16,7 +26,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 .stage{position:absolute;inset:0;background:#000}
 #screen,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}
 #overlay{pointer-events:none}
-.hud{position:relative;z-index:2;margin:6px;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:12px;background:#120e22c4;border:1px solid #ffffff22;border-radius:14px}
+.hud{position:relative;z-index:2;margin:6px 60px 4px 6px;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:12px;background:#120e22c4;border:1px solid #ffffff22;border-radius:14px}
 .bar{position:relative;background:#0b0a10;border-radius:8px;height:15px;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:8px;transition:width .2s}
 .bar span{position:relative;display:block;text-align:center;font:600 11px/15px system-ui;text-shadow:0 1px 2px #000}
@@ -28,9 +38,10 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 .actions{display:flex;flex-wrap:wrap-reverse;flex-direction:row;justify-content:flex-end;gap:8px;max-width:210px}
 .round{width:60px;height:60px;border-radius:50%;padding:0;font-size:22px;touch-action:none;pointer-events:auto;background:#241b4acc;border:2px solid #a98bff;box-shadow:0 3px 10px #0008;-webkit-touch-callout:none}
 .round small{display:block;font-size:10px;line-height:1}
-.menu{position:relative;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px 3px calc(3px + env(safe-area-inset-bottom));background:#0b0a10d9}
-.menu .btn{background:transparent;padding:4px 0;font-size:18px;line-height:1.1;min-width:0}
-.menu small{display:block;font-size:9px;overflow:hidden}
+.burger{position:absolute;top:8px;right:8px;z-index:6;width:44px;height:44px;padding:0;font-size:22px;background:linear-gradient(#8a6cff,#5a38d8);box-shadow:0 3px 10px #0008}
+.menu{position:absolute;z-index:6;top:58px;right:8px;width:min(340px,calc(100% - 16px));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;background:#171230f2;border:1px solid #8a6cff;border-radius:16px;max-height:calc(100% - 66px);overflow:auto}
+.menu .btn{background:linear-gradient(#35296a,#241b4a);padding:8px 2px;font-size:22px;line-height:1.2}
+.menu small{display:block;font-size:11px}
 .creator{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;padding:8px 10px;pointer-events:none}
 .creator h2{margin:0;text-align:center;color:var(--gold);text-shadow:0 2px 6px #000}
 .creator .spacer{flex:1;min-height:34%}
@@ -49,11 +60,52 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 .dialog{position:absolute;left:10px;right:10px;bottom:10px;z-index:10;max-height:70%;overflow:auto;border:2px solid var(--gold)}
 .toasts{position:absolute;top:70px;left:10px;right:10px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .toasts div{background:#000d;border:1px solid var(--gold);border-radius:10px;padding:7px 12px}
-.creating>.hud,.creating>.goal,.creating>.controls,.creating>.menu,.creating>.toasts{visibility:hidden}
+.creating>.hud,.creating>.goal,.creating>.controls,.creating>.menu,.creating>.burger,.creating>.toasts{visibility:hidden}
 .title .btn,.title input{flex:none}
+
+.btn{background:linear-gradient(#8a6cff,#5f3fe0);box-shadow:0 2px 0 #00000055}
+.btn:active:not(:disabled){transform:translateY(1px);filter:brightness(1.2)}
+.card{background:linear-gradient(#272046,#1c1734);box-shadow:0 4px 14px #0005}
+.card.gold{border-color:var(--gold)}
+.layer{background:radial-gradient(circle at 50% 0,#2d2158,#100d1c 70%)}
+.layer>header strong{font-size:18px;color:var(--gold)}
+.layer>.body{width:100%;max-width:760px;margin:0 auto}
+.layer>.body h2{font-size:14px;color:var(--gold);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid .card{margin:0;text-align:center}
+.tile{min-height:64px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.prog{height:6px;background:#0008;border-radius:4px;margin-bottom:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#4fe08a,#ffe36b)}
+.big-emoji{font-size:40px;text-align:center}
+.reward{position:absolute;z-index:15;left:50%;top:45%;transform:translate(-50%,-50%);min-width:240px;text-align:center;border:2px solid var(--gold);animation:pop .35s ease-out}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+textarea{width:100%;height:60px;background:#161a26;color:var(--txt);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.title{background:linear-gradient(#160f2e33,#160f2ecc 55%,#160f2e),url(cover.jpg) center top/cover,linear-gradient(#2a1c4f,#8a4a6e 60%,#e8905c)}
+.title h1{font-size:40px;text-shadow:0 3px 0 #7a3f10,0 6px 18px #000}
+.title input{width:100%;max-width:360px}.title .btn{width:100%;max-width:360px}
+.ghost{background:#ffffff22}
+@media (orientation:landscape) and (max-height:600px){
+.hud{width:min(300px,42%);margin:4px;padding:5px 8px;gap:3px 6px}
+.hud .info{font-size:11px;flex-wrap:wrap;gap:2px 8px}
+.goal{position:absolute;top:4px;left:50%;transform:translateX(-50%);max-width:38%;font-size:11px}
+.pad{width:112px;height:112px}.pad b{width:46px;height:46px;left:31px;top:31px}
+.controls{padding:6px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+.round{width:54px;height:54px;font-size:20px}.actions{max-width:250px}
+.menu{grid-template-columns:repeat(4,1fr);width:420px;top:54px}
+.title{justify-content:safe center;gap:6px;padding:10px}.title h1{font-size:28px}.title p{margin:0}
+.title .btn{min-height:36px;padding:6px}.title input{padding:6px}
+.creator{display:grid;grid-template-columns:1fr minmax(300px,48%);grid-template-rows:auto 1fr auto;gap:0 10px}
+.creator h2{grid-column:1;grid-row:1;font-size:18px}.creator .spacer{display:none}
+.creator .form{grid-column:2;grid-row:1/3}.creator .big{grid-column:2;grid-row:3;padding:8px}
+.dialog{left:15%;right:15%}
+}
+.title{align-items:center}
+.title input,.title .btn{align-self:center}
+@media (orientation:landscape) and (max-height:600px){.toasts{top:44px}.toasts div{font-size:11px;padding:4px 8px}.toasts div:nth-last-child(n+3){display:none}.reward{font-size:12px;padding:8px}.reward .big-emoji{font-size:26px}}
 </style>
 <div id="app"></div>
-<script data-jogo>
+<script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
 (function () {
   'use strict';
@@ -94,7 +146,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       powers: ['golpe_luz'], inventory: {}, flags: {}, kills: {},
       passes: [], codes: [], wins: 0, losses: 0,
       hero: { body: 'm', outfit: 0, skin: '#e8b791', hair: '#4a2c1a', style: 0, cloth: '#3b6fd4' },
-      pet: '', squad: [], admin: false, petsOwned: [], petXp: {}, savedAt: 0
+      buffs: {}, stats: {}, bounty: {}, pet: '', squad: [], admin: false, petsOwned: [], petXp: {}, savedAt: 0
     };
   }
 
@@ -159,7 +211,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
+<script>
 /* cloud.js: cópia do progresso na conta claude.ai do jogador (capability db) */
 (function () {
   'use strict';
@@ -207,105 +259,90 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
+<script>
+/* lore.js: história em capítulos */
 (function () {
   'use strict';
   var G = window.G;
+  function n(name, emoji, look, lines, after, role) {
+    return { name: name, emoji: emoji, look: look, lines: lines, after: after, role: role };
+  }
+  function L(body, outfit, skin, cloth, hair, style, hat) { return { body: body, outfit: outfit, skin: skin, cloth: cloth, hair: hair, style: style, hat: hat }; }
 
   G.data.lore = {
     title: 'A Última Aurora',
-
     intro: [
       'No reino de Alvorim, o sol nascia de uma chama: a Brasa da Aurora, acesa todas as manhãs pela família real.',
-      'Quando a princesa Lia adoeceu e partiu numa noite de inverno, o rei Aldemar jurou que nenhum outro dia começaria sem ela. Trancou a Brasa no castelo e vestiu a coroa de sombras.',
-      'Desde então, o céu parou num crepúsculo sem fim. As plantações murcham, as feras perderam o medo e quase ninguém se lembra da cor da manhã.',
-      'Você chega à última vila que ainda mantém as lanternas acesas. O óleo está acabando.'
+      'Há um ano, a princesa Lia desapareceu numa noite de inverno. O rei Aldemar trancou a Brasa no castelo e vestiu a coroa de sombras.',
+      'O céu parou num crepúsculo sem fim. Mas há quem diga que o rei não fez isso sozinho...',
+      'Você chega à Vila das Lanternas sem lembrar de onde veio. Só traz no bolso um pequeno sino de prata com a letra L.'
     ],
-
     npcs: {
-      anciao: {
-        name: 'Ancião Teodoro',
-        emoji: '🧙',
-        lines: [
-          'Então você veio. As lanternas tremeram a noite toda, ou o dia todo... já não sei dizer.',
-          'A Brasa da Aurora está no castelo, além do vulcão. O caminho passa pela floresta e pela caverna.',
-          'Não vá com pressa. Treine, junte o que precisar e volte vivo.',
-          'O rei já foi um bom homem. Eu o vi ensinar a filha a acender a primeira chama do dia.'
-        ],
-        afterBoss: [
-          'As notícias correm, mesmo no escuro. Hoje alguém na vila voltou a cantar.',
-          'Siga em frente. Cada guardião vencido é um passo a menos até a manhã.'
-        ]
-      },
-      ferreira: {
-        name: 'Bruna, a Ferreira',
-        emoji: '👩‍🏭',
-        lines: [
-          'Minha forja é o único sol que sobrou por aqui. Chegue mais, aqueça as mãos.',
-          'As ervas da floresta fecham ferida melhor que qualquer curativo. Não passe por elas sem colher.',
-          'Meu irmão era guarda do castelo. Se cruzar com um cavaleiro de armadura negra... tenha cuidado. E tenha pena.'
-        ],
-        afterBoss: [
-          'Você voltou inteiro! Confesso que eu já tinha separado o ferro para a sua placa de homenagem.',
-          'Se meu irmão ainda estiver lá dentro, a manhã há de trazê-lo de volta.'
-        ]
-      },
-      viajante: {
-        name: 'Íris, a Viajante',
-        emoji: '🧝',
-        lines: [
-          'Psiu! Fale baixo. Os lobos daqui caçam pelo som.',
-          'Antes eles fugiam de gente. Sem o sol, a floresta esqueceu as próprias regras.',
-          'Na caverna há um guardião de pedra, o Baruk. Ele protegia os mineiros. Agora não deixa ninguém passar.',
-          'Os cristais lá de baixo ainda guardam um pouco de luz antiga. Vão lhe fazer falta.'
-        ],
-        afterBoss: [
-          'Ouvi o estrondo daqui. Então o velho Baruk finalmente descansa.',
-          'Vi um vaga-lume hoje. O primeiro em muito tempo.'
-        ]
-      },
-      eremita: {
-        name: 'Eremita Severino',
-        emoji: '🧓',
-        lines: [
-          'Eu era o astrônomo do rei. Vim morar onde a falta do céu não me incomoda.',
-          'Fui eu que lhe contei que a Brasa podia parar o tempo. Carrego essa culpa desde então.',
-          'O dragão Ignar guarda o vulcão. Ele nasceu da Brasa e obedece a quem a segura.',
-          'As brasas do vulcão e a escama do dragão têm o calor de que você vai precisar para enfrentar as sombras.'
-        ],
-        afterBoss: [
-          'O guardião caiu, e a montanha respirou aliviada. Eu também.',
-          'Quando chegar ao trono, lembre-se: quem está lá é um pai que não soube se despedir.'
-        ]
-      }
+      anciao: n('Ancião Teodoro', '🧙', L('m', 0, '#e8b791', '#5a4fb0', '#eeeeee', 1, '#5a4fb0'),
+        ['Esse sino... onde você o conseguiu? Ele era da princesa Lia.', 'Para acordar a manhã, você precisa chegar ao castelo, além da floresta, da caverna e do vulcão.', 'Antes, ajude a vila. Gente com esperança luta ao seu lado.'],
+        ['boss_golem_pedra', ['O guardião caiu? Então os caminhos antigos estão se abrindo.', 'Severino, o eremita da caverna, sabe algo sobre o conselheiro do rei. Um tal de Morvan.']]),
+      ferreira: n('Bruna, a Ferreira', '👩‍🏭', L('f', 0, '#8a5535', '#b8532e', '#2a1a14', 2),
+        ['Minha forja é o único sol que sobrou por aqui.', 'Meu irmão era guarda do castelo. Na noite em que Lia sumiu, ele viu um manto verde na torre.'],
+        ['boss_rei_sombrio', ['Meu irmão voltou! Ele jura que quem levou a menina foi Morvan.']]),
+      pipa: n('Dona Pipa, dos Pets', '👩‍🌾', L('f', 0, '#f0c4a0', '#e06aa0', '#b8431f', 3, '#f6c453'),
+        ['Bem-vindo ao Cantinho dos Bichos! Aqui todo pet acha um dono.', 'Tenho filhotes e ovos misteriosos. Pague com o ouro das suas aventuras.'], null, 'petshop'),
+      mercador: n('Zeca, o Mercador', '🧔', L('m', 0, '#c98d65', '#2f9a62', '#2a1a14', 0, '#7a4a2c'),
+        ['Poções! Inclusive a famosa Poção da Fortuna, que dobra o seu ouro.', 'Beba antes de caçar, não depois. Aprendi do jeito caro.'], null, 'loja'),
+      crianca: n('Tico', '🧒', L('m', 0, '#a5673f', '#c23b4e', '#17120f', 3),
+        ['Você já viu o sol? Eu não lembro a cor dele.', 'A Lia brincava comigo. Ela dizia que o homem de manto verde dava medo.']),
+      guarda: n('Sargento Rocha', '💂', L('m', 1, '#e8b791', '#3b6fd4', '#4a2c1a', 0),
+        ['A leste fica a floresta, a oeste os campos, ao sul a praia (nível 4).', 'No mapa pequeno, amarelo é baú e roxo é portal. Não diga que não avisei.']),
+      fazendeira: n('Dona Cida', '👩‍🌾', L('f', 0, '#a5673f', '#7b4fc9', '#e9e9ee', 2, '#e3b64f'),
+        ['Os javalis estão acabando com a plantação!', 'Limpe os campos e a vila volta a ter pão.']),
+      apicultor: n('Seu Bento', '🧑‍🌾', L('m', 0, '#f0c4a0', '#e3b64f', '#c9c9c9', 0, '#e9e9ee'),
+        ['Minhas abelhas cresceram sem o sol. Cresceram MUITO.', 'Há baús escondidos pelos campos. O que tem brilho roxo é o melhor.']),
+      pescador: n('Velho Nico', '🎣', L('m', 0, '#c98d65', '#35607a', '#e9e9ee', 1, '#35607a'),
+        ['Na noite em que a princesa sumiu, um barco saiu sem lanterna.', 'Dentro ia um homem de manto verde. E nenhuma criança. Então ela ficou em terra.']),
+      marinheira: n('Capitã Maré', '⚓', L('f', 1, '#7a4a2c', '#1f4f8a', '#17120f', 1),
+        ['Caranguejos do tamanho de carroças. Belo dia para ser marinheira.', 'Derrote campeões dourados: eles sempre deixam um baú.']),
+      viajante: n('Íris, a Viajante', '🧝', L('f', 1, '#f0c4a0', '#2f8a62', '#d9a441', 1),
+        ['Na caverna há um guardião de pedra, Baruk. Ele protegia os mineiros.', 'Ao norte fica o pântano. Só vá se estiver no nível 8.'],
+        ['boss_golem_pedra', ['Baruk descansa. Vi um vaga-lume hoje, o primeiro em muito tempo.']]),
+      druida: n('Druida Folha', '🌿', L('m', 0, '#8a5535', '#2f6a3a', '#3fbf4a', 3),
+        ['A floresta lembra de tudo. Ela viu a menina passar, chorando e correndo.', 'Fugia de alguém, rumo ao castelo. Queria voltar para o pai.']),
+      bruxa: n('Bruxa Mirtes', '🧙‍♀️', L('f', 0, '#e8b791', '#3a1f55', '#2f9a62', 1, '#3a1f55'),
+        ['Morvan me pediu um feitiço para guardar uma alma num espelho. Recusei.', 'Se ele achou outro jeito, a princesa não morreu. Está presa.']),
+      eremita: n('Eremita Severino', '🧓', L('m', 0, '#c98d65', '#7a6a58', '#c9c9c9', 3),
+        ['Eu era o astrônomo do rei. Morvan me expulsou quando fiz perguntas.', 'Ele convenceu Aldemar de que só a escuridão traria Lia de volta.', 'O dragão Ignar obedece a quem segura a Brasa. Cuidado.']),
+      minerador: n('Gil, o Minerador', '⛏️', L('m', 1, '#e8b791', '#b87a2c', '#4a2c1a', 0, '#e3b64f'),
+        ['Os cristais guardam memórias. Num deles ouvi uma menina cantando.', 'Ao norte, os Picos Gelados. Nível 14, e leve poções.']),
+      montanhista: n('Ayla, a Montanhista', '🧗', L('f', 1, '#c98d65', '#c23b4e', '#4a2c1a', 2),
+        ['O Yeti guarda um espelho antigo na neve.', 'Derrote-o e talvez você ouça quem está do outro lado.'],
+        ['boss_yeti', ['Do espelho saiu uma voz: "Estou na torre. Não confie no manto verde."']]),
+      xama: n('Xamã Uru', '🔮', L('m', 0, '#7a4a2c', '#4ab5c4', '#e9e9ee', 1, '#1f6f8a'),
+        ['O frio conserva. Uma alma presa também.', 'O sino que você carrega foi feito para chamar Lia de volta.']),
+      ferreiro_fogo: n('Brasão, o Forjador', '🔥', L('m', 1, '#4f2f1f', '#8a2a1a', '#17120f', 4),
+        ['Forjei a coroa de sombras. O manto verde pagou em ouro, não o rei.', 'Vença Ignar e o portão do castelo se abrirá.']),
+      cavaleiro_nobre: n('Sir Elian', '🛡️', L('m', 1, '#f0c4a0', '#c9a23a', '#e3b64f', 1),
+        ['O rei luta contra a própria coroa. Vença-o, mas não o odeie.'],
+        ['boss_rei_sombrio', ['A coroa caiu. Morvan fugiu para a Torre do Eclipse, a leste. Termine isso.']]),
+      lia: n('Eco de Lia', '👧', L('f', 0, '#ffdfc4', '#9ff3ff', '#ffe9a8', 1),
+        ['Você trouxe o meu sino! Eu te dei para que alguém pudesse me achar.', 'Morvan me prendeu no espelho para que meu pai lhe entregasse a Brasa.', 'Vença Morvan e eu volto para casa.'],
+        ['boss_morvan', ['Estou livre. Obrigada. Venha ver o amanhecer comigo.']])
     },
-
     areas: {
-      vila: { name: 'Vila das Lanternas', desc: 'O último refúgio de Alvorim, onde a luz nunca se apaga de propósito.' },
-      floresta: { name: 'Floresta do Crepúsculo', desc: 'Árvores que esperam o sol há tempo demais, e feras que desistiram de esperar.' },
-      caverna: { name: 'Caverna dos Ecos', desc: 'Antigas minas de cristal, vigiadas por um guardião de pedra.' },
-      vulcao: { name: 'Monte Ignar', desc: 'Rios de lava e o covil do dragão nascido da Brasa.' },
-      castelo: { name: 'Castelo Sem Manhã', desc: 'Os relógios pararam. No alto da torre, o rei vela a chama roubada.' },
-      arena: { name: 'Arena das Estrelas', desc: 'Onde heróis medem forças para manter viva a coragem do reino.' }
+      vila: { name: 'Vila das Lanternas' }, campos: { name: 'Campos Dourados' }, praia: { name: 'Costa das Marés' },
+      floresta: { name: 'Floresta do Crepúsculo' }, pantano: { name: 'Pântano Sussurrante' }, caverna: { name: 'Caverna dos Ecos' },
+      neve: { name: 'Picos Gelados' }, vulcao: { name: 'Monte Ignar' }, castelo: { name: 'Castelo Sem Manhã' },
+      torre: { name: 'Torre do Eclipse' }, arena: { name: 'Arena das Estrelas' }
     },
-
-    bossDialog: {
-      golem_pedra: 'BARUK... PROTEGE... NINGUÉM PASSA PARA O FOGO. VOLTE, PEQUENA LUZ.',
-      dragao: 'Eu sou Ignar, filho da primeira manhã. Quem segura a Brasa me comanda. Mostre que o seu fogo é maior que as minhas correntes!',
-      rei_sombrio: 'Se o sol nascer, será o primeiro dia de um mundo sem a minha filha. Eu não vou permitir que ele comece!'
-    },
-
-    ending: [
-      'A coroa de sombras se parte. Por um instante, o rei é apenas Aldemar, um pai cansado.',
-      '“Ela adorava o amanhecer”, ele sussurra, e coloca a Brasa em suas mãos. “Acenda por ela.”',
-      'A chama sobe pela torre. O céu fica roxo, depois rosa, depois dourado. Na vila, alguém apaga a primeira lanterna.',
-      'Alvorim tem um novo dia. E se lembrará de quem o trouxe de volta. Fim.'
-    ]
+    bossScenes: {
+      golem_pedra: ['Baruk desaba. Entre as pedras, um bilhete: "Deixe ninguém chegar ao castelo. Ordem de M."'],
+      dragao: ['A corrente de Ignar se parte. "O manto verde me prendeu", ruge o dragão antes de adormecer. O portão do castelo está aberto.'],
+      yeti: ['O espelho do Yeti brilha. Uma voz de criança sussurra: "Estou na torre..."'],
+      rei_sombrio: ['A coroa de sombras se parte. Aldemar volta a si, chorando.', '"Morvan me disse que ela tinha morrido... e que só a escuridão a traria de volta."', 'Um riso ecoa a leste. A Torre do Eclipse se abriu, e o conselheiro levou a Brasa.'],
+      morvan: ['O espelho se quebra. Lia corre para os braços do pai.', 'Juntos, eles acendem a Brasa da Aurora, e o céu fica roxo, depois rosa, depois dourado.', 'Na vila, alguém apaga a primeira lanterna. Alvorim tem um novo dia, e se lembrará de quem o trouxe. Fim... e há muito ainda para explorar!']
+    }
   };
 })();
 
 </script>
-<script data-jogo>
+<script>
 (function () {
   'use strict';
   var G = window.G = window.G || {};
@@ -318,6 +355,8 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       ether:       { name: 'Éter', emoji: '🔷', desc: 'Recupera 30 de MP.', mana: 30 },
       superpotion: { name: 'Superpoção', emoji: '🍷', desc: 'Recupera 200 de HP.', heal: 200 },
       elixir:      { name: 'Elixir', emoji: '✨', desc: 'Recupera muito HP e MP.', heal: 999, mana: 999 },
+      pocao_ouro:  { name: 'Poção da Fortuna', emoji: '🍯', desc: 'Dobra o ouro por 3 minutos.', buff: 'gold' },
+      pocao_xp:    { name: 'Poção da Sabedoria', emoji: '📘', desc: 'Dobra o XP por 3 minutos.', buff: 'xp' },
       herb:        { name: 'Erva da Floresta', emoji: '🌿', desc: 'Necessária para certos níveis. Encontrada na floresta.' },
       crystal:     { name: 'Cristal', emoji: '💎', desc: 'Necessário para certos níveis. Encontrado na caverna.' },
       ember:       { name: 'Brasa Viva', emoji: '🔥', desc: 'Necessária para certos níveis. Encontrada no vulcão.' },
@@ -335,20 +374,57 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       25: { crystal: 4, ember: 4 },
       30: { herb: 6, crystal: 6, ember: 6 }
     },
-    quests: [
-      q('q_slime', 'Gosma na trilha', 'Derrote 5 slimes.', 'kill', 'slime', 5, 60, 30, 'potion', 2),
-      q('q_herb', 'Ervas do ancião', 'Tenha 2 ervas na mochila.', 'item', 'herb', 2, 50, 40, 'ether', 1),
-      q('q_lobo', 'Uivos na floresta', 'Derrote 8 lobos.', 'kill', 'lobo', 8, 200, 80, 'potion', 3),
-      q('q_morcego', 'Asas na escuridão', 'Derrote 10 morcegos.', 'kill', 'morcego', 10, 350, 120, 'ether', 2),
-      q('q_crystal', 'Brilho da caverna', 'Tenha 3 cristais na mochila.', 'item', 'crystal', 3, 300, 150, 'superpotion', 1),
-      q('q_golem', 'O guardião de pedra', 'Derrote o Golem de Pedra.', 'kill', 'golem_pedra', 1, 800, 300, 'superpotion', 2),
-      q('q_salamandra', 'Fogo que rasteja', 'Derrote 10 salamandras.', 'kill', 'salamandra', 10, 1200, 350, 'superpotion', 2),
-      // A recompensa garante a escama do nível 21, mesmo que o drop falhe.
-      q('q_dragao', 'A queda do dragão', 'Derrote o Dragão.', 'kill', 'dragao', 1, 2000, 800, 'scale', 1),
-      q('q_cavaleiro', 'Armaduras vazias', 'Derrote 10 cavaleiros sombrios.', 'kill', 'cavaleiro_sombrio', 10, 2500, 900, 'elixir', 1),
-      q('q_rei', 'O fim das sombras', 'Derrote o Rei Sombrio.', 'kill', 'rei_sombrio', 1, 4000, 2000, 'elixir', 3)
-    ]
+    quests: []
   };
+
+  /* missões: [capítulo, id, nome, texto, tipo, alvo, quantidade, xp, ouro, item, qtd] */
+  function add(ch, list) {
+    list.forEach(function (a) {
+      var x = q(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]);
+      x.chapter = ch;
+      P.quests.push(x);
+    });
+  }
+  add('Capítulo 1 · A vila sem sol', [
+    ['m_anciao', 'O sino de prata', 'Fale com o Ancião Teodoro.', 'talk', 'anciao', 1, 30, 40, 'potion', 2],
+    ['m_pipa', 'Um amigo de quatro patas', 'Visite Dona Pipa, na vila.', 'talk', 'pipa', 1, 30, 100],
+    ['m_bau', 'Caça ao tesouro', 'Abra 3 baús.', 'chest', 'chests', 3, 80, 80, 'pocao_ouro', 1],
+    ['q_slime', 'Gosma na trilha', 'Derrote 5 gosmas.', 'kill', 'slime', 5, 60, 30, 'potion', 2],
+    ['q_herb', 'Ervas do ancião', 'Tenha 2 ervas na mochila.', 'item', 'herb', 2, 50, 40, 'ether', 1],
+    ['m_campos', 'Pão para a vila', 'Derrote 10 javalis nos campos.', 'kill', 'javali', 10, 180, 150, 'pocao_xp', 1],
+    ['m_abelha', 'Zumbido sem fim', 'Derrote 8 abelhas gigantes.', 'kill', 'abelha', 8, 160, 120, 'potion', 3]
+  ]);
+  add('Capítulo 2 · Rastros de Lia', [
+    ['m_tico', 'O amigo da princesa', 'Fale com Tico, na vila.', 'talk', 'crianca', 1, 60, 30],
+    ['m_nico', 'O barco sem lanterna', 'Fale com o Velho Nico, na praia.', 'talk', 'pescador', 1, 150, 100, 'ether', 2],
+    ['m_praia', 'Maré brava', 'Derrote 12 caranguejos.', 'kill', 'caranguejo', 12, 350, 220, 'superpotion', 1],
+    ['q_lobo', 'Uivos na floresta', 'Derrote 8 lobos.', 'kill', 'lobo', 8, 200, 80, 'potion', 3],
+    ['m_druida', 'A floresta lembra', 'Fale com o Druida Folha.', 'talk', 'druida', 1, 150, 80],
+    ['m_bruxa', 'O feitiço recusado', 'Ache a Bruxa Mirtes no pântano.', 'talk', 'bruxa', 1, 300, 200, 'pocao_ouro', 1],
+    ['m_sapo', 'Coaxar venenoso', 'Derrote 12 sapos.', 'kill', 'sapo', 12, 500, 300, 'superpotion', 2]
+  ]);
+  add('Capítulo 3 · O guardião e o espelho', [
+    ['q_morcego', 'Asas na escuridão', 'Derrote 10 morcegos.', 'kill', 'morcego', 10, 350, 120, 'ether', 2],
+    ['q_golem', 'O guardião de pedra', 'Derrote o Golem de Pedra.', 'kill', 'golem_pedra', 1, 800, 300, 'superpotion', 2],
+    ['m_severino', 'O astrônomo', 'Fale com o Eremita Severino.', 'talk', 'eremita', 1, 200, 100],
+    ['m_neve', 'Caninos de gelo', 'Derrote 12 lobos de gelo.', 'kill', 'lobo_gelo', 12, 1200, 500, 'pocao_xp', 2],
+    ['m_yeti', 'O espelho na neve', 'Derrote o Yeti Ancião.', 'kill', 'yeti', 1, 1800, 800, 'elixir', 1]
+  ]);
+  add('Capítulo 4 · Fogo e coroa', [
+    ['q_salamandra', 'Fogo que rasteja', 'Derrote 10 salamandras.', 'kill', 'salamandra', 10, 1200, 350, 'superpotion', 2],
+    ['q_dragao', 'A queda das correntes', 'Derrote o Dragão Ancestral.', 'kill', 'dragao', 1, 2000, 800, 'scale', 1],
+    ['q_cavaleiro', 'Armaduras vazias', 'Derrote 10 cavaleiros sombrios.', 'kill', 'cavaleiro_sombrio', 10, 2500, 900, 'elixir', 1],
+    ['q_rei', 'Um pai perdido', 'Derrote o Rei Sombrio.', 'kill', 'rei_sombrio', 1, 4000, 2000, 'elixir', 3]
+  ]);
+  add('Capítulo 5 · O manto verde', [
+    ['m_lia', 'A voz no espelho', 'Encontre o Eco de Lia na torre.', 'talk', 'lia', 1, 2000, 500],
+    ['m_morvan', 'A última aurora', 'Derrote Morvan.', 'kill', 'morvan', 1, 9000, 8000, 'elixir', 5]
+  ]);
+  add('Desafios', [
+    ['d_elite', 'Caçador de campeões', 'Derrote 10 campeões dourados.', 'chest', 'elites', 10, 1500, 1500, 'pocao_ouro', 3],
+    ['d_bau', 'Colecionador de baús', 'Abra 50 baús.', 'chest', 'chests', 50, 2500, 2500, 'pocao_xp', 3],
+    ['d_pets', 'Arca de Alvorim', 'Tenha 8 pets.', 'pets', 'all', 8, 3000, 3000, 'elixir', 3]
+  ]);
 
   function q(id, name, desc, type, target, count, xp, gold, item, itemN) {
     return { id: id, name: name, desc: desc, type: type, target: target, count: count,
@@ -453,6 +529,12 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   function useItem(id) {
     var s = G.state, it = P.items[id];
     if (!s || !it || !has(id)) return false;
+    if (it.buff) {
+      s.buffs[it.buff] = (s.buffs[it.buff] || 0) + 180;
+      removeItem(id, 1);
+      toast(it.name + ' ativada por 3 minutos!');
+      return true;
+    }
     if (!it.heal && !it.mana) { toast('Este item é usado automaticamente ao subir de nível.'); return false; }
     var needHp = it.heal && s.hp < s.maxHp, needMp = it.mana && s.mp < s.maxMp;
     if (!needHp && !needMp) { toast('Você não precisa disso agora.'); return false; }
@@ -474,7 +556,9 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     var quest = findQuest(x), s = G.state;
     if (!quest || !s) return 0;
     if (s.flags && s.flags['quest_' + quest.id]) return quest.count;
-    var n = quest.type === 'kill' ? (s.kills && s.kills[quest.target]) || 0 : has(quest.target);
+    var t = quest.type;
+    var n = t === 'kill' ? s.kills[quest.target] || 0 : t === 'talk' ? (s.flags['talk_' + quest.target] ? 1 : 0)
+      : t === 'chest' ? s.stats[quest.target] || 0 : t === 'pets' ? s.petsOwned.length : has(quest.target);
     return Math.min(n, quest.count);
   }
 
@@ -494,7 +578,36 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     return true;
   }
 
+  /* caçadas: missões que se repetem para sempre, sorteadas pelo nível */
+  var HUNTS = [[1, 'slime'], [1, 'javali'], [1, 'abelha'], [3, 'lobo'], [4, 'caranguejo'], [5, 'morcego'], [6, 'aranha'], [8, 'sapo'], [9, 'planta'],
+    [11, 'salamandra'], [13, 'draco'], [14, 'lobo_gelo'], [15, 'boneco_neve'], [18, 'esqueleto'], [20, 'cavaleiro_sombrio'], [22, 'sombra']];
+  function bounties() {
+    var s = G.state, out = [];
+    for (var i = 0; i < 3; i++) {
+      var b = s.bounty[i];
+      if (!b || !G.data.monsters[b.m]) {
+        var pool = HUNTS.filter(function (h) { return h[0] <= s.level; }).slice(-6);
+        var m = pool[Math.floor(Math.random() * pool.length)][1];
+        b = s.bounty[i] = { m: m, n: 5 + Math.floor(Math.random() * 8), base: s.kills[m] || 0 };
+      }
+      var d = G.data.monsters[b.m];
+      out.push({ slot: i, name: d.name, have: Math.min(b.n, (s.kills[b.m] || 0) - b.base), need: b.n, gold: d.gold * b.n * 2, xp: d.xp * b.n });
+    }
+    return out;
+  }
+  function claimBounty(i) {
+    var b = bounties()[i];
+    if (b.have < b.need) return false;
+    delete G.state.bounty[i];
+    G.state.gold += b.gold;
+    addXp(b.xp);
+    toast('Caçada concluída: +' + b.gold + ' de ouro');
+    save();
+    return true;
+  }
+
   G.prog = {
+    bounties: bounties, claimBounty: claimBounty,
     xpForNext: xpForNext, addXp: addXp, addItem: addItem, removeItem: removeItem,
     useItem: useItem, recalcStats: recalcStats, canLevel: canLevel, tryLevelUp: tryLevelUp,
     questProgress: questProgress, claimQuest: claimQuest
@@ -502,253 +615,198 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
-// Monstros e níveis (Agente 5).
-// Referência do herói: nível L -> HP 100+15(L-1), atk 10+2(L-1), def 3+(L-1).
+<script>
+/* monsters.js: criaturas e população de cada área */
 (function () {
   'use strict';
-  const G = window.G;
-
-  function drop(item, chance) { return { item: item, chance: chance }; }
-  function mob(name, emoji, hp, atk, def, xp, gold, speed, drops, boss) {
-    const m = { name, emoji, hp, atk, def, xp, gold, speed, drops };
-    if (boss) m.boss = true;
-    return m;
+  var G = window.G;
+  function d(item, chance) { return { item: item, chance: chance }; }
+  function m(name, hp, atk, def, xp, gold, speed, drops, boss) {
+    var o = { name: name, hp: hp, atk: atk, def: def, xp: xp, gold: gold, speed: speed, drops: drops };
+    if (boss) o.boss = true;
+    return o;
   }
-
   G.data.monsters = {
-    // Floresta (níveis 1-5)
-    slime: mob('Gosma', '🟢', 24, 8, 1, 10, 4, 0.9,
-      [drop('herb', 0.45), drop('potion', 0.08)]),
-    lobo: mob('Lobo Cinzento', '🐺', 42, 13, 3, 18, 7, 2.0,
-      [drop('herb', 0.35), drop('potion', 0.10)]),
-
-    // Caverna (níveis 5-11)
-    morcego: mob('Morcego', '🦇', 55, 20, 5, 30, 10, 2.3,
-      [drop('crystal', 0.30), drop('ether', 0.10)]),
-    aranha: mob('Aranha das Sombras', '🕷️', 85, 23, 8, 42, 15, 1.6,
-      [drop('crystal', 0.45), drop('potion', 0.12)]),
-    golem_pedra: mob('Golem de Pedra', '🗿', 420, 30, 10, 350, 150, 0.8,
-      [drop('crystal', 1), drop('crystal', 1), drop('crystal', 1), drop('potion', 1)], true),
-
-    // Vulcão (níveis 11-18)
-    salamandra: mob('Salamandra', '🦎', 130, 34, 12, 75, 24, 1.7,
-      [drop('ember', 0.45), drop('potion', 0.12)]),
-    elemental_fogo: mob('Elemental de Fogo', '🔥', 160, 39, 14, 95, 30, 1.4,
-      [drop('ember', 0.55), drop('ether', 0.15)]),
-    draco: mob('Draco Jovem', '🦖', 200, 42, 17, 125, 42, 1.6,
-      [drop('scale', 0.30), drop('ember', 0.25), drop('potion', 0.12)]),
-    dragao: mob('Dragão Ancestral', '🐉', 850, 48, 18, 1100, 500, 1.2,
-      [drop('scale', 1), drop('scale', 1), drop('scale', 1), drop('ember', 1), drop('potion', 1)], true),
-
-    // Castelo (níveis 18+)
-    esqueleto: mob('Esqueleto Guardião', '💀', 230, 50, 21, 160, 48, 1.4,
-      [drop('potion', 0.18), drop('ether', 0.12), drop('crystal', 0.15)]),
-    cavaleiro_sombrio: mob('Cavaleiro Sombrio', '♞', 300, 56, 25, 220, 70, 1.5,
-      [drop('scale', 0.20), drop('potion', 0.20), drop('ether', 0.12)]),
-    rei_sombrio: mob('Rei Sombrio', '👑', 1300, 68, 26, 3000, 1500, 1.5,
-      [drop('potion', 1), drop('ether', 1)], true)
+    slime: m('Gosma', 24, 8, 1, 10, 4, 0.9, [d('herb', 0.45), d('potion', 0.08)]),
+    javali: m('Javali Bravo', 38, 11, 3, 16, 9, 1.9, [d('herb', 0.3), d('potion', 0.1)]),
+    abelha: m('Abelha Gigante', 26, 12, 1, 14, 8, 2.2, [d('herb', 0.4)]),
+    lobo: m('Lobo Cinzento', 42, 13, 3, 18, 7, 2.0, [d('herb', 0.35), d('potion', 0.1)]),
+    caranguejo: m('Caranguejo Rei', 70, 17, 9, 28, 16, 1.2, [d('potion', 0.15), d('ether', 0.1)]),
+    agua_viva: m('Água-viva Voadora', 50, 19, 3, 30, 15, 1.4, [d('ether', 0.2)]),
+    morcego: m('Morcego', 55, 20, 5, 30, 10, 2.3, [d('crystal', 0.3), d('ether', 0.1)]),
+    aranha: m('Aranha das Sombras', 85, 23, 8, 42, 15, 1.6, [d('crystal', 0.45), d('potion', 0.12)]),
+    golem_pedra: m('Golem de Pedra', 420, 30, 10, 350, 150, 0.8, [d('crystal', 1), d('crystal', 1), d('crystal', 1), d('potion', 1)], true),
+    sapo: m('Sapo Venenoso', 90, 26, 7, 48, 20, 1.3, [d('herb', 0.6), d('potion', 0.12)]),
+    planta: m('Planta Carnívora', 130, 29, 10, 60, 24, 0.8, [d('herb', 0.8), d('ether', 0.15)]),
+    salamandra: m('Salamandra', 130, 34, 12, 75, 24, 1.7, [d('ember', 0.45), d('potion', 0.12)]),
+    elemental_fogo: m('Elemental de Fogo', 160, 39, 14, 95, 30, 1.4, [d('ember', 0.55), d('ether', 0.15)]),
+    draco: m('Draco Jovem', 200, 42, 17, 125, 42, 1.6, [d('scale', 0.3), d('ember', 0.25)]),
+    lobo_gelo: m('Lobo de Gelo', 180, 40, 15, 110, 40, 2.1, [d('superpotion', 0.1), d('crystal', 0.25)]),
+    boneco_neve: m('Boneco Maligno', 220, 38, 18, 120, 45, 1.1, [d('superpotion', 0.12), d('ether', 0.2)]),
+    yeti: m('Yeti Ancião', 800, 50, 18, 900, 450, 1.3, [d('superpotion', 1), d('crystal', 1), d('crystal', 1)], true),
+    dragao: m('Dragão Ancestral', 850, 48, 18, 1100, 500, 1.2, [d('scale', 1), d('scale', 1), d('scale', 1), d('ember', 1)], true),
+    esqueleto: m('Esqueleto Guardião', 230, 50, 21, 160, 48, 1.4, [d('potion', 0.18), d('crystal', 0.15)]),
+    cavaleiro_sombrio: m('Cavaleiro Sombrio', 300, 56, 25, 220, 70, 1.5, [d('scale', 0.2), d('superpotion', 0.15)]),
+    rei_sombrio: m('Rei Sombrio', 1300, 68, 26, 3000, 1500, 1.5, [d('elixir', 1)], true),
+    sombra: m('Sombra do Eclipse', 360, 66, 28, 300, 95, 2.0, [d('elixir', 0.08), d('ether', 0.2)]),
+    morvan: m('Morvan, o Manto Verde', 2200, 80, 30, 6000, 3000, 1.7, [d('elixir', 1), d('elixir', 1)], true)
   };
-
-  function area(minLevel, list) {
-    return { minLevel, spawns: list.map(s => ({ monster: s[0], count: s[1] })) };
-  }
-
-  // Draco no vulcão e cavaleiro no castelo mantêm 'scale' farmável,
-  // já que o dragão não renasce depois de derrotado.
+  function a(list) { return { spawns: list.map(function (s) { return { monster: s[0], count: s[1] }; }) }; }
   G.data.levels = {
-    vila: area(1, []),
-    floresta: area(1, [['slime', 6], ['lobo', 4]]),
-    caverna: area(5, [['morcego', 5], ['aranha', 4], ['golem_pedra', 1]]),
-    vulcao: area(11, [['salamandra', 5], ['elemental_fogo', 3], ['draco', 3], ['dragao', 1]]),
-    castelo: area(18, [['esqueleto', 5], ['cavaleiro_sombrio', 4], ['rei_sombrio', 1]]),
-    arena: area(1, [])
+    vila: a([]), arena: a([]),
+    campos: a([['slime', 10], ['javali', 8], ['abelha', 7]]),
+    praia: a([['caranguejo', 9], ['agua_viva', 9], ['slime', 4]]),
+    floresta: a([['slime', 9], ['lobo', 10], ['abelha', 5]]),
+    pantano: a([['sapo', 12], ['planta', 9]]),
+    caverna: a([['morcego', 11], ['aranha', 10], ['golem_pedra', 1]]),
+    neve: a([['lobo_gelo', 11], ['boneco_neve', 9], ['yeti', 1]]),
+    vulcao: a([['salamandra', 9], ['elemental_fogo', 7], ['draco', 7], ['dragao', 1]]),
+    castelo: a([['esqueleto', 11], ['cavaleiro_sombrio', 10], ['rei_sombrio', 1]]),
+    torre: a([['sombra', 12], ['cavaleiro_sombrio', 5], ['morvan', 1]])
   };
 })();
 
 </script>
-<script data-jogo>
-/* Agente 6: mapas, portais e poderes */
+<script>
+/* maps.js: mundo grande gerado com semente fixa (mesmo mapa para todos) */
 (function () {
   'use strict';
-  var G = window.G = window.G || { data: {} };
-  G.data = G.data || {};
+  var G = window.G;
+  var W = 52, H = 36, MY = 17, MX = 25;
 
-  var W = 30, H = 20;
+  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
 
-  // Pincel simples para montar os mapas; a borda é reposta no final.
-  function pintor(base, borda) {
-    var g = [];
-    for (var y = 0; y < H; y++) g.push(new Array(W).fill(base));
-    var p = {
-      rect: function (x, y, w, h, c) {
-        for (var j = y; j < y + h; j++)
-          for (var i = x; i < x + w; i++) g[j][i] = c;
-        return p;
-      },
-      dots: function (c, list) {
-        list.forEach(function (q) { g[q[1]][q[0]] = c; });
-        return p;
-      },
-      fim: function () {
-        p.rect(0, 0, W, 1, borda).rect(0, H - 1, W, 1, borda)
-          .rect(0, 0, 1, H, borda).rect(W - 1, 0, 1, H, borda);
-        return g.map(function (r) { return r.join(''); });
-      }
-    };
-    return p;
+  /* lados: E, O (oeste), N, S */
+  function portalTiles(side) {
+    if (side === 'E') return [[W - 2, MY], [W - 2, MY + 1]];
+    if (side === 'O') return [[1, MY], [1, MY + 1]];
+    if (side === 'N') return [[MX, 1], [MX + 1, 1]];
+    return [[MX, H - 2], [MX + 1, H - 2]];
   }
-
-  // Vila: casas, praça de terra, lago e jardins.
-  var vila = pintor('.', 'T')
-    .rect(3, 3, 5, 3, '#').rect(11, 2, 5, 3, '#').rect(20, 3, 5, 3, '#')
-    .rect(4, 13, 5, 3, '#')
-    .rect(1, 9, 28, 2, 'd')                       // estrada
-    .rect(11, 7, 8, 6, 'd')                       // praça
-    .rect(5, 6, 1, 3, 'd').rect(13, 5, 1, 2, 'd').rect(22, 6, 1, 3, 'd')
-    .rect(6, 11, 1, 2, 'd')
-    .rect(20, 13, 6, 4, '~').rect(21, 12, 4, 1, '~').rect(21, 17, 4, 1, '~')
-    .rect(11, 15, 6, 3, ',').rect(2, 7, 2, 2, ',').rect(25, 6, 3, 2, ',')
-    .dots('T', [[9,3],[9,4],[18,3],[18,4],[27,2],[27,3],[2,17],[3,17],[10,13],
-                [18,15],[18,16],[27,16],[27,17],[2,2],[17,7],[12,12]])
-    .dots('R', [[26,12],[19,17]])
-    .fim();
-
-  // Floresta: clareiras, bosques densos e um riacho com duas pontes.
-  var floresta = pintor('.', 'T')
-    .rect(3, 2, 4, 4, 'T').rect(9, 4, 3, 3, 'T').rect(4, 13, 5, 4, 'T')
-    .rect(11, 14, 2, 4, 'T').rect(20, 2, 3, 5, 'T').rect(23, 13, 4, 3, 'T')
-    .rect(10, 1, 6, 2, ',').rect(2, 7, 5, 2, ',').rect(22, 16, 6, 3, ',')
-    .rect(17, 12, 4, 4, ',').rect(24, 3, 4, 4, ',').rect(6, 17, 4, 2, ',')
-    .rect(15, 1, 2, 18, '~')
-    .rect(1, 9, 28, 2, 'd').rect(15, 3, 2, 2, 'd')   // ponte norte
-    .dots('T', [[8,12],[13,7],[19,8],[27,11],[18,3],[12,12],[2,3],[26,8]])
-    .dots('R', [[13,3],[19,17],[21,11]])
-    .fim();
-
-  // Caverna: salões ligados por túneis e um lago subterrâneo.
-  var caverna = pintor('#', '#')
-    .rect(1, 8, 6, 5, '.')                          // entrada
-    .rect(7, 9, 4, 2, 'd')
-    .rect(10, 5, 9, 10, '.')                        // salão central
-    .rect(3, 2, 7, 4, '.').rect(8, 5, 2, 2, '.')    // galeria noroeste
-    .rect(3, 15, 9, 4, '.').rect(10, 14, 2, 1, '.') // galeria sudoeste
-    .rect(19, 9, 3, 2, 'd')
-    .rect(21, 2, 8, 16, '.')                        // covil do golem
-    .rect(14, 2, 8, 2, '.').rect(14, 4, 2, 1, '.')
-    .rect(13, 8, 3, 3, '~').rect(5, 16, 3, 2, '~')
-    .rect(28, 9, 1, 2, 'd')
-    .dots('R', [[11,6],[17,13],[12,12],[17,6],[23,5],[26,5],[23,14],[26,14],
-                [8,3],[4,11],[24,2],[10,17]])
-    .fim();
-
-  // Vulcão: rios e poças de lava com passagens de terra.
-  var vulcao = pintor('.', 'R')
-    .rect(7, 1, 2, 18, 'L').rect(19, 1, 2, 18, 'L')
-    .rect(7, 9, 2, 2, 'd').rect(7, 3, 2, 2, 'd').rect(19, 9, 2, 2, 'd')
-    .rect(19, 15, 2, 2, 'd')
-    .rect(11, 3, 5, 3, 'L').rect(11, 14, 5, 3, 'L').rect(23, 4, 3, 3, 'L')
-    .rect(2, 14, 4, 3, 'L').rect(24, 15, 3, 2, 'L')
-    .rect(1, 9, 6, 2, 'd').rect(9, 9, 10, 2, 'd').rect(21, 9, 8, 2, 'd')
-    .dots('R', [[3,3],[4,3],[4,4],[10,7],[17,12],[17,2],[10,12],[22,13],
-                [27,3],[14,7],[15,12],[2,7],[25,12],[13,17]])
-    .fim();
-
-  // Castelo: pátio, salas laterais e a sala do trono a leste.
-  var castelo = pintor('.', '#')
-    .rect(7, 1, 1, 18, '#').rect(7, 9, 1, 2, '.')
-    .rect(1, 6, 6, 1, '#').rect(3, 6, 2, 1, '.')
-    .rect(1, 13, 6, 1, '#').rect(3, 13, 2, 1, '.')
-    .rect(19, 1, 1, 18, '#').rect(19, 9, 1, 2, '.')
-    .rect(8, 6, 11, 1, '#').rect(12, 6, 3, 1, '.')
-    .rect(8, 13, 11, 1, '#').rect(12, 13, 3, 1, '.')
-    .rect(1, 9, 18, 2, 'd').rect(19, 9, 7, 2, 'd')
-    .rect(10, 2, 2, 2, '~').rect(15, 16, 2, 2, '~')
-    .rect(21, 2, 6, 2, 'L').rect(21, 16, 6, 2, 'L')
-    .dots('#', [[10,8],[13,8],[16,8],[10,11],[13,11],[16,11],
-                [22,6],[25,6],[22,13],[25,13]])
-    .fim();
-
-  // Arena: apenas decorativa (o duelo acontece no painel).
-  var arena = pintor('d', '#')
-    .rect(3, 3, 24, 14, '.').rect(8, 6, 14, 8, 'd')
-    .dots('R', [[3,3],[26,3],[3,16],[26,16]])
-    .dots('#', [[7,5],[22,5],[7,14],[22,14]])
-    .fim();
-
-  // Nível mínimo segue G.data.levels (monsters.js carrega antes), com reserva.
-  function nivel(id, padrao) {
-    var l = G.data.levels && G.data.levels[id];
-    return l && l.minLevel > 0 ? l.minLevel : padrao;
+  function arrival(side, i) {
+    var p = portalTiles(side)[i];
+    return [p[0] + (side === 'E' ? -2 : side === 'O' ? 2 : 0), p[1] + (side === 'N' ? 2 : side === 'S' ? -2 : 0)];
   }
-  // Passagem de 2 tiles de altura (linhas 9 e 10).
-  function passagem(x, to, tx, extra) {
-    return [9, 10].map(function (y) {
-      return Object.assign({ x: x, y: y, to: to, tx: tx, ty: y }, extra);
+  var OPP = { E: 'O', O: 'E', N: 'S', S: 'N' };
+
+  function make(id, o) {
+    var r = rng(o.seed), g = [], x, y;
+    for (y = 0; y < H; y++) g.push(new Array(W).fill(o.base || '.'));
+    function set(x, y, c) { if (x > 0 && y > 0 && x < W - 1 && y < H - 1) g[y][x] = c; }
+    function blob(cx, cy, rad, c) {
+      for (var j = -rad; j <= rad; j++) for (var i = -rad; i <= rad; i++)
+        if (i * i + j * j <= rad * rad + r() * rad) set(cx + i, cy + j, c);
+    }
+    (o.blobs || []).forEach(function (b) {
+      for (var n = 0; n < b[1]; n++) blob(2 + Math.floor(r() * (W - 4)), 2 + Math.floor(r() * (H - 4)), 1 + Math.floor(r() * b[2]), b[0]);
     });
-  }
-  function ida(to, padrao, flag) {
-    var e = { minLevel: nivel(to, padrao) };
-    if (flag) e.requiresFlag = flag;
-    return passagem(28, to, 2, e);
-  }
-  function volta(to) { return passagem(1, to, 27); }
-  function mapa(tiles, sx, sy, portals, npcs, chests) {
-    return { w: W, h: H, tiles: tiles, start: { x: sx, y: sy },
-      portals: portals, npcs: npcs, chests: chests };
-  }
-  function npc(id, x, y) { return { id: id, x: x, y: y }; }
-  function bau(id, x, y, item, n, power) {
-    var c = { id: id, x: x, y: y, item: item, n: n };
-    if (power) c.power = power;
-    return c;
+    /* estradas: ligam cada portal e cada casa ao centro, abrindo caminho */
+    function road(tx, ty) {
+      var cx = tx, cy = ty;
+      function paint() { [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (d) { set(cx + d[0], cy + d[1], 'd'); }); }
+      paint();
+      while (cx !== MX) { cx += cx < MX ? 1 : -1; paint(); if (cy !== MY && r() < 0.22) { cy += cy < MY ? 1 : -1; paint(); } }
+      while (cy !== MY) { cy += cy < MY ? 1 : -1; paint(); }
+    }
+    blob(MX, MY, 4, 'd');
+    Object.keys(o.links).forEach(function (side) { var p = portalTiles(side)[0]; road(p[0], p[1]); });
+    (o.houses || []).forEach(function (h) {
+      road(h[0] + 2, h[1] + h[3]);
+      for (var j = 0; j < h[3]; j++) for (var i = 0; i < h[2]; i++) g[h[1] + j][h[0] + i] = '#';
+    });
+    (o.water || []).forEach(function (w) { blob(w[0], w[1], w[2], w[3] || '~'); });
+    var edge = o.edge || 'T';
+    for (x = 0; x < W; x++) g[0][x] = g[H - 1][x] = edge;
+    for (y = 0; y < H; y++) g[y][0] = g[y][W - 1] = edge;
+    var portals = [];
+    Object.keys(o.links).forEach(function (side) {
+      var l = o.links[side];
+      portalTiles(side).forEach(function (p, i) {
+        g[p[1]][p[0]] = 'd';
+        var a = arrival(OPP[side], i);
+        var q = { x: p[0], y: p[1], to: l[0], tx: a[0], ty: a[1], minLevel: l[1] };
+        if (l[2]) q.requiresFlag = l[2];
+        portals.push(q);
+      });
+    });
+    /* só recebem NPCs e baús os pisos realmente alcançáveis */
+    var seen = {}, queue = [[MX, MY]], reach = [];
+    seen[MX + ',' + MY] = 1;
+    while (queue.length) {
+      var c = queue.shift(); reach.push(c);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (!seen[k] && '.,d'.indexOf(g[ny] && g[ny][nx]) >= 0) { seen[k] = 1; queue.push([nx, ny]); }
+      });
+    }
+    var used = [[MX, MY]];
+    function free(minD, nearX, nearY) {
+      var list = reach.filter(function (c) {
+        if (c[0] < 3 || c[1] < 3 || c[0] > W - 4 || c[1] > H - 4) return false;
+        if (nearX != null && Math.hypot(c[0] - nearX, c[1] - nearY) > 6) return false;
+        return used.every(function (u) { return Math.hypot(u[0] - c[0], u[1] - c[1]) >= minD; });
+      });
+      var p = list.length ? list[Math.floor(r() * list.length)] : reach[Math.floor(r() * reach.length)];
+      used.push(p);
+      return p;
+    }
+    var npcs = (o.npcs || []).map(function (n) { var p = free(3, MX, MY); return { id: n, x: p[0], y: p[1] }; });
+    var chests = [];
+    for (var n = 0; n < o.chests; n++) {
+      var p = free(8);
+      chests.push({ id: id + '_c' + n, x: p[0], y: p[1], tier: n === 0 ? 2 : n < 3 ? 1 : 0 });
+    }
+    if (o.power) chests[0].power = o.power;
+    return { w: W, h: H, tiles: g.map(function (row) { return row.join(''); }), start: { x: MX, y: MY },
+      portals: portals, npcs: npcs, chests: chests, houses: o.houses || [], lamps: o.lamps || [] };
   }
 
-  G.data.maps = {
-    vila: mapa(vila, 14, 10, ida('floresta', 1),
-      [npc('anciao', 15, 8), npc('ferreira', 7, 7)],
-      [bau('vila_1', 2, 16, 'potion', 3), bau('vila_2', 26, 17, 'ether', 2)]),
-    floresta: mapa(floresta, 2, 9,
-      volta('vila').concat(ida('caverna', 3)),
-      [npc('viajante', 12, 8)],
-      [bau('floresta_1', 2, 17, 'herb', 3), bau('floresta_2', 27, 2, 'potion', 2, 'bola_fogo'),
-       bau('floresta_3', 13, 17, 'ether', 2)]),
-    caverna: mapa(caverna, 2, 9,
-      volta('floresta').concat(ida('vulcao', 6, 'boss_golem_pedra')),
-      [npc('eremita', 5, 8)],
-      [bau('caverna_1', 3, 2, 'crystal', 2, 'cura'), bau('caverna_2', 3, 18, 'potion', 3),
-       bau('caverna_3', 14, 2, 'ether', 3)]),
-    vulcao: mapa(vulcao, 2, 9,
-      volta('caverna').concat(ida('castelo', 10, 'boss_dragao')),
-      [],
-      [bau('vulcao_1', 2, 2, 'ember', 2, 'investida'), bau('vulcao_2', 17, 17, 'potion', 4),
-       bau('vulcao_3', 27, 1, 'ether', 3)]),
-    castelo: mapa(castelo, 2, 9, volta('vulcao'), [],
-      [bau('castelo_1', 2, 2, 'potion', 5), bau('castelo_2', 2, 17, 'ether', 5),
-       bau('castelo_3', 17, 2, 'scale', 1, 'tempestade')]),
-    arena: mapa(arena, 14, 10, [], [], [])
+  var M = G.data.maps = {
+    vila: make('vila', { seed: 11, chests: 5, npcs: ['anciao', 'ferreira', 'pipa', 'mercador', 'crianca', 'guarda'],
+      links: { E: ['floresta', 1], O: ['campos', 1], S: ['praia', 4] },
+      blobs: [['T', 26, 2], [',', 14, 3], ['R', 6, 1]], water: [[40, 27, 5]],
+      houses: [[14, 8, 5, 3], [22, 7, 6, 3], [33, 9, 5, 3], [13, 22, 5, 3], [31, 23, 5, 3], [39, 9, 5, 3]],
+      lamps: [[20, 14], [31, 14], [20, 21], [31, 21], [10, 17], [42, 17]] }),
+    campos: make('campos', { seed: 23, chests: 7, npcs: ['fazendeira', 'apicultor'], links: { E: ['vila', 1] },
+      blobs: [[',', 45, 4], ['T', 18, 2], ['R', 8, 1]], water: [[12, 8, 3], [38, 28, 4]], houses: [[9, 25, 5, 3]] }),
+    praia: make('praia', { seed: 37, chests: 7, npcs: ['pescador', 'marinheira'], links: { N: ['vila', 1] }, edge: '~',
+      blobs: [['~', 16, 3], ['T', 14, 1], ['R', 14, 2]], water: [[8, 30, 7], [44, 29, 7], [26, 33, 4]] }),
+    floresta: make('floresta', { seed: 41, chests: 8, power: 'bola_fogo', npcs: ['viajante', 'druida'],
+      links: { O: ['vila', 1], E: ['caverna', 5], N: ['pantano', 8] },
+      blobs: [['T', 85, 3], [',', 30, 3], ['R', 12, 1], ['~', 5, 3]] }),
+    pantano: make('pantano', { seed: 53, chests: 7, npcs: ['bruxa'], links: { S: ['floresta', 1] },
+      blobs: [['~', 32, 3], [',', 36, 3], ['T', 30, 2]] }),
+    caverna: make('caverna', { seed: 67, chests: 8, power: 'cura', npcs: ['eremita', 'minerador'],
+      links: { O: ['floresta', 1], E: ['vulcao', 11, 'boss_golem_pedra'], N: ['neve', 14] }, edge: '#',
+      blobs: [['#', 48, 3], ['~', 6, 2], ['R', 18, 1]] }),
+    neve: make('neve', { seed: 79, chests: 8, npcs: ['montanhista', 'xama'], links: { S: ['caverna', 5] },
+      blobs: [['T', 45, 2], ['R', 22, 2], ['~', 7, 3], [',', 14, 2]] }),
+    vulcao: make('vulcao', { seed: 83, chests: 8, power: 'investida', npcs: ['ferreiro_fogo'],
+      links: { O: ['caverna', 5], E: ['castelo', 18, 'boss_dragao'] }, edge: 'R',
+      blobs: [['L', 28, 3], ['R', 36, 2]] }),
+    castelo: make('castelo', { seed: 97, chests: 8, power: 'tempestade', npcs: ['cavaleiro_nobre'],
+      links: { O: ['vulcao', 11], E: ['torre', 22, 'boss_rei_sombrio'] }, edge: '#',
+      blobs: [['#', 42, 2], ['~', 4, 2], ['L', 5, 2]] }),
+    torre: make('torre', { seed: 101, chests: 6, npcs: ['lia'], links: { O: ['castelo', 18] }, edge: '#',
+      blobs: [['#', 26, 2], ['L', 10, 2]] }),
+    arena: make('arena', { seed: 5, chests: 0, links: {}, edge: '#' })
   };
+  M.arena.chests = [];
 
-  function poder(id, name, emoji, desc, mp, cooldown, minLevel, type, power, range, color) {
-    return [id, { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cooldown,
-      minLevel: minLevel, type: type, power: power, range: range, color: color }];
+  function p(name, emoji, desc, mp, cd, lv, type, power, range, color) {
+    return { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cd, minLevel: lv, type: type, power: power, range: range, color: color };
   }
-  G.data.powers = Object.fromEntries([
-    poder('golpe_luz', 'Golpe de Luz', '✨', 'Dispara um raio de luz na direção em que você olha.',
-      4, 1.5, 1, 'projectile', 1.3, 5, '#ffe27a'),
-    poder('bola_fogo', 'Bola de Fogo', '🔥', 'Lança uma esfera de fogo forte e de longo alcance.',
-      9, 3, 4, 'projectile', 2.2, 7, '#ff7a2f'),
-    poder('cura', 'Cura', '💚', 'Recupera 35% da vida máxima.',
-      12, 8, 6, 'heal', 0.35, 0, '#5ee38a'),
-    poder('investida', 'Investida', '💨', 'Avança velozmente, ferindo quem estiver no caminho.',
-      8, 4, 9, 'dash', 1.8, 3, '#7ad7ff'),
-    poder('tempestade', 'Tempestade', '⚡', 'Raios atingem todos os inimigos ao seu redor.',
-      22, 10, 13, 'area', 2.6, 4, '#b99cff')
-  ]);
+  G.data.powers = {
+    golpe_luz: p('Golpe de Luz', '✨', 'Raio de luz na direção em que você olha.', 4, 1.5, 1, 'projectile', 1.3, 5, '#ffe27a'),
+    bola_fogo: p('Bola de Fogo', '🔥', 'Esfera de fogo forte e de longo alcance.', 9, 3, 4, 'projectile', 2.2, 7, '#ff7a2f'),
+    cura: p('Cura', '💚', 'Recupera 35% da vida máxima.', 12, 8, 6, 'heal', 0.35, 0, '#5ee38a'),
+    investida: p('Investida', '💨', 'Avança velozmente, ferindo quem estiver no caminho.', 8, 4, 9, 'dash', 1.8, 3, '#7ad7ff'),
+    tempestade: p('Tempestade', '⚡', 'Raios atingem todos ao seu redor.', 22, 10, 13, 'area', 2.6, 4, '#b99cff')
+  };
 })();
 
 </script>
-<script data-jogo>
+<script>
 (function () {
   'use strict';
   var G = window.G = window.G || {};
@@ -764,7 +822,10 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   var ITEMS = [
     { id: 'potion', price: 25 },
     { id: 'ether', price: 35 },
-    { id: 'herb', price: 40 }
+    { id: 'herb', price: 40 },
+    { id: 'superpotion', price: 90 },
+    { id: 'pocao_ouro', price: 300 },
+    { id: 'pocao_xp', price: 300 }
   ];
 
   var CODES = {
@@ -845,8 +906,9 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     return parts.join(', ');
   }
 
-  function xpMult() { return has('xp2') ? 2 : 1; }
-  function goldMult() { return has('gold2') ? 2 : 1; }
+  function buff(k) { return G.state && G.state.buffs && G.state.buffs[k] > 0 ? 2 : 1; }
+  function xpMult() { return (has('xp2') ? 2 : 1) * buff('xp'); }
+  function goldMult() { return (has('gold2') ? 2 : 1) * buff('gold'); }
 
   // Compra SIMULADA: nenhum dinheiro e nenhum dado de pagamento.
   function buy(id) {
@@ -968,7 +1030,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     var form = el('div', 'row');
     var input = el('input');
     input.type = 'text';
-    input.maxLength = 20;
+    input.maxLength = 40;
     input.placeholder = 'Digite o código';
     input.setAttribute('aria-label', 'Código de recompensa');
     input.autocomplete = 'off';
@@ -1031,7 +1093,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
+<script>
 /* render.js: motor 3D WebGL próprio (sem bibliotecas) + modelos e cenários */
 (function () {
   'use strict';
@@ -1307,7 +1369,69 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       eyes(b, 0.14, 1.75, 0.37, 0.09, '#d26bff', 1);
       for (var i = 0; i < 4; i++) { var a = t * 1.5 + i * 1.57; P(b, 'rock', Math.sin(a) * 1.1, 1 + Math.sin(t * 2 + i) * 0.2, Math.cos(a) * 1.1, 0.2, 0.3, 0.2, '#b14bff', { e: 0.9 }); }
     },
+    javali: function (b, t, w) { quadruped(b, '#8a5a3c', '#5e3a28', w, 0.72); [-1, 1].forEach(function (k) { P(b, 'cone', k * 0.09, 0.56, 0.62, 0.06, 0.2, 0.06, '#fff4dc', { rx: -0.5 }); }); },
+    abelha: function (b, t) {
+      var h = J(b, 0, 0.8 + Math.sin(t * 6) * 0.1, 0), f = Math.sin(t * 30) * 0.5;
+      P(h, 'ball', 0, 0, -0.12, 0.38, 0.36, 0.46, '#ffc928'); P(h, 'cyl', 0, 0, -0.14, 0.39, 0.09, 0.37, '#2a1d10', { rx: 1.57 });
+      P(h, 'ball', 0, 0.05, 0.19, 0.28, 0.28, 0.26, '#ffc928'); eyes(h, 0.08, 0.08, 0.3, 0.09, '#1a1010'); P(h, 'cone', 0, 0, -0.42, 0.1, 0.22, 0.1, '#2a1d10', { rx: -1.57 });
+      [-1, 1].forEach(function (k) { P(J(h, k * 0.12, 0.18, -0.05, 0, 0, k * f), 'ball', k * 0.2, 0.05, 0, 0.36, 0.04, 0.2, '#e8f8ff', { a: 0.7, e: 0.5 }); });
+    },
+    caranguejo: function (b, t, w) {
+      P(b, 'ball', 0, 0.3, 0, 0.72, 0.36, 0.52, '#e0502e');
+      [-1, 1].forEach(function (k) {
+        for (var i = 0; i < 3; i++) P(b, 'box', k * 0.42, 0.14, -0.18 + i * 0.16, 0.26, 0.06, 0.06, '#a8341c', { rz: -k * (0.5 + Math.sin(w + i) * 0.2) });
+        P(b, 'ball', k * 0.4, 0.38 + Math.sin(t * 3) * 0.05, 0.32, 0.27, 0.22, 0.3, '#f0683e'); P(b, 'cyl', k * 0.12, 0.54, 0.18, 0.05, 0.18, 0.05, '#e0502e');
+      });
+      eyes(b, 0.12, 0.66, 0.18, 0.11, '#141018');
+    },
+    agua_viva: function (b, t) {
+      var y = 0.75 + Math.sin(t * 3) * 0.14;
+      P(b, 'ball', 0, y, 0, 0.56, 0.44, 0.56, '#ff8ade', { a: 0.75, e: 0.6 }); eyes(b, 0.11, y, 0.27, 0.08, '#40103a');
+      for (var i = 0; i < 6; i++) P(b, 'cyl', Math.sin(i) * 0.18, y - 0.36 + Math.sin(t * 5 + i) * 0.04, Math.cos(i) * 0.18, 0.05, 0.36, 0.05, '#c98aff', { e: 0.7, rz: Math.sin(t * 4 + i) * 0.3 });
+    },
+    sapo: function (b, t) {
+      var j = Math.max(0, Math.sin(t * 3)) * 0.22, h = J(b, 0, j, 0);
+      P(h, 'ball', 0, 0.3, 0, 0.66, 0.46, 0.6, '#5fae3a'); P(h, 'ball', 0, 0.24, 0.14, 0.46, 0.28, 0.4, '#d8e86a');
+      [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.18, 0.55, 0.16, 0.2, 0.2, 0.2, '#5fae3a'); P(h, 'ball', k * 0.3, 0.1, -0.05, 0.22, 0.16, 0.36, '#43872a'); P(h, 'ball', k * 0.14, 0.45, -0.18, 0.12, 0.09, 0.12, '#a84fd0', { e: 0.5 }); });
+      eyes(h, 0.18, 0.57, 0.25, 0.1, '#ffe14d', 0.6); eyes(h, 0.18, 0.57, 0.3, 0.05, '#101010');
+    },
+    planta: function (b, t) {
+      var s = Math.sin(t * 2) * 0.18, open = 0.3 + Math.max(0, Math.sin(t * 4)) * 0.4, h = J(b, 0, 0.7, 0, s * 0.6, 0, s);
+      P(b, 'cyl', 0, 0.35, 0, 0.13, 0.7, 0.13, '#3a7a2a');
+      for (var i = 0; i < 4; i++) P(b, 'ball', Math.sin(i * 1.57) * 0.28, 0.08, Math.cos(i * 1.57) * 0.28, 0.4, 0.07, 0.22, '#4f9a32', { ry: i * 1.57 + 1.57 });
+      [-1, 1].forEach(function (k) { var j = J(h, 0, 0.12, 0, -k * open, 0, 0); P(j, 'ball', 0, k * 0.12, 0.12, 0.56, 0.26, 0.56, '#d8305a'); for (var i = -2; i <= 2; i++) P(j, 'cone', i * 0.1, k * 0.02, 0.33, 0.05, 0.12, 0.05, '#fff', { rx: k > 0 ? 3.14 : 0 }); });
+    },
+    lobo_gelo: function (b, t, w) { quadruped(b, '#a8e4ff', '#4a8ac8', w, 0.72); for (var i = 0; i < 3; i++) P(b, 'cone', 0, 0.68, 0.2 - i * 0.2, 0.1, 0.24, 0.1, '#e8fbff', { e: 0.6 }); },
+    boneco_neve: function (b, t) {
+      var y = Math.abs(Math.sin(t * 4)) * 0.08, h = J(b, 0, y, 0);
+      P(h, 'ball', 0, 0.3, 0, 0.66, 0.6, 0.66, '#f4f8ff'); P(h, 'ball', 0, 0.74, 0, 0.46, 0.42, 0.46, '#f4f8ff'); P(h, 'ball', 0, 1.08, 0, 0.34, 0.32, 0.34, '#f4f8ff');
+      P(h, 'cone', 0, 1.08, 0.24, 0.08, 0.24, 0.08, '#ff8a2a', { rx: 1.57 }); eyes(h, 0.07, 1.14, 0.15, 0.06, '#ff2a3a', 1); P(h, 'cyl', 0, 1.28, 0, 0.26, 0.2, 0.26, '#23202e');
+      [-1, 1].forEach(function (k) { P(h, 'cyl', k * 0.36, 0.76, 0, 0.05, 0.44, 0.05, '#6a4426', { rz: k * 1.1 }); });
+    },
+    yeti: function (b, t, w) {
+      var m = mul(b, trs(0, 0, 0, 0, 0, 0, 1.45)), s = Math.sin(w) * 0.5;
+      [-1, 1].forEach(function (k) { P(J(m, k * 0.2, 0.4, 0, k * s), 'cyl', 0, -0.2, 0, 0.27, 0.42, 0.29, '#cfe0f0'); var a = J(m, k * 0.45, 0.95, 0, -k * s, 0, k * 0.3); P(a, 'ball', 0, -0.25, 0, 0.3, 0.66, 0.3, '#e6f0fa'); P(a, 'ball', 0, -0.6, 0, 0.3, 0.26, 0.3, '#8fb0d0'); });
+      P(m, 'ball', 0, 0.78, 0, 0.82, 0.86, 0.66, '#eef6ff'); P(m, 'ball', 0, 1.3, 0.06, 0.5, 0.46, 0.46, '#eef6ff'); P(m, 'ball', 0, 1.25, 0.24, 0.32, 0.26, 0.18, '#7fa8d0');
+      eyes(m, 0.08, 1.33, 0.33, 0.07, '#20d0ff', 1); [-1, 1].forEach(function (k) { P(m, 'cone', k * 0.22, 1.55, 0, 0.11, 0.3, 0.11, '#7a94b0', { rz: -k * 0.5 }); });
+    },
+    sombra: function (b, t) {
+      var y = 0.3 + Math.sin(t * 3) * 0.1;
+      P(b, 'cone', 0, y + 0.45, 0, 0.62, 1.1, 0.62, '#1a1030', { a: 0.85 }); P(b, 'ball', 0, y + 0.9, 0, 0.36, 0.36, 0.36, '#24163e');
+      eyes(b, 0.08, y + 0.94, 0.17, 0.08, '#5affb0', 1);
+      [-1, 1].forEach(function (k) { P(b, 'ball', k * 0.42, y + 0.55 + Math.sin(t * 4 + k) * 0.1, 0.1, 0.18, 0.18, 0.18, '#3a2460'); });
+    },
+    morvan: function (b, t, w) {
+      human(mul(b, trs(0, 0, 0, 0, 0, 0, 1.6)), { body: 'm', outfit: 1, skin: '#b8c9a8', cloth: '#14603f', hair: '#10241c', style: 1, sword: true, hat: '#0f4a30' }, w, 0);
+      eyes(b, 0.14, 1.75, 0.37, 0.09, '#5affb0', 1);
+      for (var i = 0; i < 6; i++) { var a = t * 2 + i * 1.047; P(b, 'rock', Math.sin(a) * 1.3, 0.9 + Math.sin(t * 3 + i) * 0.4, Math.cos(a) * 1.3, 0.22, 0.34, 0.22, '#3fffb0', { e: 0.9, a: 0.9 }); }
+    },
     /* pets */
+    coelho: function (b, t) { var y = Math.abs(Math.sin(t * 5)) * 0.14, h = J(b, 0, y, 0); P(h, 'ball', 0, 0.26, -0.05, 0.42, 0.38, 0.5, '#fff4f0'); P(h, 'ball', 0, 0.54, 0.18, 0.34, 0.32, 0.32, '#fff4f0'); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.09, 0.86, 0.14, 0.11, 0.42, 0.08, '#ffc0d0', { rz: -k * 0.2 }); }); eyes(h, 0.08, 0.57, 0.33, 0.06, '#c0305a'); P(h, 'ball', 0, 0.3, -0.32, 0.18, 0.18, 0.18, '#fff'); },
+    gato: function (b, t, w) { quadruped(b, '#f0a040', '#7a4a2a', w, 0.54); },
+    pinguim: function (b, t, w) { var h = J(b, 0, 0, 0, 0, 0, Math.sin(w) * 0.15); P(h, 'ball', 0, 0.4, 0, 0.46, 0.66, 0.42, '#23304a'); P(h, 'ball', 0, 0.36, 0.13, 0.32, 0.5, 0.2, '#f8fbff'); eyes(h, 0.08, 0.58, 0.2, 0.07, '#ffffff', 0.6); eyes(h, 0.08, 0.58, 0.235, 0.035, '#000000'); P(h, 'cone', 0, 0.5, 0.25, 0.1, 0.18, 0.1, '#ffa02a', { rx: 1.57 }); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.25, 0.38, 0, 0.09, 0.36, 0.2, '#23304a', { rz: k * 0.4 }); P(h, 'ball', k * 0.11, 0.05, 0.09, 0.17, 0.09, 0.24, '#ffa02a'); }); },
+    panda: function (b, t, w) { var s = Math.sin(w) * 0.5; [-1, 1].forEach(function (k) { P(J(b, k * 0.16, 0.24, 0, k * s), 'ball', 0, -0.13, 0.02, 0.22, 0.28, 0.24, '#1c1c24'); P(b, 'ball', k * 0.32, 0.45, 0.05, 0.18, 0.36, 0.2, '#1c1c24', { rz: k * 0.5 }); }); P(b, 'ball', 0, 0.45, 0, 0.6, 0.56, 0.52, '#f8f8f4'); P(b, 'ball', 0, 0.86, 0.05, 0.48, 0.44, 0.42, '#f8f8f4'); [-1, 1].forEach(function (k) { P(b, 'ball', k * 0.2, 1.07, 0, 0.17, 0.17, 0.11, '#1c1c24'); P(b, 'ball', k * 0.1, 0.88, 0.23, 0.14, 0.17, 0.07, '#1c1c24'); }); eyes(b, 0.1, 0.9, 0.27, 0.05, '#ffffff'); P(b, 'ball', 0, 0.77, 0.27, 0.08, 0.06, 0.05, '#1c1c24'); },
+    unicornio: function (b, t, w) { quadruped(mul(b, trs(0, 0.06, 0, 0, 0, 0, 1.05)), '#fff6ff', '#ff9ce6', w, 0.66); P(b, 'cone', 0, 1, 0.42, 0.09, 0.4, 0.09, '#ffd84a', { e: 0.8, rx: 0.35 }); for (var i = 0; i < 4; i++) P(b, 'ball', 0, 0.85 - i * 0.09, 0.2 - i * 0.14, 0.14, 0.18, 0.18, ['#ff7ad0', '#b07aff', '#6ad8ff', '#7affb0'][i], { e: 0.4 }); },
+    fenix: function (b, t) { var h = J(b, 0, 0.85 + Math.sin(t * 4) * 0.1, 0), f = Math.sin(t * 8) * 0.6; P(h, 'ball', 0, 0, 0, 0.34, 0.34, 0.5, '#ff6a1f', { e: 0.6 }); P(h, 'ball', 0, 0.2, 0.26, 0.26, 0.26, 0.26, '#ffa02a', { e: 0.6 }); eyes(h, 0.06, 0.23, 0.37, 0.05, '#401000'); P(h, 'cone', 0, 0.18, 0.44, 0.07, 0.14, 0.07, '#ffe14d', { rx: 1.57, e: 1 }); P(h, 'cone', 0, 0.42, 0.22, 0.1, 0.24, 0.1, '#ffe14d', { e: 1 }); [-1, 1].forEach(function (k) { var w = J(h, k * 0.14, 0.04, 0, 0, 0, k * f); P(w, 'box', k * 0.32, 0, 0, 0.56, 0.04, 0.3, '#ff8a1f', { e: 0.7 }); P(w, 'box', k * 0.68, 0, -0.04, 0.28, 0.03, 0.2, '#ffd23f', { e: 1 }); }); for (var i = 0; i < 3; i++) P(h, 'cone', (i - 1) * 0.11, -0.06, -0.5, 0.1, 0.56, 0.05, i === 1 ? '#ffd23f' : '#ff5a1f', { rx: -1.75, e: 0.9 }); },
     lume: function (b, t, w) { quadruped(b, '#ff8a2a', '#fff0d8', w, 0.56); P(b, 'cone', 0, 0.78, -0.45, 0.22, 0.34, 0.22, '#ffd23f', { e: 1 }); },
     tuga: function (b, t, w) {
       for (var i = 0; i < 4; i++) P(b, 'ball', (i % 2 ? 1 : -1) * 0.22, 0.1, (i < 2 ? 1 : -1) * 0.2 + Math.sin(w + i * 1.6) * 0.05, 0.17, 0.2, 0.2, '#8fd36a');
@@ -1333,16 +1457,22 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     caverna: { g: ['#6a6478', '#645e72'], path: '#8a7d70', sky: '#120f1e', fog: '#1a1530', sun: [0.35, 0.35, 0.55], amb: [0.55, 0.55, 0.75], mote: '#7fe9ff' },
     vulcao: { g: ['#6b4a45', '#63443f'], path: '#9a6a52', sky: '#3a0f12', fog: '#4a1a17', sun: [0.75, 0.42, 0.3], amb: [0.68, 0.52, 0.5], mote: '#ff8a3c' },
     castelo: { g: ['#66668a', '#5c5c80'], path: '#9a4a66', sky: '#17132f', fog: '#221b44', sun: [0.45, 0.42, 0.7], amb: [0.58, 0.55, 0.8], mote: '#d29bff' },
+    campos: { g: ['#c9c253', '#c0b84a'], path: '#c99a62', sky: '#ffc27a', fog: '#e8a878', sun: [0.75, 0.6, 0.35], amb: [0.68, 0.62, 0.65], mote: '#fff0a0' },
+    praia: { g: ['#e8d596', '#e2cc8a'], path: '#c8a46a', sky: '#6fb8d8', fog: '#8fc4d8', sun: [0.7, 0.62, 0.5], amb: [0.66, 0.68, 0.76], mote: '#ffffff' },
+    pantano: { g: ['#5a7048', '#536842'], path: '#7a6a48', sky: '#4a5a3a', fog: '#4f5f42', sun: [0.45, 0.55, 0.3], amb: [0.58, 0.66, 0.55], mote: '#c8ff5a' },
+    neve: { g: ['#e6eef8', '#dbe5f2'], path: '#aebbd0', sky: '#8fa8d0', fog: '#a8bcdc', sun: [0.45, 0.45, 0.5], amb: [0.62, 0.68, 0.82], mote: '#ffffff' },
+    torre: { g: ['#3a3450', '#342e48'], path: '#2f6a5a', sky: '#05140f', fog: '#0c2a22', sun: [0.3, 0.6, 0.45], amb: [0.5, 0.62, 0.66], mote: '#5affb0' },
     arena: { g: ['#d6b77c', '#cdae72'], path: '#b9925a', sky: '#1c1a3a', fog: '#2a2550', sun: [0.7, 0.6, 0.5], amb: [0.65, 0.62, 0.75], mote: '#ffe58a' }
   };
   function rnd(x, y, s) { var v = Math.sin(x * 127.1 + y * 311.7 + (s || 0) * 74.7) * 43758.5453; return v - Math.floor(v); }
   function tint(h, k) { var c = color(h); return [c[0] * k, c[1] * k, c[2] * k]; }
-  var HOUSES = [[3, 3, 5, 3, '#c4483c'], [11, 2, 5, 3, '#3f6fb8'], [20, 3, 5, 3, '#c47a2c'], [4, 13, 5, 3, '#7a4fa8']];
+  var ROOFS = ['#c4483c', '#3f6fb8', '#c47a2c', '#7a4fa8', '#2f9a62', '#b8456f'];
 
   function build(id) {
     var map = G.data.maps[id], th = THEME[id] || THEME.vila, d = [];
     decor = [];
-    function house(x, y) { return id === 'vila' && HOUSES.some(function (h) { return x >= h[0] && x < h[0] + h[2] && y >= h[1] && y < h[1] + h[3]; }); }
+    var houses = map.houses.map(function (h, i) { return h.concat(ROOFS[i % ROOFS.length]); });
+    function house(x, y) { return houses.some(function (h) { return x >= h[0] && x < h[0] + h[2] && y >= h[1] && y < h[1] + h[3]; }); }
     for (var y = -4; y < map.h + 4; y++) for (var x = -4; x < map.w + 4; x++) {
       var out = x < 0 || y < 0 || x >= map.w || y >= map.h;
       var t = out ? map.tiles[0][0] : map.tiles[y][x], r = rnd(x, y), k = 0.93 + r * 0.14;
@@ -1367,7 +1497,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       } else if (t === 'T') {
         var tx = x + 0.5 + (r - 0.5) * 0.2, tz = y + 0.5 + (rnd(x, y, 2) - 0.5) * 0.2, s = 0.85 + rnd(x, y, 3) * 0.5;
         frustum(d, tx, 0, tz, 0.14, 0.1, 0.55 * s, 6, color('#7a4e2c'));
-        var leaf = id === 'vila' ? (r > 0.75 ? '#f08a6a' : '#4aa84a') : (r > 0.8 ? '#2f8f7a' : '#2e7d3e');
+        var leaf = id === 'neve' ? '#cfe8f2' : id === 'praia' ? '#3fae6a' : id === 'campos' ? (r > 0.7 ? '#e0a23a' : '#5fae3f') : id === 'pantano' ? '#4f6f3a' : id === 'vila' ? (r > 0.75 ? '#f08a6a' : '#4aa84a') : (r > 0.8 ? '#2f8f7a' : '#2e7d3e');
         [0, 1, 2].forEach(function (i) { frustum(d, tx, (0.4 + i * 0.36) * s, tz, (0.56 - i * 0.12) * s, 0, 0.66 * s, 7, tint(leaf, 0.9 + i * 0.14), r * 6 + i); });
       } else if (t === 'R') {
         var rc = id === 'vulcao' ? '#4a3230' : '#8d879a';
@@ -1377,12 +1507,12 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
         for (var i = 0; i < 6; i++) frustum(d, x + 0.1 + rnd(x, y, i) * 0.8, 0, y + 0.1 + rnd(x, y, i + 9) * 0.8, 0.06, 0, 0.22 + rnd(x, y, i + 3) * 0.2, 3, tint('#9be05a', id === 'castelo' ? 0.6 : 0.95), i);
       } else if (r > 0.86 && !out) {
         var fx = x + 0.2 + rnd(x, y, 4) * 0.6, fz = y + 0.2 + rnd(x, y, 5) * 0.6;
-        if (id === 'vila' || id === 'floresta') { frustum(d, fx, 0, fz, 0.015, 0.015, 0.14, 3, color('#2f7a30')); frustum(d, fx, 0.13, fz, 0.02, 0.09, 0.06, 5, color(['#ff6fa5', '#ffe14d', '#ffffff', '#9a8cff'][Math.floor(rnd(x, y, 6) * 4)])); }
+        if (id === 'vila' || id === 'floresta' || id === 'campos') { frustum(d, fx, 0, fz, 0.015, 0.015, 0.14, 3, color('#2f7a30')); frustum(d, fx, 0.13, fz, 0.02, 0.09, 0.06, 5, color(['#ff6fa5', '#ffe14d', '#ffffff', '#9a8cff'][Math.floor(rnd(x, y, 6) * 4)])); }
         else frustum(d, fx, 0, fz, 0.1, 0.04, 0.07, 5, tint(th.path, 0.8), r);
       }
     }
-    if (id === 'vila') {
-      HOUSES.forEach(function (h) {
+    {
+      houses.forEach(function (h) {
         var x0 = h[0], z0 = h[1], x1 = x0 + h[2], z1 = z0 + h[3], rc = color(h[4]), mz = (z0 + z1) / 2;
         box(d, x0 + 0.1, 0, z0 + 0.1, x1 - 0.1, 1.15, z1 - 0.1, color('#f0dcbb'));
         quad(d, [x0 - 0.15, 1.1, z1 + 0.15], [x1 + 0.15, 1.1, z1 + 0.15], [x1 + 0.15, 2.2, mz], [x0 - 0.15, 2.2, mz], rc);
@@ -1393,7 +1523,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
         [0.7, 3.7].forEach(function (o) { if (o + 0.6 < h[2]) box(d, x0 + o, 0.45, z1 - 0.12, x0 + o + 0.6, 0.9, z1 - 0.07, color('#ffd667')); });
         box(d, x1 - 1.1, 1.5, mz - 0.5, x1 - 0.75, 2.45, mz - 0.15, color('#8a6a5c'));
       });
-      [[10, 8], [19, 8], [10, 12], [19, 12], [3, 8], [24, 11]].forEach(function (p) {
+      map.lamps.forEach(function (p) {
         frustum(d, p[0] + 0.5, 0, p[1] + 0.5, 0.07, 0.05, 1.1, 6, color('#4a3728'));
         decor.push({ x: p[0] + 0.5, z: p[1] + 0.5, y: 1.22, c: '#ffcf5a', torch: 1 });
       });
@@ -1496,7 +1626,8 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   function preview(hero, pet) {
     if (!ok && !setup()) return;
     clock = performance.now() / 1000;
-    var H = begin(THEME.arena, [0, 1.6, 7.4], [0, -0.85, 0], 0.7);
+    var wide = cv.clientWidth > cv.clientHeight;
+    var H = begin(THEME.arena, wide ? [1.5, 1.7, 5.6] : [0, 1.6, 7.4], wide ? [1.5, 0.4, 0] : [0, -0.85, 0], 0.7);
     var turn = Math.sin(clock * 0.8) * 0.7;
     put(mesh.cyl, trs(0, -0.1, 0, 0, 0, 0, 2.7, 0.18, 2.7), color('#6d5bd0'));
     put(mesh.cyl, trs(0, 0, 0, 0, 0, 0, 2.3, 0.04, 2.3), color('#8f7bf0'), { e: 0.3 });
@@ -1517,7 +1648,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     if (worldId !== s.mapId) { build(s.mapId); parts.length = 0; texts.length = 0; }
     var th = THEME[s.mapId] || THEME.vila;
     var asp = cv.clientWidth / Math.max(1, cv.clientHeight);
-    var dist = Math.max(10.5, Math.min(17, 4.6 / (Math.tan(0.36) * asp)));
+    var dist = Math.max(11.5, Math.min(17, 4.6 / (Math.tan(0.36) * asp)));
     shake = Math.max(0, shake - dt * 3);
     var jx = Math.sin(clock * 70) * shake * 0.15;
     var at = [s.x + jx, 0.4, s.y + (asp < 1 ? 1 : 0.2)];
@@ -1536,32 +1667,32 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     (map.portals || []).forEach(function (p, i) {
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);
       var c = locked ? '#777788' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
+      if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 16) return;
       put(mesh.cyl, trs(x, 0.04, z, 0, 0, 0, 0.95, 0.06, 0.95), color(c), { e: 0.8 });
       for (var k = 0; k < 3; k++) put(mesh.rock, trs(x + Math.sin(clock * 2 + k * 2.1) * 0.38, 0.4 + k * 0.28, z + Math.cos(clock * 2 + k * 2.1) * 0.38, clock * 3, 0, 0, 0.14, 0.2, 0.14), color(c), { e: 0.9 });
       if (!locked && Math.random() < dt * 8) spark(x + Math.random() - 0.5, 0.1, z + Math.random() - 0.5, '#c9a0ff', 1, 0.15, 0.2, 1.2, 1);
       var area = G.data.lore.areas[p.to];
       if (i % 2 === 0 && area) label((locked ? '🔒 ' : '➜ ') + area.name, x, 1.6, z + 0.5, '#e6d4ff', 11);
     });
-    /* baús */
-    (map.chests || []).forEach(function (c) {
-      var open = s.flags['chest_' + s.mapId + '_' + c.id], b = trs(c.x + 0.5, 0, c.y + 0.5);
-      shadow(c.x + 0.5, c.y + 0.5, 0.4);
-      P(b, 'box', 0, 0.2, 0, 0.66, 0.4, 0.46, '#9a5a28');
+    /* baús do mapa e baús deixados por monstros */
+    var TC = [['#9a5a28', '#ffe36b'], ['#2f6ab8', '#7ad7ff'], ['#6a2f9a', '#e59cff']];
+    function chest(x, z, tier, open, size, hop) {
+      if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 14) return;
+      var b = trs(x, hop, z, 0, 0, 0, size), c = TC[tier];
+      shadow(x, z, 0.4 * size);
+      P(b, 'box', 0, 0.2, 0, 0.66, 0.4, 0.46, c[0]);
       P(b, 'box', 0, 0.2, 0.235, 0.12, 0.4, 0.02, '#f2c441');
-      P(b, 'box', 0, open ? 0.62 : 0.46, open ? -0.27 : 0, 0.7, 0.14, 0.5, '#b8712f', { rx: open ? -1.4 : 0 });
-      if (!open) { P(b, 'ball', 0, 0.34, 0.25, 0.13, 0.13, 0.08, '#ffe36b', { e: 0.9 }); if (Math.random() < dt * 2) spark(c.x + 0.5, 0.5, c.y + 0.5, '#ffe36b', 1, 0.3, 0.2, 0.6, 1); }
-    });
+      P(b, 'box', 0, open ? 0.62 : 0.46, open ? -0.27 : 0, 0.7, 0.14, 0.5, c[0], { rx: open ? -1.4 : 0 });
+      if (!open) { P(b, 'ball', 0, 0.34, 0.25, 0.14, 0.14, 0.09, c[1], { e: 1 }); if (Math.random() < dt * (2 + tier * 3)) spark(x, 0.5, z, c[1], 1, 0.3, 0.22, 0.7, 1); }
+    }
+    (map.chests || []).forEach(function (c) { chest(c.x + 0.5, c.y + 0.5, c.tier, s.flags['chest_' + s.mapId + '_' + c.id], 1, 0); });
+    G.loot.drops.forEach(function (d) { chest(d.x, d.y, d.tier, false, 0.75, Math.abs(Math.sin(d.age * 4)) * 0.25); });
     /* NPCs */
-    var looks = {
-      anciao: { body: 'm', outfit: 0, skin: '#e8b791', cloth: '#5a4fb0', hair: '#eeeeee', style: 1, hat: '#5a4fb0' },
-      ferreira: { body: 'f', outfit: 0, skin: '#8a5535', cloth: '#b8532e', hair: '#2a1a14', style: 2 },
-      viajante: { body: 'f', outfit: 1, skin: '#f0c4a0', cloth: '#2f8a62', hair: '#d9a441', style: 1 },
-      eremita: { body: 'm', outfit: 0, skin: '#c98d65', cloth: '#7a6a58', hair: '#c9c9c9', style: 3 }
-    };
     (map.npcs || []).forEach(function (n) {
       var x = n.x + 0.5, z = n.y + 0.5, info = G.data.lore.npcs[n.id];
+      if (!info || Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 14) return;
       shadow(x, z, 0.32);
-      human(trs(x, Math.sin(clock * 2 + x) * 0.012, z, Math.atan2(s.x - x, s.y - z)), looks[n.id] || looks.eremita, 0, 0);
+      human(trs(x, Math.sin(clock * 2 + x) * 0.012, z, Math.atan2(s.x - x, s.y - z)), info.look, 0, 0);
       if (info) label(info.name, x, 1.8, z, '#ffe9a8');
       put(mesh.cone, trs(x, 2.15 + Math.sin(clock * 4) * 0.08, z, clock * 2, Math.PI, 0, 0.2, 0.26, 0.2), color('#ffd23f'), { e: 1 });
       if (Math.hypot(x - s.x, z - s.y) <= 1.4) label('✋ Falar', x, 0.1, z + 0.8, '#fff');
@@ -1573,12 +1704,13 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       var a = anim(e, e.x, e.y, dt), near = Math.hypot(e.x - s.x, e.y - s.y) < 5;
       if (near) a.yaw = Math.atan2(s.x - e.x, s.y - e.y);
       shadow(e.x, e.y, e.boss ? 0.8 : 0.36);
+      if (e.elite) { put(mesh.cyl, trs(e.x, 0.02, e.y, 0, 0, 0, 1.15, 0.01, 1.15), color('#ffd23f'), { e: 1, a: 0.45 }); if (Math.random() < dt * 6) spark(e.x, 0.3, e.y, '#ffe36b', 1, 0.4, 0.22, 0.9, 0.9); }
       flash = e.flash > 0 ? 1 : 0;
-      (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw), clock + e.homeX, a.w);
+      (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw, 0, 0, e.elite ? 1.35 : 1), clock + e.homeX, a.w);
       flash = 0;
-      var top = e.id === 'dragao' ? 2.6 : e.boss ? 2.6 : 1.35;
+      var top = e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
       if (e.boss || e.hp < e.maxHp) hpbar(e.x, top, e.y, e.hp / e.maxHp, e.boss ? 80 : 34);
-      if (e.boss) label(e.name, e.x, top + 0.3, e.y, '#ff9a9a', 13);
+      if (e.boss || e.elite) label(e.name, e.x, top + 0.3, e.y, e.elite ? '#ffd23f' : '#ff9a9a', 12);
     });
     /* herói */
     var f = s.facing || { x: 0, y: 1 }, yaw = Math.atan2(f.x, f.y);
@@ -1624,21 +1756,65 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     });
     if (Math.random() < dt * 7) spark(s.x + (Math.random() - 0.5) * 11, 0.3 + Math.random(), s.y + (Math.random() - 0.5) * 11, th.mote, 1, 0.12, 0.16, 0.25, 3);
     drawParts(dt, H);
+    minimap(s, map);
   }
 
-  G.render = { frame: frame, preview: preview, burst: function (x, y, c) { if (ok) spark(x, 0.8, y, c, 40, 2.5, 0.35, 0.8, 1.1); }, ok: function () { return ok || setup(); } };
+  var mini = null, miniId = '';
+  function minimap(s, map) {
+    var k = 2;
+    if (miniId !== s.mapId) {
+      miniId = s.mapId;
+      mini = document.createElement('canvas'); mini.width = map.w * k; mini.height = map.h * k;
+      var m = mini.getContext('2d'), th = THEME[s.mapId] || THEME.vila;
+      var col = { '#': '#3a3444', T: '#1f5a2c', R: '#77707f', '~': '#2f8fd0', L: '#ff6a1c', d: th.path };
+      for (var y = 0; y < map.h; y++) for (var x = 0; x < map.w; x++) { m.fillStyle = col[map.tiles[y][x]] || th.g[0]; m.fillRect(x * k, y * k, k, k); }
+    }
+    var vw = ov.clientWidth, sc = Math.min(1.15, vw / 700 + 0.25), w = mini.width * sc, h = mini.height * sc;
+    var ox = vw - w - 8, oy = vw > ov.clientHeight ? 52 : 150;
+    ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(mini, ox, oy, w, h); ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, w, h);
+    function dot(x, y, c, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox + x * k * sc, oy + y * k * sc, r, 0, 6.3); ctx.fill(); }
+    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, '#c58bff', 3); });
+    map.chests.forEach(function (c) { if (!s.flags['chest_' + s.mapId + '_' + c.id]) dot(c.x + 0.5, c.y + 0.5, '#ffe36b', 2.5); });
+    map.npcs.forEach(function (n) { dot(n.x + 0.5, n.y + 0.5, '#6fe8ff', 2.5); });
+    G.combat.enemies.forEach(function (e) { if (e.boss) dot(e.x, e.y, '#ff4d5e', 4); });
+    dot(s.x, s.y, '#ffffff', 3.5);
+    ctx.restore();
+  }
+
+  /* imagem de capa: heróis, pets e o dragão ao amanhecer */
+  function cover() {
+    if (!ok && !setup()) return;
+    clock = 1.3;
+    begin({ sky: '#f39a6b', fog: '#c97a8a', sun: [0.85, 0.62, 0.4], amb: [0.62, 0.55, 0.75] }, [0, 2.6, 7.2], [0, 1.35, 0], 0.62);
+    put(mesh.ball, trs(0, 1.6, -9, 0, 0, 0, 6), color('#ffd56a'), { e: 1 });
+    put(mesh.ball, trs(0, -3.2, -0.5, 0, 0, 0, 16, 6.4, 8), color('#4a8a52'));
+    for (var i = 0; i < 14; i++) { var x = (i - 6.5) * 1.05, z = -3 - (i % 3); if (Math.abs(x) < 1.6) continue; for (var j = 0; j < 3; j++) put(mesh.cone, trs(x, 0.3 + j * 0.45, z, 0, 0, 0, 1.2 - j * 0.3, 0.9, 1.2 - j * 0.3), color(j % 2 ? '#2e7d4e' : '#236a44')); }
+    DRAW.dragao(trs(2.3, 0.6, -2.2, -0.5, 0, 0, 0.9), clock, 1);
+    human(trs(-0.55, 0.05, 0.6, 0.25, 0, 0, 1.25), { body: 'm', outfit: 1, skin: '#c98d65', cloth: '#3b6fd4', hair: '#2a1a14', style: 0, sword: true }, 0.5, 0.6);
+    human(trs(0.6, 0.05, 0.7, -0.25, 0, 0, 1.2), { body: 'f', outfit: 0, skin: '#f0c4a0', cloth: '#c23b4e', hair: '#b8431f', style: 2, sword: true }, -0.4, 0);
+    DRAW.lume(trs(-1.7, 0.05, 1.1, 0.4), clock, 0.6); DRAW.panda(trs(1.75, 0.05, 1.1, -0.4), clock, 0); DRAW.fenix(trs(-2.2, 1.2, -0.4, 0.6), clock, 0);
+  }
+
+  G.render = { cover: cover, frame: frame, preview: preview, burst: function (x, y, c) { if (ok) spark(x, 0.8, y, c, 40, 2.5, 0.35, 0.8, 1.1); }, ok: function () { return ok || setup(); } };
 })();
 
 </script>
-<script data-jogo>
+<script>
 /* pets.js: companheiros que seguem o herói e lutam junto */
 (function () {
   'use strict';
   var G = window.G;
   var species = {
-    lume: { name: 'Lume', emoji: '🦊', desc: 'Raposa de fogo. Atira chamas de longe.', ranged: '#ff8a2a', power: 0.7, cd: 1.4, starter: true },
-    tuga: { name: 'Tuga', emoji: '🐢', desc: 'Tartaruga guardiã. Morde de perto e cura você.', heal: 0.06, power: 0.6, cd: 1.5, starter: true },
-    coruja: { name: 'Nix', emoji: '🦉', desc: 'Coruja estelar. Rápida e devolve MP.', ranged: '#b99cff', mana: 3, power: 0.5, cd: 1.0, starter: true },
+    lume: { name: 'Lume', emoji: '🦊', desc: 'Raposa de fogo. Atira chamas de longe.', ranged: '#ff8a2a', power: 0.7, cd: 1.4, starter: true, price: 300 },
+    tuga: { name: 'Tuga', emoji: '🐢', desc: 'Tartaruga guardiã. Morde de perto e cura você.', heal: 0.06, power: 0.6, cd: 1.5, starter: true, price: 300 },
+    coruja: { name: 'Nix', emoji: '🦉', desc: 'Coruja estelar. Rápida e devolve MP.', ranged: '#b99cff', mana: 3, power: 0.5, cd: 1.0, starter: true, price: 300 },
+    coelho: { name: 'Pipoca', emoji: '🐰', desc: 'Coelho veloz que cura um pouco.', heal: 0.04, power: 0.45, cd: 0.8, price: 600 },
+    gato: { name: 'Mingau', emoji: '🐱', desc: 'Gato ágil, arranha muito rápido.', power: 0.6, cd: 0.7, price: 900 },
+    pinguim: { name: 'Gelinho', emoji: '🐧', desc: 'Atira bolas de gelo.', ranged: '#9fe8ff', power: 0.95, cd: 1.3, price: 1800 },
+    panda: { name: 'Bambu', emoji: '🐼', desc: 'Forte e protetor, cura bastante.', heal: 0.09, power: 0.9, cd: 1.5, price: 3500 },
+    unicornio: { name: 'Estrela', emoji: '🦄', desc: 'Lendário. Só sai de baús e ovos.', ranged: '#ff9ce6', heal: 0.05, mana: 3, power: 1.3, cd: 1.1, rare: true, how: 'Baús e ovos (raro)' },
+    fenix: { name: 'Fênix', emoji: '🐦‍🔥', desc: 'Lendária. O pet mais poderoso.', ranged: '#ffb52e', heal: 0.07, power: 1.7, cd: 1.1, rare: true, how: 'Baús e ovos (muito raro)' },
     lobinho: { name: 'Floco', emoji: '🐺', desc: 'Lobo branco que morde sem parar.', power: 0.75, cd: 0.9, how: 'Derrote 8 lobos', need: function (s) { return (s.kills.lobo || 0) >= 8; } },
     pedrito: { name: 'Pedrito', emoji: '🗿', desc: 'Mini golem de soco pesado.', power: 1.4, cd: 1.8, how: 'Vença o Golem de Pedra', need: function (s) { return !!s.flags.boss_golem_pedra; } },
     draguinho: { name: 'Faísca', emoji: '🐲', desc: 'Filhote de dragão. O mais forte.', ranged: '#3fe0cd', power: 1.3, cd: 1.3, how: 'Vença o Dragão Ancestral', need: function (s) { return !!s.flags.boss_dragao; } }
@@ -1668,10 +1844,28 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     s.pet = s.squad[0]; place(); G.save();
     return true;
   }
+  /* sorteia um pet (ovo ou baú); repetido vira ouro */
+  function hatch(tier) {
+    var roll = Math.random(), pool;
+    if (roll < (tier >= 2 ? 0.08 : 0.02)) pool = ['fenix'];
+    else if (roll < (tier >= 2 ? 0.28 : 0.1)) pool = ['unicornio'];
+    else pool = ['lume', 'tuga', 'coruja', 'coelho', 'gato', 'pinguim', 'panda'];
+    var id = pool[Math.floor(Math.random() * pool.length)], sp = species[id];
+    if (owns(id)) { G.state.gold += 200; return sp.emoji + ' ' + sp.name + ' repetido: +200 de ouro'; }
+    G.state.petsOwned.push(id);
+    if (G.state.squad.length < MAX) { G.state.squad.push(id); place(); }
+    return sp.emoji + ' NOVO PET: ' + sp.name + '!';
+  }
+  function egg() {
+    if (G.state.gold < 1200) return null;
+    G.state.gold -= 1200;
+    var t = hatch(1); G.save();
+    return t;
+  }
   function adopt(id) {
     var s = G.state;
-    if (!species[id] || !species[id].starter || owns(id) || s.gold < 300) return false;
-    s.gold -= 300; s.petsOwned.push(id); G.save();
+    if (!species[id] || !species[id].price || owns(id) || s.gold < species[id].price) return false;
+    s.gold -= species[id].price; s.petsOwned.push(id); G.save();
     return true;
   }
   function place() {
@@ -1734,11 +1928,11 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     });
     unlock();
   });
-  G.pets = { species: species, bodies: bodies, max: MAX, level: level, owns: owns, inSquad: inSquad, toggle: toggle, adopt: adopt, update: update, place: place, unlock: unlock };
+  G.pets = { species: species, bodies: bodies, max: MAX, level: level, owns: owns, inSquad: inSquad, toggle: toggle, adopt: adopt, hatch: hatch, egg: egg, update: update, place: place, unlock: unlock };
 })();
 
 </script>
-<script data-jogo>
+<script>
 (function () {
   'use strict';
   var G = window.G = window.G || { data: {} };
@@ -1836,8 +2030,10 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     if (!d || (d.boss && isBossDefeated(id))) return false;
     var p = findSpot();
     if (!p) return false;
+    var elite = !d.boss && Math.random() < 0.08;
+    if (elite) d = Object.assign({}, d, { name: 'Campeão ' + d.name, hp: d.hp * 3, atk: Math.round(d.atk * 1.25), xp: d.xp * 3, gold: d.gold * 4 });
     enemies.push({
-      id: id, def: d, boss: !!d.boss,
+      elite: elite, id: id, def: d, boss: !!d.boss,
       name: d.name || id, emoji: d.emoji || '👾',
       x: p.x, y: p.y, homeX: p.x, homeY: p.y,
       hp: num(d.hp, 20), maxHp: num(d.hp, 20),
@@ -1885,7 +2081,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     s.kills = s.kills || {};
     s.kills[e.id] = (s.kills[e.id] || 0) + 1;
     ring(e.x, e.y, 0.8, '#ffffff');
-    emit('kill', { id: e.id, xp: num(d.xp, 0) });
+    emit('kill', { id: e.id, xp: num(d.xp, 0), x: e.x, y: e.y, boss: e.boss, elite: e.elite });
 
     var mult = G.shop && G.shop.goldMult ? num(G.shop.goldMult(), 1) : 1;
     var gold = Math.round(num(d.gold, 0) * mult);
@@ -2091,13 +2287,64 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
+<script>
+/* loot.js: baús de recompensa (no mapa e deixados por monstros), ovos e bônus temporários */
+(function () {
+  'use strict';
+  var G = window.G;
+  var drops = [], TIERS = ['comum', 'raro', 'lendário'];
+
+  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(l) { return l[rand(0, l.length - 1)]; }
+
+  /* sorteia o conteúdo conforme a raridade (0, 1, 2) e entrega */
+  function reward(tier) {
+    var s = G.state, got = [], items = G.data.progression.items;
+    var gold = Math.round(rand(20, 45) * (1 + tier * 2) * (1 + s.level / 8) * G.shop.goldMult());
+    s.gold += gold; got.push('🪙 ' + gold + ' de ouro');
+    var pool = tier === 2 ? ['pocao_ouro', 'pocao_xp', 'elixir'] : tier === 1 ? ['superpotion', 'pocao_ouro', 'pocao_xp', 'ether'] : ['potion', 'ether', 'herb'];
+    var id = pick(pool), qty = tier === 0 ? rand(1, 2) : rand(1, 3);
+    G.prog.addItem(id, qty); got.push(items[id].emoji + ' ' + qty + 'x ' + items[id].name);
+    if (Math.random() < [0.03, 0.14, 0.6][tier]) got.push(G.pets.hatch(tier));
+    s.stats.chests = (s.stats.chests || 0) + 1;
+    return got;
+  }
+  function open(tier) {
+    var got = reward(tier);
+    G.ui.reward('Baú ' + TIERS[tier], got);
+    G.render.burst(G.state.x, G.state.y, ['#ffe36b', '#7ad7ff', '#d58bff'][tier]);
+    G.save();
+  }
+  G.bus.on('kill', function (e) {
+    if (e.elite) G.state.stats.elites = (G.state.stats.elites || 0) + 1;
+    if (e.boss || e.elite || Math.random() < 0.12)
+      drops.push({ x: e.x, y: e.y, tier: e.boss ? 2 : e.elite ? 1 : Math.random() < 0.12 ? 1 : 0, age: 0 });
+  });
+  G.bus.on('map', function () { drops.length = 0; });
+
+  function update(dt) {
+    var s = G.state;
+    ['gold', 'xp'].forEach(function (k) {
+      if (s.buffs[k] > 0 && (s.buffs[k] -= dt) <= 0) { delete s.buffs[k]; G.bus.emit('toast', 'O efeito da poção acabou.'); }
+    });
+    for (var i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i];
+      d.age += dt;
+      if (d.age > 0.6 && Math.hypot(d.x - s.x, d.y - s.y) < 0.85) { drops.splice(i, 1); open(d.tier); }
+      else if (d.age > 90) drops.splice(i, 1);
+    }
+  }
+  G.loot = { drops: drops, update: update, open: open };
+})();
+
+</script>
+<script>
 /* engine.js: loop, entrada, movimento, interacao, mapas e desenho */
 (function () {
   'use strict';
 
   var G = window.G;
-  var SPEED = 4;            // tiles por segundo
+  var SPEED = 4.8;            // tiles por segundo
   var R = 0.3;              // meia largura do jogador, em tiles
   var WALK = { '.': true, ',': true, 'd': true };
   
@@ -2194,38 +2441,27 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   function chestFlag(c) { return 'chest_' + G.state.mapId + '_' + c.id; }
 
   function talk(npc) {
-    var lore = G.data.lore;
-    var info = lore && lore.npcs && lore.npcs[npc.id];
+    var info = G.data.lore.npcs[npc.id];
     if (!info) return;
-    var flags = G.state.flags;
-    var beaten = info.boss ? flags['boss_' + info.boss]
-      : Object.keys(flags).some(function (k) { return k.indexOf('boss_') === 0 && flags[k]; });
-    showDialog(info.name, beaten && info.afterBoss ? info.afterBoss : info.lines);
+    var s = G.state;
+    s.flags['talk_' + npc.id] = true;
+    var lines = info.after && s.flags[info.after[0]] ? info.after[1] : info.lines;
+    pause();
+    G.ui.dialog(info.name, lines, function () {
+      resume();
+      if (info.role === 'petshop') G.ui.openPanel('petshop');
+      else if (info.role === 'loja') G.ui.openPanel('loja');
+    });
   }
 
   function openChest(c) {
-    var s = G.state, got = [];
+    var s = G.state;
     s.flags[chestFlag(c)] = true;
-    if (c.item) {
-      var n = c.n || 1;
-      if (c.item === 'gold') {
-        s.gold += n;
-        got.push(n + ' de ouro');
-      } else if (G.prog && G.prog.addItem) {
-        G.prog.addItem(c.item, n);
-        var items = G.data.progression && G.data.progression.items;
-        var it = items && items[c.item];
-        got.push(n + 'x ' + (it ? it.name : c.item));
-      }
-    }
     if (c.power && s.powers.indexOf(c.power) < 0) {
       s.powers.push(c.power);
-      var pw = G.data.powers && G.data.powers[c.power];
-      got.push('poder ' + (pw ? pw.name : c.power));
+      toast('Novo poder: ' + G.data.powers[c.power].name);
     }
-    toast(got.length ? 'Baú: ' + got.join(', ') : 'O baú está vazio.');
-    G.bus.emit('stats');
-    G.save();
+    G.loot.open(c.tier);
   }
 
   function interact() {
@@ -2306,7 +2542,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     });
     document.addEventListener('focusin', function (e) { if (typing(e.target)) clearInput(); });
     G.bus.on('death', function () { if (running) pendingDeath = true; });
-    G.bus.on('boss', function (id) { if (running && id === 'rei_sombrio') pendingEnding = true; });
+    G.bus.on('boss', function (id) { if (running && G.data.lore.bossScenes[id]) pendingEnding = id; });
   }
 
   /* ---------- atualizacao ---------- */
@@ -2325,10 +2561,10 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   }
 
   function ending() {
+    var id = pendingEnding;
     pendingEnding = false;
-    var lore = G.data.lore;
     G.save();
-    if (lore && lore.ending) showDialog(lore.title || 'Fim', lore.ending);
+    showDialog(G.data.lore.title, G.data.lore.bossScenes[id]);
   }
 
   function move(dt) {
@@ -2354,6 +2590,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     if (keys.Space && attackTimer <= 0) attack();
     G.combat.update(dt);
     G.pets.update(dt);
+    G.loot.update(dt);
     if (pendingDeath || G.state.hp <= 0) { die(); return; }
     if (pendingEnding) { ending(); return; }
     checkPortal();
@@ -2413,7 +2650,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
+<script>
 /* ui.js: telas, HUD, controles de toque e painéis */
 (function () {
   'use strict';
@@ -2475,17 +2712,18 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   function objective() {
     var s = G.state, f = s.flags, items = G.data.progression.items;
     var ready = G.data.progression.quests.filter(function (q) { return !f['quest_' + q.id] && G.prog.questProgress(q) >= q.count; })[0];
-    if (ready) return 'Receba a recompensa em Missões: ' + ready.name;
+    if (ready) return 'Recompensa pronta em Missões: ' + ready.name;
     var gate = G.data.progression.levelGates[s.level + 1];
     if (gate && s.xp >= G.prog.xpForNext(s.level)) {
-      return 'Para subir de nível, colete: ' + Object.keys(gate).map(function (k) { return items[k].name + ' ' + (s.inventory[k] || 0) + '/' + gate[k]; }).join(', ');
+      return 'Para subir de nível: ' + Object.keys(gate).map(function (k) { return items[k].name + ' ' + (s.inventory[k] || 0) + '/' + gate[k]; }).join(', ');
     }
-    if (!s.flags.chest_vila_vila_1 && s.level === 1) return s.mapId === 'vila' ? 'Abra o baú no canto inferior esquerdo com ✋' : 'Ataque as gosmas com ⚔️ para ganhar XP';
-    if (f.boss_rei_sombrio) return 'O sol voltou! Complete missões, pets e duelos.';
-    if (f.boss_dragao) return s.level < 18 ? 'Treine até o nível 18 para entrar no castelo' : 'Vá ao castelo e enfrente o Rei Sombrio';
-    if (f.boss_golem_pedra) return s.level < 11 ? 'Treine até o nível 11 para subir o vulcão' : 'Vá ao vulcão e derrote o dragão';
-    if (s.level < 5) return s.mapId === 'vila' ? 'Siga o portal roxo à direita até a floresta' : 'Derrote monstros até o nível 5';
-    return 'Vá à caverna e derrote o Golem de Pedra';
+    if (!f.talk_anciao) return 'Fale com o Ancião Teodoro na vila';
+    if (f.boss_morvan) return 'Alvorim está salvo! Faça caçadas e complete a coleção de pets';
+    if (f.boss_rei_sombrio) return s.level < 22 ? 'Treine até o nível 22 para subir a torre' : 'Derrote Morvan na Torre do Eclipse';
+    if (f.boss_dragao) return s.level < 18 ? 'Treine até o nível 18 para o castelo' : 'Enfrente o Rei Sombrio no castelo';
+    if (f.boss_golem_pedra) return s.level < 11 ? 'Treine até o nível 11 para o vulcão' : 'Derrote o dragão no Monte Ignar';
+    if (s.level < 5) return 'Treine nos campos (oeste) ou na floresta (leste) até o nível 5';
+    return 'Derrote o Golem de Pedra na caverna';
   }
 
   function drawPowers() {
@@ -2570,7 +2808,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   function addPanel(id, label, render) {
     if (panels[id]) return;
     panels[id] = { label: label, render: render };
-    var mb = btn('', function () { openPanel(id); }, menu), cut = label.indexOf(' ');
+    var mb = btn('', function () { menu.hidden = true; openPanel(id); }, menu), cut = label.indexOf(' ');
     el('span', null, label.slice(0, cut), mb);
     el('small', null, label.slice(cut + 1), mb);
   }
@@ -2578,6 +2816,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     if (layer) layer.remove();
     layer = null;
     if (!dialogEl) G.engine.resume();
+    if (menu) menu.hidden = true;
     refresh();
     G.save();
   }
@@ -2616,14 +2855,102 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 
   function quests(c) {
     c.textContent = '';
+    var hunt = el('div', 'card gold', null, c);
+    el('h3', null, '🏹 Caçadas (sempre aparecem novas)', hunt);
+    G.prog.bounties().forEach(function (b) {
+      var row = el('div', 'line', null, hunt);
+      el('span', null, 'Derrote ' + b.need + '× ' + b.name + ' (' + b.have + '/' + b.need + ') · 🪙 ' + b.gold, row);
+      var x = btn('Receber', function () { G.prog.claimBounty(b.slot); quests(c); refresh(); }, row);
+      x.disabled = b.have < b.need;
+    });
+    var chapter = '', done = 0;
     G.data.progression.quests.forEach(function (q) {
+      if (G.state.flags['quest_' + q.id]) { done++; return; }
+      if (q.chapter !== chapter) el('h2', null, chapter = q.chapter, c);
       var card = el('div', 'card', null, c), n = G.prog.questProgress(q);
-      var done = G.state.flags['quest_' + q.id];
       el('h3', null, q.name, card);
       el('p', null, q.desc + ' (' + n + '/' + q.count + ') · ' + q.reward.xp + ' XP, ' + q.reward.gold + ' de ouro', card);
-      var b = btn(done ? 'Recebida ✔' : 'Receber', function () { G.prog.claimQuest(q.id); quests(c); refresh(); }, card);
-      b.disabled = !!done || n < q.count;
+      el('i', null, null, el('div', 'prog', null, card)).style.width = (n / q.count * 100) + '%';
+      if (n >= q.count) btn('Receber recompensa', function () { G.prog.claimQuest(q.id); quests(c); refresh(); }, card);
     });
+    el('div', 'card', '✔ Missões concluídas: ' + done + ' de ' + G.data.progression.quests.length, c);
+  }
+
+  function travel(c) {
+    el('div', 'card', 'Viagem rápida para áreas que você já visitou. No mapa pequeno: roxo é portal, amarelo é baú, azul é personagem.', c);
+    var grid = el('div', 'grid', null, c);
+    Object.keys(G.data.maps).forEach(function (id) {
+      if (id === 'arena') return;
+      var seen = id === 'vila' || G.state.flags['visit_' + id];
+      var b = btn((G.state.mapId === id ? '📍 ' : seen ? '' : '🔒 ') + (seen ? G.data.lore.areas[id].name : 'Não descoberto'), function () {
+        closePanel(); G.engine.changeMap(id);
+      }, grid, 'btn tile');
+      b.disabled = !seen || G.state.mapId === id;
+    });
+  }
+
+  function petShop(c) {
+    c.textContent = '';
+    el('div', 'card gold', '🪙 Seu ouro: ' + G.state.gold + ' · Squad: ' + G.state.squad.length + '/' + G.pets.max, c);
+    var egg = el('div', 'card', null, c);
+    el('h3', null, '🥚 Ovo misterioso', egg);
+    el('p', null, 'Choca um pet ao acaso. Chance de lendário. Pet repetido vira 200 de ouro.', egg);
+    var eb = btn('Chocar por 1200 🪙 (ouro do jogo)', function () { var m = G.pets.egg(); if (m) toast(m); petShop(c); refresh(); }, egg);
+    eb.disabled = G.state.gold < 1200;
+    var grid = el('div', 'grid', null, c);
+    Object.keys(G.pets.species).forEach(function (id) {
+      var p = G.pets.species[id];
+      if (!p.price) return;
+      var card = el('div', 'card', null, grid), mine = G.pets.owns(id);
+      el('div', 'big-emoji', p.emoji, card);
+      el('h3', null, p.name, card);
+      el('p', null, p.desc, card);
+      var b = btn(mine ? 'Já é seu ✔' : p.price + ' 🪙', function () { if (G.pets.adopt(id)) { toast('Você adotou ' + p.name + '!'); if (G.state.squad.length < G.pets.max) G.pets.toggle(id); } petShop(c); refresh(); }, card);
+      b.disabled = mine || G.state.gold < p.price;
+    });
+  }
+
+  /* janela de prêmio ao abrir baús */
+  function reward(title, list) {
+    var old = app.querySelector('.reward');
+    if (old) old.remove();
+    var box = el('div', 'card reward', null, app);
+    el('div', 'big-emoji', '🎁', box);
+    el('h3', null, title, box);
+    list.forEach(function (t) { el('div', null, t, box); });
+    setTimeout(function () { box.remove(); }, 3500);
+    box.onclick = function () { box.remove(); };
+  }
+
+  function fullscreen() {
+    var d = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (!d.requestFullscreen) { toast('Vire o celular. No iPhone, use Compartilhar > Adicionar à Tela de Início.'); return; }
+    d.requestFullscreen().then(function () {
+      if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+    }).catch(function () { toast('Vire o celular para jogar deitado.'); });
+  }
+
+  /* levar o progresso de um endereço para outro */
+  function transfer(c) {
+    var card = el('div', 'card', null, c);
+    el('h3', null, '💾 Transferir progresso', card);
+    var t = el('textarea', null, null, card);
+    t.placeholder = 'Para trazer um progresso, cole o texto aqui';
+    var row = el('div', 'row', null, card);
+    btn('Gerar texto', function () {
+      G.save(); t.value = JSON.stringify(G.state); t.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { toast('Copiado!'); }, function () {});
+    }, row);
+    btn('Carregar texto', function () {
+      try {
+        var d = JSON.parse(t.value);
+        if (!d || !d.hero || !d.level) throw 0;
+        G.engine.stop();
+        localStorage.setItem('aventura.v1', JSON.stringify(d));
+        location.reload();
+      } catch (e) { toast('Texto inválido.'); }
+    }, row);
   }
 
   function powers(c) {
@@ -2648,9 +2975,8 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
         var on = G.pets.inSquad(id);
         b = btn(on ? 'Tirar do squad' : 'Colocar no squad', function () { G.pets.toggle(id); petsPanel(c); }, card);
         b.disabled = on ? G.state.squad.length === 1 : G.state.squad.length >= G.pets.max;
-      } else if (p.starter) {
-        b = btn('Adotar por 300 🪙', function () { if (G.pets.adopt(id)) G.pets.toggle(id); petsPanel(c); refresh(); }, card);
-        b.disabled = G.state.gold < 300;
+      } else if (p.price) {
+        btn('Comprar na Loja de Pets (' + p.price + ' 🪙)', function () { openPanel('petshop'); }, card);
       } else el('p', null, 'Como ganhar: ' + p.how, card);
     });
   }
@@ -2707,7 +3033,8 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       'Siga o objetivo 🎯 no topo: ele sempre diz o próximo passo.',
       'Leve até 3 pets no squad. Monte em Pets.'
     ].forEach(function (t) { el('div', 'card', t, c); });
-    G.download.buttons(c);
+    transfer(c);
+    btn('⛶ Tela cheia / deitar', fullscreen, c);
     btn('Mudar aparência', function () { closePanel(); G.engine.stop(); creator(function () { G.save(); play(); }); }, c);
     btn('Voltar ao título', function () { closePanel(); G.save(); G.engine.stop(); showTitle(); }, c);
   }
@@ -2724,6 +3051,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
     var t = el('div', 'layer title', null, app);
     el('h1', null, G.data.lore.title, t);
     el('p', null, 'Uma aventura 3D', t);
+    btn('⛶ Jogar deitado em tela cheia', fullscreen, t, 'btn ghost');
     var wait = el('p', null, 'Carregando seu progresso…', t);
     G.cloud.ready.then(function () {
       var saved = G.load();
@@ -2732,7 +3060,6 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
         t.remove();
         if (G.pets.owns(G.state.pet)) play(); else creator(function () { G.save(); play(); });
       }, t, 'btn big');
-      G.download.buttons(t);
       var name = el('input', null, null, t);
       name.placeholder = 'Nome do herói';
       name.maxLength = 20;
@@ -2774,30 +3101,36 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       var inv = G.state.inventory;
       G.prog.useItem(inv.potion ? 'potion' : inv.superpotion ? 'superpotion' : inv.elixir ? 'elixir' : 'potion');
     });
+    var open = btn('☰', function () { menu.hidden = !menu.hidden; if (menu.hidden) G.engine.resume(); else G.engine.pause(); }, app, 'btn burger');
+    open.setAttribute('aria-label', 'Menu');
     menu = el('nav', 'menu', null, app);
+    menu.hidden = true;
     toasts = el('div', 'toasts', null, app);
     addPanel('mochila', '🎒 Mochila', bag);
     addPanel('missoes', '📜 Missões', quests);
+    addPanel('mapa', '🗺️ Mapa', travel);
+    addPanel('petshop', '🏪 Loja de Pets', petShop);
     addPanel('pets', '🐾 Pets', petsPanel);
     addPanel('poderes', '✨ Poderes', powers);
     addPanel('loja', '🛒 Loja', function (c) { G.shop.render(c); });
     addPanel('ajuda', '❔ Ajuda', help);
     G.bus.on('toast', toast);
+    G.bus.on('map', function (id) { G.state.flags['visit_' + id] = true; });
     G.bus.on('stats', refresh);
     G.bus.on('levelup', function () { learnPowers(); refresh(); G.render.burst(G.state.x, G.state.y, '#ffe36b'); });
     setInterval(refresh, 250);
   }
 
-  G.ui = { init: init, showTitle: showTitle, dialog: dialog, toast: toast, openPanel: openPanel,
+  G.ui = { reward: reward, init: init, showTitle: showTitle, dialog: dialog, toast: toast, openPanel: openPanel,
     closePanel: closePanel, addPanel: addPanel, refresh: refresh };
 })();
 
 </script>
-<script data-jogo>
-/* admin.js: poderes de ADM. O código não fica no jogo, só a impressão digital (SHA-256). */
+<script>
+/* admin.js: poderes de ADM. O código não fica no jogo, só a impressão digital (PBKDF2). */
 (function () {
   'use strict';
-  var G = window.G, HASH = '078d5acfcf98dca09014b8e8eadd6a1e710e89eaedeefaa1a0aa0195994b47e5';
+  var G = window.G, HASH = 'bcbc65fb14f1ae69928e04b6a201e1fd13f33c60d6b3ef4b738553bb71b4fb37';
   var god = false;
 
   function el(tag, cls, text, parent) {
@@ -2876,7 +3209,9 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
   G.admin = {
     unlock: async function (code) {
       if (!window.crypto || !crypto.subtle) return 'Este navegador não permite validar o código.';
-      var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase()));
+      var enc = new TextEncoder();
+      var key = await crypto.subtle.importKey('raw', enc.encode(String(code).trim().toUpperCase()), 'PBKDF2', false, ['deriveBits']);
+      var bytes = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('aurora-adm'), iterations: 200000 }, key, 256);
       var hex = Array.from(new Uint8Array(bytes)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
       if (hex !== HASH) return 'Código inválido.';
       G.state.admin = true;
@@ -2888,71 +3223,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
-/* download.js: baixar o próprio jogo (HTML para jogar, ZIP para publicar) */
-(function () {
-  'use strict';
-  var G = window.G;
-
-  function page() {
-    var out = '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>A Última Aurora</title>\n';
-    document.querySelectorAll('style[data-jogo]').forEach(function (s) { out += '<style data-jogo>' + s.textContent + '</style>\n'; });
-    out += '<div id="app"></div>\n';
-    document.querySelectorAll('script[data-jogo]').forEach(function (s) { out += '<script data-jogo>' + s.textContent + '<\/script>\n'; });
-    return new TextEncoder().encode(out);
-  }
-  function crc(bytes) {
-    var c = 0xFFFFFFFF;
-    for (var i = 0; i < bytes.length; i++) {
-      c ^= bytes[i];
-      for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
-    }
-    return (c ^ 0xFFFFFFFF) >>> 0;
-  }
-  /* zip sem compressão com um único index.html */
-  function zip(data) {
-    var name = new TextEncoder().encode('index.html'), sum = crc(data);
-    function rec(parts) {
-      var out = [];
-      parts.forEach(function (p) { for (var i = 0; i < p[0]; i++) out.push((p[1] >>> (8 * i)) & 255); });
-      return new Uint8Array(out);
-    }
-    var common = [[2, 20], [2, 0], [2, 0], [2, 0], [2, 0x5B97], [4, sum], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
-    var local = [rec([[4, 0x04034b50]].concat(common)), name, data];
-    var central = [rec([[4, 0x02014b50], [2, 20]].concat(common, [[2, 0], [2, 0], [2, 0], [4, 0], [4, 0]])), name];
-    var size = function (l) { return l.reduce(function (n, a) { return n + a.length; }, 0); };
-    var end = rec([[4, 0x06054b50], [2, 0], [2, 0], [2, 1], [2, 1], [4, size(central)], [4, size(local)], [2, 0]]);
-    return new Blob(local.concat(central, [end]));
-  }
-
-  var api = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null);
-
-  /* acrescenta os botões em um container, só onde o download é possível */
-  function buttons(parent) {
-    api.then(function (d) {
-      if (!d) return;
-      [['⬇️ Baixar jogo', 'A Ultima Aurora.html', function () { return new Blob([page()]); }],
-       ['📦 Baixar ZIP para publicar', 'aventura-site.zip', function () { return zip(page()); }]
-      ].forEach(function (x) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn'; b.textContent = x[0];
-        b.onclick = function () {
-          d.save({ filename: x[1], data: x[2]() }).then(function () { G.ui.toast('Arquivo salvo. Procure em Downloads.'); },
-            function (e) {
-              G.ui.toast(e && e.code === 'declined' ? 'Download cancelado.' :
-                e && e.code === 'host_unavailable' ? 'Este aplicativo não salva arquivos. Abra o link no navegador ou no computador.' :
-                'Não foi possível baixar aqui (' + (e && e.code || 'erro') + ').');
-            });
-        };
-        parent.appendChild(b);
-      });
-    });
-  }
-  G.download = { buttons: buttons };
-})();
-
-</script>
-<script data-jogo>
+<script>
 /* chat.js (Agente 9) -> G.net (sala ao vivo) e G.chat (painel).
  * Tudo que chega da sala é não confiável: validado, limitado e exibido só com textContent.
  * Para os outros módulos:
@@ -3337,13 +3608,13 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
       });
       // cobre mudanças sem evento (novo jogo, compra de passe)
       setInterval(function () { net.update(); }, 3000);
-      if (G.ui && G.ui.addPanel) G.ui.addPanel('chat', '💬 Chat', render);
+      if (window.claude && G.ui && G.ui.addPanel) G.ui.addPanel('chat', '💬 Chat', render);
     }
   };
 })();
 
 </script>
-<script data-jogo>
+<script>
 /* arena.js (Agente 10): duelo por turnos via G.net, tópico 'duel', e treino offline. */
 (function () {
   'use strict';
@@ -3782,7 +4053,7 @@ input{background:#161a26;color:var(--txt);border:1px solid var(--line);border-ra
 })();
 
 </script>
-<script data-jogo>
+<script>
 /* main.js: ponto de entrada */
 (function () {
   'use strict';
