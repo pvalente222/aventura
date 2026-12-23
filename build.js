@@ -1,7 +1,10 @@
 /* gera o index.html a partir de src/  (uso: node build.js) */
 const fs = require('fs');
-const order = 'core sound cloud lore progression monsters maps shop render pets combat loot engine ui admin online arena main'.split(' ');
+const order = 'core sound cloud lore progression monsters maps shop render pets combat loot engine ui admin online arena update main'.split(' ');
 const css = fs.readFileSync('src/style.css', 'utf8');
+// a versão muda sempre que o conteúdo do jogo muda
+const version = require('crypto').createHash('sha256').update([...order.map(f => 'src/' + f + '.js'), 'src/style.css', 'firebase-config.js', 'build.js', 'sw.js'].map(f => fs.readFileSync(f, 'utf8')).join('')).digest('hex').slice(0, 12);
+fs.writeFileSync('version.json', JSON.stringify({ v: version }) + '\n');
 fs.writeFileSync('index.html', `<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
@@ -19,5 +22,6 @@ fs.writeFileSync('index.html', `<!doctype html>
 <style>${css}</style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
+<script>window.APP_VERSION = '${version}';</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 ` + order.map(f => `<script>\n${fs.readFileSync('src/' + f + '.js', 'utf8').replace(/<\/script/gi, '<\\/script')}\n</script>`).join('\n'));

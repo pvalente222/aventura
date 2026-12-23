@@ -139,10 +139,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .btn.burger{position:absolute}
 @media (orientation:landscape) and (max-height:600px){.actions .main{grid-row:2/span 2;grid-column:1/span 2}}
 .layer:not(.title){z-index:7}
+
+.btn.update{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:99;background:#ffd166;color:#241a05;box-shadow:0 6px 24px #0008;white-space:nowrap}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
+<script>window.APP_VERSION = 'b0abd025ad8d';</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
 (function () {
@@ -4013,6 +4016,48 @@ input,textarea{-webkit-user-select:text;user-select:text}
       estado: function () { return { duelo: duelo, enviado: enviado, recebido: recebido }; }
     }
   };
+})();
+
+</script>
+<script>
+/* update.js: avisa e aplica versões novas, inclusive no app instalado */
+(function () {
+  'use strict';
+
+  var G = window.G, bar = null, last = 0;
+
+  function reload() {
+    // no meio do jogo, salva antes de recarregar
+    if (!document.querySelector('.layer.title') && G.state && G.save) G.save();
+    location.reload();
+  }
+  function found(v) {
+    var tried = null;
+    try { tried = sessionStorage.getItem('aurora.versao'); } catch (e) { /* sem armazenamento */ }
+    // na tela inicial atualiza sozinho (uma vez por versão, para nunca ficar em laço)
+    if (tried !== v && document.querySelector('.layer.title')) {
+      try { sessionStorage.setItem('aurora.versao', v); reload(); return; } catch (e) { /* mostra o botão */ }
+    }
+    if (bar) return;
+    bar = document.createElement('button');
+    bar.className = 'btn update';
+    bar.textContent = '✨ Versão nova! Toque para atualizar';
+    bar.onclick = reload;
+    document.body.appendChild(bar);
+  }
+  function check() {
+    if (!/^https?:$/.test(location.protocol) || Date.now() - last < 15000) return;
+    last = Date.now();
+    fetch('version.json?t=' + last, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.v && j.v !== window.APP_VERSION) found(j.v); })
+      .catch(function () { /* sem internet: tenta depois */ });
+  }
+  G.update = { check: check };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', check);
+  setInterval(check, 180000);
+  setTimeout(check, 1500);
 })();
 
 </script>
