@@ -481,6 +481,9 @@
     menu = el('nav', 'menu', null, app);
     menu.hidden = true;
     toasts = el('div', 'toasts', null, app);
+    // botão de fechar fica sempre no fim do menu
+    var fechar = btn('✕ Voltar ao jogo', function () { menu.hidden = true; G.engine.resume(); }, menu, 'btn close');
+    new MutationObserver(function () { if (menu.lastChild !== fechar) menu.appendChild(fechar); }).observe(menu, { childList: true });
     addPanel('mochila', '🎒 Mochila', bag);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);

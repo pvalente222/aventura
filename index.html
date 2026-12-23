@@ -158,10 +158,76 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (orientation:landscape) and (max-height:600px){.cinema .bar{height:7%}.cine-text{bottom:calc(7% + 6px);padding:8px 14px 6px}.cine-text p{font-size:15px;min-height:42px}.cinema .skip{top:calc(7% + 6px)}}
 
 .ico{width:1.4em;height:1.4em;vertical-align:-.35em;margin:0 .05em;pointer-events:none}
+
+/* ===== visual "reino": painéis com moldura dourada ===== */
+:root{--gold:#ffd97a;--gold2:#c98a2b;--ink:#140c2e;--panel:linear-gradient(170deg,#33246a,#1d1344 55%,#150d33);--frame:0 0 0 1px #5a3a10,inset 0 0 0 1px #ffffff1c,0 8px 22px #0009}
+html,body,.btn,input,textarea{font-family:ui-rounded,'SF Pro Rounded',Nunito,'Segoe UI Variable',system-ui,sans-serif}
+.btn{border-radius:14px;border:2px solid #ffffff30;background:linear-gradient(#9b7cff,#5b37d6);font-weight:800;box-shadow:0 4px 0 #2a1672,0 7px 14px #0007}
+.card{background:var(--panel);border:2px solid var(--gold2);border-radius:18px;box-shadow:var(--frame);padding:14px}
+.card h3{font-size:16px;color:var(--gold)}
+input,textarea{background:#0f0a26;border:2px solid #6a52b8;border-radius:12px}
+input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #ffd97a33}
+
+/* barra do herói */
+.hud{background:var(--panel);border:2px solid var(--gold2);border-radius:18px;box-shadow:var(--frame);gap:6px 8px}
+.bar{height:17px;border:2px solid var(--ink);box-shadow:0 0 0 1px #ffffff2a}
+.bar i{box-shadow:inset 0 6px 0 #ffffff38,inset 0 -4px 0 #00000033}
+.bar span{font:800 11px/13px ui-rounded,system-ui}
+.info span:first-child{color:#fff}
+.goal{background:linear-gradient(#4a3310,#2a1b06);border:2px solid var(--gold);color:#ffeab4;box-shadow:0 4px 12px #0008;padding:6px 14px}
+
+/* botões do jogo */
+.burger{width:48px;height:48px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(#7a5cf0,#3a2396)}
+.burger .ico{width:28px;height:28px}
+.round{width:64px;height:64px;background:radial-gradient(circle at 35% 28%,#6c52c8,#24164f 72%);border:3px solid var(--gold);box-shadow:0 4px 0 #6a4512,0 8px 16px #0009;font-size:24px}
+.round small{font-size:9px;font-weight:800;text-shadow:0 1px 2px #000}
+.round.main{background:radial-gradient(circle at 35% 28%,#ff9d6a,#c42b52 72%)}
+.pad{background:radial-gradient(circle,#ffffff0c 40%,#2a1c5ab0 72%);border:3px solid #ffd97a99;box-shadow:inset 0 0 18px #0008,0 6px 16px #0007}
+.pad b{background:radial-gradient(circle at 35% 30%,#fff,#e8b84a 75%);border:2px solid #7a5214;box-shadow:0 4px 8px #0008}
+
+/* menu */
+.menu{left:50%;right:auto;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);gap:10px;padding:14px;background:var(--panel);border:3px solid var(--gold2);border-radius:24px;box-shadow:var(--frame),0 0 0 100vmax #08041799;z-index:12}
+.menu::before{content:'MENU';grid-column:1/-1;text-align:center;font-weight:900;letter-spacing:4px;color:var(--gold);text-shadow:0 2px 0 #5a3a10}
+.menu:not([hidden]){animation:menu-in .22s cubic-bezier(.2,1.4,.5,1)}
+@keyframes menu-in{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+.menu .btn{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px;background:linear-gradient(#4b359c,#2a1b66);border:2px solid #8f76e8;box-shadow:0 4px 0 #160c40}
+.menu .btn span{font-size:30px;line-height:1}
+.menu small{font-size:11px;font-weight:800;line-height:1.1}
+.menu .close{grid-column:1/-1;aspect-ratio:auto;background:linear-gradient(#ff7a7a,#c4304e);border-color:#ffb0b0;font-size:14px}
+
+/* telas */
+.layer:not(.title){background:radial-gradient(circle at 50% -10%,#4a3499,#1a1140 45%,#0c0820)}
+.layer>header{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(#3b2a80,#241759);border-bottom:3px solid var(--gold2);box-shadow:0 6px 16px #0008}
+.layer>header strong{font-size:20px;font-weight:900;text-shadow:0 2px 0 #5a3a10}
+.layer>header .btn{background:linear-gradient(#ff7a7a,#c4304e);box-shadow:0 4px 0 #6e142a}
+.layer>.body h2{display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:2px;font-size:13px}
+.layer>.body h2::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--gold2),transparent)}
+.grid .card .big-emoji{margin:4px 0}
+.prog{height:10px;border:1px solid #000;border-radius:8px}
+.dialog,.reward{border:3px solid var(--gold);border-radius:20px}
+.toasts div{background:var(--panel);border:2px solid var(--gold2);border-radius:14px;font-weight:700;box-shadow:0 6px 16px #0009}
+.creator .form{border-radius:20px}
+
+/* tela inicial */
+.title h1{font-weight:900;letter-spacing:.5px;background:linear-gradient(#fff4c4,#ffc23c 60%,#e07a1e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #5a2a08) drop-shadow(0 8px 14px #000a)}
+.title .btn.big{background:linear-gradient(#ffd45a,#e8871e);border-color:#fff2b8;color:#3a1c00;text-shadow:0 1px 0 #ffffff80;box-shadow:0 5px 0 #8a4a0a,0 10px 20px #0008;font-size:19px}
+.title .btn.ghost{background:#1d1344cc;border:2px solid var(--gold2)}
+.title .btn.google{background:#fff;color:#222}
+
+@media (orientation:landscape) and (max-height:600px){
+.hud{border-radius:14px}
+.round{width:48px;height:48px;border-width:2px;font-size:18px}.round small{font-size:8px}
+.actions{grid-template-columns:repeat(4,48px);grid-auto-rows:48px}.actions .main{width:96px;height:96px}
+.pad{width:108px;height:108px}
+.burger{width:44px;height:44px}
+.menu{grid-template-columns:repeat(5,1fr);width:min(540px,calc(100% - 24px));top:50%;right:auto;gap:8px;padding:10px}
+.menu .btn{aspect-ratio:auto;min-height:58px;gap:2px}.menu .btn span{font-size:22px}
+.menu .close{min-height:34px}
+}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = 'bacb7f77cf6d';</script>
+<script>window.APP_VERSION = '34350d3e3342';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -366,7 +432,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     '✔': C(16, 16, 13, GREEN) + L('M9 16l5 5 9-10', WHITE, 4),
     '🎯': C(15, 17, 13, RED) + C(15, 17, 8.500, WHITE) + C(15, 17, 4, RED) + L('M15 17L28 4', O, 3) + P('M25 2v5h5z', GOLD, 1.400),
     '▶': P('M8 4l20 12L8 28z', WHITE),
-    '✕': P('M8 3l8 8 8-8 5 5-8 8 8 8-5 5-8-8-8 8-5-5 8-8-8-8z', RED),
+    '✕': P('M8 3l8 8 8-8 5 5-8 8 8 8-5 5-8-8-8 8-5-5 8-8-8-8z', WHITE),
     '🏹': P('M8 3q22 13 0 26', null, 4.500) + L('M8 3q22 13 0 26', WOOD, 2) + L('M8 3v26', STEEL, 1.200) + L('M4 16h24', O, 2.200) + P('M24 11l7 5-7 5z', STEEL, 1.400) + P('M2 12l5 4-5 4z', RED, 1.200),
     '📍': P('M16 31Q5 19 5 12q0-10 11-10t11 10q0 7-11 19z', RED) + C(16, 12, 4.500, WHITE),
     '🥚': P('M16 2C8 2 5 14 5 20q0 11 11 11t11-11C27 14 24 2 16 2z', '#fff4d8') + P('M6 19l4-3 4 4 4-4 4 4 4-3', null, 1.800) + D(12, 10, 2, PINK) + D(20, 25, 2.500, CYAN),
@@ -3753,6 +3819,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
     menu = el('nav', 'menu', null, app);
     menu.hidden = true;
     toasts = el('div', 'toasts', null, app);
+    // botão de fechar fica sempre no fim do menu
+    var fechar = btn('✕ Voltar ao jogo', function () { menu.hidden = true; G.engine.resume(); }, menu, 'btn close');
+    new MutationObserver(function () { if (menu.lastChild !== fechar) menu.appendChild(fechar); }).observe(menu, { childList: true });
     addPanel('mochila', '🎒 Mochila', bag);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
