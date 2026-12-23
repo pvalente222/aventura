@@ -107,7 +107,7 @@
     pantano: make('pantano', { seed: 53, chests: 7, npcs: ['bruxa'], links: { S: ['floresta', 1] },
       blobs: [['~', 32, 3], [',', 36, 3], ['T', 30, 2]] }),
     caverna: make('caverna', { seed: 67, chests: 8, power: 'cura', npcs: ['eremita', 'minerador'],
-      links: { O: ['floresta', 1], E: ['vulcao', 11, 'boss_golem_pedra'], N: ['neve', 14] }, edge: '#',
+      links: { O: ['floresta', 1], E: ['vulcao', 14, 'boss_yeti'], N: ['neve', 11, 'boss_golem_pedra'] }, edge: '#',
       blobs: [['#', 48, 3], ['~', 6, 2], ['R', 18, 1]] }),
     neve: make('neve', { seed: 79, chests: 8, npcs: ['montanhista', 'xama'], links: { S: ['caverna', 5] },
       blobs: [['T', 45, 2], ['R', 22, 2], ['~', 7, 3], [',', 14, 2]] }),

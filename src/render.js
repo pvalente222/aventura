@@ -602,6 +602,18 @@
         put(mesh.ball, trs(q.x, q.y, q.z, 0, 0, 0, 0.6 + Math.sin(clock * 7 + q.x) * 0.05), color(q.c), { e: 1, a: 0.18 });
       } else if (Math.random() < dt * 1.5) spark(q.x, 0, q.z, q.c, 1, 0.3, 0.18, 0.8, 1.2);
     });
+    /* rastro dourado até o objetivo */
+    var guide = !cine && G.journey && G.journey.guide();
+    if (guide) {
+      guide.path.forEach(function (q, i) {
+        var bob = Math.sin(clock * 5 - i * 0.7);
+        put(mesh.rock, trs(q[0], 0.18 + bob * 0.07, q[1], clock * 2, 0, 0, 0.2 + bob * 0.05, 0.15, 0.2 + bob * 0.05), color(i % 2 ? '#ffffff' : '#ffb300'), { e: 1, a: Math.max(0.4, 1 - i * 0.05) });
+      });
+      if (guide.end) {
+        put(mesh.cyl, trs(guide.end[0], 1.6, guide.end[1], 0, 0, 0, 0.3 + Math.sin(clock * 3) * 0.05, 3.2, 0.3), color('#ffe36b'), { e: 1, a: 0.28 });
+        if (Math.random() < dt * 8) spark(guide.end[0], 0.2, guide.end[1], '#ffe36b', 1, 0.3, 0.22, 1.4, 1.2);
+      }
+    }
     /* portais */
     (map.portals || []).forEach(function (p, i) {
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);

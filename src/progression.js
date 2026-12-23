@@ -40,38 +40,40 @@
       P.quests.push(x);
     });
   }
-  add('Capítulo 1 · A vila sem sol', [
+  add('Capítulo 1 · O sino de prata', [
     ['m_anciao', 'O sino de prata', 'Fale com o Ancião Teodoro.', 'talk', 'anciao', 1, 30, 40, 'potion', 2],
     ['m_pipa', 'Um amigo de quatro patas', 'Visite Dona Pipa, na vila.', 'talk', 'pipa', 1, 30, 100],
-    ['m_bau', 'Caça ao tesouro', 'Abra 3 baús.', 'chest', 'chests', 3, 80, 80, 'pocao_ouro', 1],
+    ['m_tico', 'O amigo da princesa', 'Fale com Tico, na vila.', 'talk', 'crianca', 1, 60, 30],
     ['q_slime', 'Gosma na trilha', 'Derrote 5 gosmas.', 'kill', 'slime', 5, 60, 30, 'potion', 2],
     ['q_herb', 'Ervas do ancião', 'Tenha 2 ervas na mochila.', 'item', 'herb', 2, 50, 40, 'ether', 1],
     ['m_campos', 'Pão para a vila', 'Derrote 10 javalis nos campos.', 'kill', 'javali', 10, 180, 150, 'pocao_xp', 1],
-    ['m_abelha', 'Zumbido sem fim', 'Derrote 8 abelhas gigantes.', 'kill', 'abelha', 8, 160, 120, 'potion', 3]
+    ['m_abelha', 'Zumbido sem fim', 'Derrote 8 abelhas gigantes.', 'kill', 'abelha', 8, 160, 120, 'potion', 3],
+    ['m_bau', 'Caça ao tesouro', 'Abra 3 baús.', 'chest', 'chests', 3, 80, 80, 'pocao_ouro', 1],
+    ['q_lobo', 'Uivos na floresta', 'Derrote 8 lobos.', 'kill', 'lobo', 8, 200, 80, 'potion', 3]
   ]);
-  add('Capítulo 2 · Rastros de Lia', [
-    ['m_tico', 'O amigo da princesa', 'Fale com Tico, na vila.', 'talk', 'crianca', 1, 60, 30],
+  add('Capítulo 2 · 1º Fragmento: a caverna', [
     ['m_nico', 'O barco sem lanterna', 'Fale com o Velho Nico, na praia.', 'talk', 'pescador', 1, 150, 100, 'ether', 2],
     ['m_praia', 'Maré brava', 'Derrote 12 caranguejos.', 'kill', 'caranguejo', 12, 350, 220, 'superpotion', 1],
-    ['q_lobo', 'Uivos na floresta', 'Derrote 8 lobos.', 'kill', 'lobo', 8, 200, 80, 'potion', 3],
     ['m_druida', 'A floresta lembra', 'Fale com o Druida Folha.', 'talk', 'druida', 1, 150, 80],
-    ['m_bruxa', 'O feitiço recusado', 'Ache a Bruxa Mirtes no pântano.', 'talk', 'bruxa', 1, 300, 200, 'pocao_ouro', 1],
-    ['m_sapo', 'Coaxar venenoso', 'Derrote 12 sapos.', 'kill', 'sapo', 12, 500, 300, 'superpotion', 2]
-  ]);
-  add('Capítulo 3 · O guardião e o espelho', [
     ['q_morcego', 'Asas na escuridão', 'Derrote 10 morcegos.', 'kill', 'morcego', 10, 350, 120, 'ether', 2],
-    ['q_golem', 'O guardião de pedra', 'Derrote o Golem de Pedra.', 'kill', 'golem_pedra', 1, 800, 300, 'superpotion', 2],
-    ['m_severino', 'O astrônomo', 'Fale com o Eremita Severino.', 'talk', 'eremita', 1, 200, 100],
+    ['q_golem', 'O primeiro Fragmento', 'Derrote o Golem de Pedra.', 'kill', 'golem_pedra', 1, 800, 300, 'superpotion', 2],
+    ['m_severino', 'O astrônomo', 'Fale com o Eremita Severino.', 'talk', 'eremita', 1, 200, 100]
+  ]);
+  add('Capítulo 3 · 2º Fragmento: o gelo', [
+    ['m_bruxa', 'O feitiço recusado', 'Ache a Bruxa Mirtes no pântano.', 'talk', 'bruxa', 1, 300, 200, 'pocao_ouro', 1],
+    ['m_sapo', 'Coaxar venenoso', 'Derrote 12 sapos.', 'kill', 'sapo', 12, 500, 300, 'superpotion', 2],
     ['m_neve', 'Caninos de gelo', 'Derrote 12 lobos de gelo.', 'kill', 'lobo_gelo', 12, 1200, 500, 'pocao_xp', 2],
-    ['m_yeti', 'O espelho na neve', 'Derrote o Yeti Ancião.', 'kill', 'yeti', 1, 1800, 800, 'elixir', 1]
+    ['m_yeti', 'O segundo Fragmento', 'Derrote o Yeti Ancião.', 'kill', 'yeti', 1, 1800, 800, 'elixir', 1]
   ]);
-  add('Capítulo 4 · Fogo e coroa', [
+  add('Capítulo 4 · 3º Fragmento: o fogo', [
     ['q_salamandra', 'Fogo que rasteja', 'Derrote 10 salamandras.', 'kill', 'salamandra', 10, 1200, 350, 'superpotion', 2],
-    ['q_dragao', 'A queda das correntes', 'Derrote o Dragão Ancestral.', 'kill', 'dragao', 1, 2000, 800, 'scale', 1],
-    ['q_cavaleiro', 'Armaduras vazias', 'Derrote 10 cavaleiros sombrios.', 'kill', 'cavaleiro_sombrio', 10, 2500, 900, 'elixir', 1],
-    ['q_rei', 'Um pai perdido', 'Derrote o Rei Sombrio.', 'kill', 'rei_sombrio', 1, 4000, 2000, 'elixir', 3]
+    ['q_dragao', 'O terceiro Fragmento', 'Derrote o Dragão Ancestral.', 'kill', 'dragao', 1, 2000, 800, 'scale', 1]
   ]);
-  add('Capítulo 5 · O manto verde', [
+  add('Capítulo 5 · 4º Fragmento: o rei', [
+    ['q_cavaleiro', 'Armaduras vazias', 'Derrote 10 cavaleiros sombrios.', 'kill', 'cavaleiro_sombrio', 10, 2500, 900, 'elixir', 1],
+    ['q_rei', 'O quarto Fragmento', 'Derrote o Rei Sombrio.', 'kill', 'rei_sombrio', 1, 4000, 2000, 'elixir', 3]
+  ]);
+  add('Capítulo 6 · A última aurora', [
     ['m_lia', 'A voz no espelho', 'Encontre o Eco de Lia na torre.', 'talk', 'lia', 1, 2000, 500],
     ['m_morvan', 'A última aurora', 'Derrote Morvan.', 'kill', 'morvan', 1, 9000, 8000, 'elixir', 5]
   ]);

@@ -233,10 +233,36 @@ html,body,#app,#app *{touch-action:manipulation}
 .card.attr{display:flex;align-items:center;gap:12px}.attr .mid{flex:1;min-width:0}.attr .mid p{margin:0 0 6px;font-size:12px;opacity:.8}.attr .mid h3{margin:0}
 .attr .big-ico{font-size:30px}.attr .btn{min-width:56px;font-size:17px}
 .card.gear.on{border-color:#6dff9e;box-shadow:0 0 16px #3dff8455}.stats{font-weight:700}
+
+.frags{display:flex;justify-content:center;gap:10px;margin:6px 0;font-size:30px}.frag{filter:grayscale(1);opacity:.35}.frag.got{filter:drop-shadow(0 0 8px #ffb52e);opacity:1}
+.card.step{padding:10px 14px}.card.step h3{margin:0}.card.step p{margin:6px 0 0}.card.step.done{opacity:.6}.card.step:not(.done):not(.now){opacity:.45}.card.step.now{border-color:var(--gold);box-shadow:0 0 18px #ffd97a66}
+
+/* cutscenes: cinema */
+.cinema{animation:fade-in .8s ease}
+@keyframes fade-in{from{background:#000}to{background:#0000}}
+.vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#05020ecc 100%)}
+.cinema .bar{background:linear-gradient(#000,#0b0620);box-shadow:0 0 14px #000}.cinema .bar.top{border-bottom:2px solid var(--gold2)}.cinema .bar.bottom{border-top:2px solid var(--gold2)}
+.brasas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.brasas i{position:absolute;bottom:8%;width:5px;height:5px;border-radius:50%;background:#ffd97a;box-shadow:0 0 10px 3px #ff9a2a;animation:sobe linear infinite}
+@keyframes sobe{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(40px,-70vh)}}
+.cine-cards{position:absolute;left:0;right:0;top:17%;text-align:center;pointer-events:none}
+.cine-card{animation:cartaz 1s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:.3s;padding:10px 12px;background:linear-gradient(90deg,#0000,#140a30d9 20%,#140a30d9 80%,#0000)}
+.cine-card small{display:block;letter-spacing:5px;text-transform:uppercase;font-weight:800;font-size:12px;color:#fff;text-shadow:0 2px 4px #000}
+.cine-card h2{margin:4px 0 0;font-size:28px;font-weight:900;color:var(--gold);text-shadow:0 3px 0 #6a3408,0 6px 18px #000;border:0}
+@keyframes cartaz{from{opacity:0;transform:scale(1.7);letter-spacing:6px}}
+.frag.novo{animation:novo 1.2s .9s ease-in-out 3}
+@keyframes novo{50%{transform:scale(1.8) rotate(12deg)}}
+.cine-text{animation:rise .35s ease-out;padding-top:18px}
+.cine-text .face{position:absolute;left:12px;top:-30px;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a5cf0,#1d1150);border:3px solid var(--gold);box-shadow:0 6px 14px #000a}
+.cine-text.boss .face{border-color:#ff4d6e;background:radial-gradient(circle at 35% 30%,#c4304e,#2a0712)}
+.cine-text b{margin-left:64px}
+.cinema.tremor{animation:tremor .5s}
+@keyframes tremor{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+@media (orientation:landscape) and (max-height:600px){.cine-cards{top:10%}.cine-card h2{font-size:22px}.cine-card .frags{font-size:20px;margin:2px}.cine-text .face{width:44px;height:44px;top:-22px;font-size:22px}.cine-text b{margin-left:48px}}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = 'e433ac7be781';</script>
+<script>window.APP_VERSION = '8336a941eb0f';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -679,58 +705,59 @@ html,body,#app,#app *{touch-action:manipulation}
   G.data.lore = {
     title: 'A Última Aurora',
     intro: [
-      'No reino de Alvorim, o sol nascia de uma chama: a Brasa da Aurora, acesa todas as manhãs pela família real.',
-      'Há um ano, a princesa Lia desapareceu numa noite de inverno. O rei Aldemar trancou a Brasa no castelo e vestiu a coroa de sombras.',
-      'O céu parou num crepúsculo sem fim. Mas há quem diga que o rei não fez isso sozinho...',
-      'Você chega à Vila das Lanternas sem lembrar de onde veio. Só traz no bolso um pequeno sino de prata com a letra L.'
+      'O sol de Alvorim não mora no céu. Ele nasce todo dia de uma chama: a Brasa da Aurora, cuidada pela família real.',
+      'Há um ano, o conselheiro Morvan prendeu a princesa Lia num espelho e quebrou a Brasa em cinco Fragmentos. Desde então, não amanhece.',
+      'Ele entregou os Fragmentos a guardiões que enfeitiçou: o Golem, o Yeti, o dragão Ignar e o próprio rei. O quinto ficou com ele.',
+      'Antes de sumir no espelho, Lia lançou um sino de prata ao vento. O sino procurou alguém com coragem... e encontrou você.',
+      'Sua missão: recuperar os cinco Fragmentos, acender a Brasa e trazer Lia de volta. Siga o rastro dourado no chão.'
     ],
     npcs: {
       anciao: n('Ancião Teodoro', '🧙', L('m', 0, '#e8b791', '#5a4fb0', '#eeeeee', 1, '#5a4fb0'),
-        ['Esse sino... onde você o conseguiu? Ele era da princesa Lia.', 'Para acordar a manhã, você precisa chegar ao castelo, além da floresta, da caverna e do vulcão.', 'Antes, ajude a vila. Gente com esperança luta ao seu lado.'],
-        ['boss_golem_pedra', ['O guardião caiu? Então os caminhos antigos estão se abrindo.', 'Severino, o eremita da caverna, sabe algo sobre o conselheiro do rei. Um tal de Morvan.']]),
+        ["O sino de Lia! Então você é quem ele escolheu. Escute com atenção.", "Morvan quebrou a Brasa da Aurora em cinco Fragmentos. Sem os cinco, o sol não volta.", "O primeiro está com Baruk, o Golem, na Caverna dos Ecos. Vá a leste pela floresta.", "Treine até o nível 5 antes. E siga o rastro dourado: ele sempre mostra o caminho."],
+        ['boss_golem_pedra', ["O primeiro Fragmento voltou! Olhe o horizonte, já está mais claro.", "O segundo está com o Yeti, nos Picos Gelados, ao norte da caverna."]]),
       ferreira: n('Bruna, a Ferreira', '👩‍🏭', L('f', 0, '#8a5535', '#b8532e', '#2a1a14', 2),
-        ['Minha forja é o único sol que sobrou por aqui.', 'Meu irmão era guarda do castelo. Na noite em que Lia sumiu, ele viu um manto verde na torre.'],
-        ['boss_rei_sombrio', ['Meu irmão voltou! Ele jura que quem levou a menina foi Morvan.']]),
+        ["Toda arma boa começa aqui. Abra Equipamento no menu para comprar e melhorar.", "Meu irmão era guarda do castelo. Ele viu Morvan quebrando algo que brilhava como o sol."],
+        ['boss_rei_sombrio', ["Meu irmão voltou para casa! Agora só falta Morvan. Leve sua melhor arma."]]),
       pipa: n('Dona Pipa, dos Pets', '👩‍🌾', L('f', 0, '#f0c4a0', '#e06aa0', '#b8431f', 3, '#f6c453'),
-        ['Bem-vindo ao Cantinho dos Bichos! Aqui todo pet acha um dono.', 'Tenho filhotes e ovos misteriosos. Pague com o ouro das suas aventuras.'], null, 'petshop'),
+        ["Bem-vindo ao Cantinho dos Bichos! Ninguém deveria enfrentar um guardião sem um amigo.", "Tenho filhotes e ovos misteriosos. Pague com o ouro das suas aventuras."], null, 'petshop'),
       mercador: n('Zeca, o Mercador', '🧔', L('m', 0, '#c98d65', '#2f9a62', '#2a1a14', 0, '#7a4a2c'),
-        ['Poções! Inclusive a famosa Poção da Fortuna, que dobra o seu ouro.', 'Beba antes de caçar, não depois. Aprendi do jeito caro.'], null, 'loja'),
+        ["Poções! Inclusive a Poção da Fortuna, que dobra o seu ouro.", "Antes de um chefe, leve poções de cura. Sempre."], null, 'loja'),
       crianca: n('Tico', '🧒', L('m', 0, '#a5673f', '#c23b4e', '#17120f', 3),
-        ['Você já viu o sol? Eu não lembro a cor dele.', 'A Lia brincava comigo. Ela dizia que o homem de manto verde dava medo.']),
+        ["Você já viu o sol? Eu não lembro a cor dele.", "A Lia brincava comigo. Ela dizia que o homem de manto verde dava medo.", "Se você achar a Lia, fala que eu guardei o lugar dela."]),
       guarda: n('Sargento Rocha', '💂', L('m', 1, '#e8b791', '#3b6fd4', '#4a2c1a', 0),
-        ['A leste fica a floresta, a oeste os campos, ao sul a praia (nível 4).', 'No mapa pequeno, amarelo é baú e roxo é portal. Não diga que não avisei.']),
+        ["Os campos ficam a oeste, a floresta a leste, e a praia ao sul.", "A caverna fica depois da floresta. Lá dentro, o portal vermelho leva ao chefe."]),
       fazendeira: n('Dona Cida', '👩‍🌾', L('f', 0, '#a5673f', '#7b4fc9', '#e9e9ee', 2, '#e3b64f'),
         ['Os javalis estão acabando com a plantação!', 'Limpe os campos e a vila volta a ter pão.']),
       apicultor: n('Seu Bento', '🧑‍🌾', L('m', 0, '#f0c4a0', '#e3b64f', '#c9c9c9', 0, '#e9e9ee'),
         ['Minhas abelhas cresceram sem o sol. Cresceram MUITO.', 'Há baús escondidos pelos campos. O que tem brilho roxo é o melhor.']),
       pescador: n('Velho Nico', '🎣', L('m', 0, '#c98d65', '#35607a', '#e9e9ee', 1, '#35607a'),
-        ['Na noite em que a princesa sumiu, um barco saiu sem lanterna.', 'Dentro ia um homem de manto verde. E nenhuma criança. Então ela ficou em terra.']),
+        ["Na noite em que a princesa sumiu, um barco saiu sem lanterna.", "Dentro ia o homem de manto verde, com um espelho coberto. O espelho chorava."]),
       marinheira: n('Capitã Maré', '⚓', L('f', 1, '#7a4a2c', '#1f4f8a', '#17120f', 1),
         ['Caranguejos do tamanho de carroças. Belo dia para ser marinheira.', 'Derrote campeões dourados: eles sempre deixam um baú.']),
       viajante: n('Íris, a Viajante', '🧝', L('f', 1, '#f0c4a0', '#2f8a62', '#d9a441', 1),
-        ['Na caverna há um guardião de pedra, Baruk. Ele protegia os mineiros.', 'Ao norte fica o pântano. Só vá se estiver no nível 8.'],
-        ['boss_golem_pedra', ['Baruk descansa. Vi um vaga-lume hoje, o primeiro em muito tempo.']]),
+        ["A caverna fica a leste daqui. Baruk protegia os mineiros, até Morvan enfeitiçá-lo.", "Você não vai matar o Baruk: vai quebrar o feitiço. O mesmo vale para os outros guardiões."],
+        ['boss_golem_pedra', ["Baruk acordou do feitiço. Ele agradeceu, do jeito calado dele."]]),
       druida: n('Druida Folha', '🌿', L('m', 0, '#8a5535', '#2f6a3a', '#3fbf4a', 3),
-        ['A floresta lembra de tudo. Ela viu a menina passar, chorando e correndo.', 'Fugia de alguém, rumo ao castelo. Queria voltar para o pai.']),
+        ["A floresta lembra de tudo. Ela viu cinco luzes voando para cinco cantos do reino.", "Uma entrou na pedra, uma no gelo, uma no fogo, uma na coroa. A última seguiu Morvan."]),
       bruxa: n('Bruxa Mirtes', '🧙‍♀️', L('f', 0, '#e8b791', '#3a1f55', '#2f9a62', 1, '#3a1f55'),
-        ['Morvan me pediu um feitiço para guardar uma alma num espelho. Recusei.', 'Se ele achou outro jeito, a princesa não morreu. Está presa.']),
+        ["Morvan me pediu um feitiço para prender alguém num espelho. Recusei.", "Ele achou outro jeito. Mas todo espelho quebra quando a Brasa se acende inteira."]),
       eremita: n('Eremita Severino', '🧓', L('m', 0, '#c98d65', '#7a6a58', '#c9c9c9', 3),
-        ['Eu era o astrônomo do rei. Morvan me expulsou quando fiz perguntas.', 'Ele convenceu Aldemar de que só a escuridão traria Lia de volta.', 'O dragão Ignar obedece a quem segura a Brasa. Cuidado.']),
+        ["Eu era o astrônomo do rei. Morvan quer uma noite eterna, pois só no escuro ele manda.", "Depois do Golem, o caminho do norte leva ao Yeti. O do leste só abre depois.", "Ele convenceu Aldemar de que Lia morreu. O rei nem sabe que a filha está viva."]),
       minerador: n('Gil, o Minerador', '⛏️', L('m', 1, '#e8b791', '#b87a2c', '#4a2c1a', 0, '#e3b64f'),
-        ['Os cristais guardam memórias. Num deles ouvi uma menina cantando.', 'Ao norte, os Picos Gelados. Nível 14, e leve poções.']),
+        ["Os cristais guardam memórias. Num deles ouvi uma menina cantando.", "Ao norte, os Picos Gelados, para quem já venceu o Golem. Nível 11, e leve poções."]),
       montanhista: n('Ayla, a Montanhista', '🧗', L('f', 1, '#c98d65', '#c23b4e', '#4a2c1a', 2),
-        ['O Yeti guarda um espelho antigo na neve.', 'Derrote-o e talvez você ouça quem está do outro lado.'],
-        ['boss_yeti', ['Do espelho saiu uma voz: "Estou na torre. Não confie no manto verde."']]),
+        ["O Yeti dorme abraçado num espelho e num pedaço de sol.", "Procure o portal vermelho e tenha cuidado."],
+        ['boss_yeti', ["Dois Fragmentos! O próximo está com o dragão, no Monte Ignar, a leste da caverna."]]),
       xama: n('Xamã Uru', '🔮', L('m', 0, '#7a4a2c', '#4ab5c4', '#e9e9ee', 1, '#1f6f8a'),
-        ['O frio conserva. Uma alma presa também.', 'O sino que você carrega foi feito para chamar Lia de volta.']),
+        ["O frio conserva. Uma alma presa também.", "O sino que você carrega foi feito para chamar Lia de volta."]),
       ferreiro_fogo: n('Brasão, o Forjador', '🔥', L('m', 1, '#4f2f1f', '#8a2a1a', '#17120f', 4),
-        ['Forjei a coroa de sombras. O manto verde pagou em ouro, não o rei.', 'Vença Ignar e o portão do castelo se abrirá.']),
+        ["Morvan acorrentou Ignar no fundo da cratera, com um Fragmento no peito dele.", "Quebre a corrente e o portão do castelo se abrirá."]),
       cavaleiro_nobre: n('Sir Elian', '🛡️', L('m', 1, '#f0c4a0', '#c9a23a', '#e3b64f', 1),
-        ['O rei luta contra a própria coroa. Vença-o, mas não o odeie.'],
-        ['boss_rei_sombrio', ['A coroa caiu. Morvan fugiu para a Torre do Eclipse, a leste. Termine isso.']]),
+        ["O quarto Fragmento está na coroa do rei. Vença o feitiço, mas não odeie Aldemar."],
+        ['boss_rei_sombrio', ["O rei está livre! Morvan fugiu para a Torre do Eclipse, a leste. Termine isso."]]),
       lia: n('Eco de Lia', '👧', L('f', 0, '#ffdfc4', '#9ff3ff', '#ffe9a8', 1),
-        ['Você trouxe o meu sino! Eu te dei para que alguém pudesse me achar.', 'Morvan me prendeu no espelho para que meu pai lhe entregasse a Brasa.', 'Vença Morvan e eu volto para casa.'],
-        ['boss_morvan', ['Estou livre. Obrigada. Venha ver o amanhecer comigo.']])
+        ["Você trouxe o meu sino! Eu sabia que ele ia achar alguém.", "Morvan tem o último Fragmento. Com os cinco, a Brasa acende e o espelho quebra.", "Vença Morvan e eu volto para casa."],
+        ['boss_morvan', ["Estou livre. Obrigada. Venha ver o amanhecer comigo."]])
     },
     areas: {
       vila: { name: 'Vila das Lanternas' }, campos: { name: 'Campos Dourados' }, praia: { name: 'Costa das Marés' },
@@ -739,11 +766,11 @@ html,body,#app,#app *{touch-action:manipulation}
       torre: { name: 'Torre do Eclipse' }, arena: { name: 'Arena das Estrelas' }
     },
     bossScenes: {
-      golem_pedra: ['Baruk desaba. Entre as pedras, um bilhete: "Deixe ninguém chegar ao castelo. Ordem de M."'],
-      dragao: ['A corrente de Ignar se parte. "O manto verde me prendeu", ruge o dragão antes de adormecer. O portão do castelo está aberto.'],
-      yeti: ['O espelho do Yeti brilha. Uma voz de criança sussurra: "Estou na torre..."'],
-      rei_sombrio: ['A coroa de sombras se parte. Aldemar volta a si, chorando.', '"Morvan me disse que ela tinha morrido... e que só a escuridão a traria de volta."', 'Um riso ecoa a leste. A Torre do Eclipse se abriu, e o conselheiro levou a Brasa.'],
-      morvan: ['O espelho se quebra. Lia corre para os braços do pai.', 'Juntos, eles acendem a Brasa da Aurora, e o céu fica roxo, depois rosa, depois dourado.', 'Na vila, alguém apaga a primeira lanterna. Alvorim tem um novo dia, e se lembrará de quem o trouxe. Fim... e há muito ainda para explorar!']
+      golem_pedra: ['O feitiço se quebra. Os olhos de Baruk voltam a ser azuis.', '"Obrigado, pequeno. Leve a luz que escondi no meu peito." Você recupera o primeiro Fragmento.', 'Ao norte, uma nevasca se abre. O Yeti guarda o segundo, nos Picos Gelados.'],
+      yeti: ['O Yeti solta o espelho e adormece em paz. Você recupera o segundo Fragmento.', 'No espelho aparece um rosto: "Sou a Lia! Ele acorrentou o dragão. Depressa!"', 'A leste da caverna, o caminho do Monte Ignar está livre.'],
+      dragao: ['A corrente se parte, e Ignar ruge livre pela primeira vez em um ano.', '"A luz é sua, Portador do Sino." Você recupera o terceiro Fragmento.', 'O dragão sopra o portão do castelo, que se abre. O rei espera lá dentro.'],
+      rei_sombrio: ['A coroa de sombras cai no chão. O quarto Fragmento brilha dentro dela.', '"Morvan me disse que minha filha tinha morrido..." Aldemar chora. "Ela está viva?"', '"Vá à Torre do Eclipse, a leste. Traga a minha Lia para casa."'],
+      morvan: ['O manto verde vira fumaça, e o quinto Fragmento salta das mãos de Morvan.', 'Os cinco pedaços giram e se unem. A Brasa da Aurora acende, e o espelho se quebra.', 'Lia corre para casa. O céu fica roxo, depois rosa, depois dourado.', 'Na vila, alguém apaga a primeira lanterna. Alvorim amanheceu, graças a você. Fim... e há muito ainda para explorar!']
     }
   };
 })();
@@ -792,38 +819,40 @@ html,body,#app,#app *{touch-action:manipulation}
       P.quests.push(x);
     });
   }
-  add('Capítulo 1 · A vila sem sol', [
+  add('Capítulo 1 · O sino de prata', [
     ['m_anciao', 'O sino de prata', 'Fale com o Ancião Teodoro.', 'talk', 'anciao', 1, 30, 40, 'potion', 2],
     ['m_pipa', 'Um amigo de quatro patas', 'Visite Dona Pipa, na vila.', 'talk', 'pipa', 1, 30, 100],
-    ['m_bau', 'Caça ao tesouro', 'Abra 3 baús.', 'chest', 'chests', 3, 80, 80, 'pocao_ouro', 1],
+    ['m_tico', 'O amigo da princesa', 'Fale com Tico, na vila.', 'talk', 'crianca', 1, 60, 30],
     ['q_slime', 'Gosma na trilha', 'Derrote 5 gosmas.', 'kill', 'slime', 5, 60, 30, 'potion', 2],
     ['q_herb', 'Ervas do ancião', 'Tenha 2 ervas na mochila.', 'item', 'herb', 2, 50, 40, 'ether', 1],
     ['m_campos', 'Pão para a vila', 'Derrote 10 javalis nos campos.', 'kill', 'javali', 10, 180, 150, 'pocao_xp', 1],
-    ['m_abelha', 'Zumbido sem fim', 'Derrote 8 abelhas gigantes.', 'kill', 'abelha', 8, 160, 120, 'potion', 3]
+    ['m_abelha', 'Zumbido sem fim', 'Derrote 8 abelhas gigantes.', 'kill', 'abelha', 8, 160, 120, 'potion', 3],
+    ['m_bau', 'Caça ao tesouro', 'Abra 3 baús.', 'chest', 'chests', 3, 80, 80, 'pocao_ouro', 1],
+    ['q_lobo', 'Uivos na floresta', 'Derrote 8 lobos.', 'kill', 'lobo', 8, 200, 80, 'potion', 3]
   ]);
-  add('Capítulo 2 · Rastros de Lia', [
-    ['m_tico', 'O amigo da princesa', 'Fale com Tico, na vila.', 'talk', 'crianca', 1, 60, 30],
+  add('Capítulo 2 · 1º Fragmento: a caverna', [
     ['m_nico', 'O barco sem lanterna', 'Fale com o Velho Nico, na praia.', 'talk', 'pescador', 1, 150, 100, 'ether', 2],
     ['m_praia', 'Maré brava', 'Derrote 12 caranguejos.', 'kill', 'caranguejo', 12, 350, 220, 'superpotion', 1],
-    ['q_lobo', 'Uivos na floresta', 'Derrote 8 lobos.', 'kill', 'lobo', 8, 200, 80, 'potion', 3],
     ['m_druida', 'A floresta lembra', 'Fale com o Druida Folha.', 'talk', 'druida', 1, 150, 80],
-    ['m_bruxa', 'O feitiço recusado', 'Ache a Bruxa Mirtes no pântano.', 'talk', 'bruxa', 1, 300, 200, 'pocao_ouro', 1],
-    ['m_sapo', 'Coaxar venenoso', 'Derrote 12 sapos.', 'kill', 'sapo', 12, 500, 300, 'superpotion', 2]
-  ]);
-  add('Capítulo 3 · O guardião e o espelho', [
     ['q_morcego', 'Asas na escuridão', 'Derrote 10 morcegos.', 'kill', 'morcego', 10, 350, 120, 'ether', 2],
-    ['q_golem', 'O guardião de pedra', 'Derrote o Golem de Pedra.', 'kill', 'golem_pedra', 1, 800, 300, 'superpotion', 2],
-    ['m_severino', 'O astrônomo', 'Fale com o Eremita Severino.', 'talk', 'eremita', 1, 200, 100],
+    ['q_golem', 'O primeiro Fragmento', 'Derrote o Golem de Pedra.', 'kill', 'golem_pedra', 1, 800, 300, 'superpotion', 2],
+    ['m_severino', 'O astrônomo', 'Fale com o Eremita Severino.', 'talk', 'eremita', 1, 200, 100]
+  ]);
+  add('Capítulo 3 · 2º Fragmento: o gelo', [
+    ['m_bruxa', 'O feitiço recusado', 'Ache a Bruxa Mirtes no pântano.', 'talk', 'bruxa', 1, 300, 200, 'pocao_ouro', 1],
+    ['m_sapo', 'Coaxar venenoso', 'Derrote 12 sapos.', 'kill', 'sapo', 12, 500, 300, 'superpotion', 2],
     ['m_neve', 'Caninos de gelo', 'Derrote 12 lobos de gelo.', 'kill', 'lobo_gelo', 12, 1200, 500, 'pocao_xp', 2],
-    ['m_yeti', 'O espelho na neve', 'Derrote o Yeti Ancião.', 'kill', 'yeti', 1, 1800, 800, 'elixir', 1]
+    ['m_yeti', 'O segundo Fragmento', 'Derrote o Yeti Ancião.', 'kill', 'yeti', 1, 1800, 800, 'elixir', 1]
   ]);
-  add('Capítulo 4 · Fogo e coroa', [
+  add('Capítulo 4 · 3º Fragmento: o fogo', [
     ['q_salamandra', 'Fogo que rasteja', 'Derrote 10 salamandras.', 'kill', 'salamandra', 10, 1200, 350, 'superpotion', 2],
-    ['q_dragao', 'A queda das correntes', 'Derrote o Dragão Ancestral.', 'kill', 'dragao', 1, 2000, 800, 'scale', 1],
-    ['q_cavaleiro', 'Armaduras vazias', 'Derrote 10 cavaleiros sombrios.', 'kill', 'cavaleiro_sombrio', 10, 2500, 900, 'elixir', 1],
-    ['q_rei', 'Um pai perdido', 'Derrote o Rei Sombrio.', 'kill', 'rei_sombrio', 1, 4000, 2000, 'elixir', 3]
+    ['q_dragao', 'O terceiro Fragmento', 'Derrote o Dragão Ancestral.', 'kill', 'dragao', 1, 2000, 800, 'scale', 1]
   ]);
-  add('Capítulo 5 · O manto verde', [
+  add('Capítulo 5 · 4º Fragmento: o rei', [
+    ['q_cavaleiro', 'Armaduras vazias', 'Derrote 10 cavaleiros sombrios.', 'kill', 'cavaleiro_sombrio', 10, 2500, 900, 'elixir', 1],
+    ['q_rei', 'O quarto Fragmento', 'Derrote o Rei Sombrio.', 'kill', 'rei_sombrio', 1, 4000, 2000, 'elixir', 3]
+  ]);
+  add('Capítulo 6 · A última aurora', [
     ['m_lia', 'A voz no espelho', 'Encontre o Eco de Lia na torre.', 'talk', 'lia', 1, 2000, 500],
     ['m_morvan', 'A última aurora', 'Derrote Morvan.', 'kill', 'morvan', 1, 9000, 8000, 'elixir', 5]
   ]);
@@ -1200,6 +1229,148 @@ html,body,#app,#app *{touch-action:manipulation}
 
 </script>
 <script>
+/* journey.js: a história em passos claros e o rastro dourado até o próximo */
+(function () {
+  'use strict';
+  var G = window.G, on = true, cache = { key: '', value: null };
+  try { on = localStorage.getItem('aurora.rastro') !== 'nao'; } catch (e) { /* padrão: ligado */ }
+
+  function talk(id, map, title, why) { return { title: title, why: why, done: function (s) { return !!s.flags['talk_' + id]; }, to: function () { return { map: map, npc: id }; } }; }
+  function train(level, boss, where) {
+    return { title: 'Treine até o nível ' + level, why: 'Derrote monstros, abra baús e complete missões para ficar mais forte.',
+      done: function (s) { return s.level >= level || !!s.flags['boss_' + boss]; }, to: function (s) { return { map: where(s), train: true }; } };
+  }
+  function boss(id, title, why) { return { title: title, why: why, boss: id, done: function (s) { return !!s.flags['boss_' + id]; }, to: function () { return { map: 'covil_' + id, boss: true }; } }; }
+  function fixed(map) { return function () { return map; }; }
+
+  var STEPS = [
+    talk('anciao', 'vila', 'Fale com o Ancião Teodoro', 'Ele sabe o que aconteceu com o sol.'),
+    train(5, 'golem_pedra', function (s) { return s.level < 3 ? 'campos' : 'floresta'; }),
+    boss('golem_pedra', '1º Fragmento: liberte o Golem', 'Vá à Caverna dos Ecos e entre no portal vermelho.'),
+    train(11, 'yeti', function (s) { return s.level < 8 ? 'caverna' : 'pantano'; }),
+    boss('yeti', '2º Fragmento: vença o Yeti', 'Nos Picos Gelados, ao norte da caverna.'),
+    train(14, 'dragao', fixed('neve')),
+    boss('dragao', '3º Fragmento: liberte o dragão', 'No Monte Ignar, a leste da caverna.'),
+    train(18, 'rei_sombrio', fixed('vulcao')),
+    boss('rei_sombrio', '4º Fragmento: quebre a coroa do rei', 'No castelo, depois do Monte Ignar.'),
+    train(22, 'morvan', fixed('castelo')),
+    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.')
+  ];
+  var SOURCE = { herb: 'floresta', crystal: 'caverna', ember: 'vulcao', scale: 'vulcao' };
+
+  function current() {
+    var s = G.state;
+    for (var i = 0; i < STEPS.length; i++) if (!STEPS[i].done(s)) return i;
+    return STEPS.length;
+  }
+  /* itens que estão impedindo o próximo nível */
+  function lacking() {
+    var s = G.state, gate = G.data.progression.levelGates[s.level + 1];
+    if (!gate || s.xp < G.prog.xpForNext(s.level)) return null;
+    for (var id in gate) if ((s.inventory[id] || 0) < gate[id]) return { id: id, have: s.inventory[id] || 0, need: gate[id] };
+    return null;
+  }
+  function goal() {
+    var s = G.state, l = lacking();
+    if (l) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
+    var i = current(), st = STEPS[i];
+    if (!st) return { text: 'Alvorim amanheceu! Faça caçadas, melhore armas e junte todos os pets.', to: null };
+    var to = st.to(s), text = st.title;
+    if (to.train) text += s.mapId === to.map ? ' (você está no lugar certo)' : ' em ' + G.data.lore.areas[to.map].name;
+    return { text: text, to: to };
+  }
+
+  /* primeiro portal do caminho entre duas áreas */
+  function portalTo(from, to) {
+    var seen = {}, queue = [[from, null]];
+    seen[from] = true;
+    while (queue.length) {
+      var c = queue.shift();
+      var list = G.data.maps[c[0]].portals;
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i], first = c[1] || p;
+        if (p.to === to) return first;
+        if (!seen[p.to]) { seen[p.to] = true; queue.push([p.to, first]); }
+      }
+    }
+    return null;
+  }
+  /* menor caminho pelos pisos, desviando de paredes */
+  function walk(map, sx, sy, tx, ty) {
+    var prev = {}, queue = [[tx, ty]], i = 0;
+    prev[tx + ',' + ty] = [tx, ty];
+    while (i < queue.length) {
+      var c = queue[i++];
+      if (c[0] === sx && c[1] === sy) break;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var x = c[0] + d[0], y = c[1] + d[1], k = x + ',' + y;
+        if (!prev[k] && ((x === sx && y === sy) || '.,d'.indexOf((map.tiles[y] || '').charAt(x)) >= 0 && (map.tiles[y] || '').charAt(x))) { prev[k] = c; queue.push([x, y]); }
+      });
+    }
+    var out = [], at = [sx, sy];
+    while (out.length < 12 && prev[at[0] + ',' + at[1]] && (at[0] !== tx || at[1] !== ty)) {
+      at = prev[at[0] + ',' + at[1]];
+      out.push([at[0] + 0.5, at[1] + 0.5]);
+    }
+    return out;
+  }
+  function guide() {
+    var s = G.state;
+    if (!on || !s) return null;
+    var g = goal(), to = g.to;
+    if (!to) return null;
+    var key = [s.mapId, Math.floor(s.x), Math.floor(s.y), g.text].join();
+    if (key === cache.key) return cache.value;
+    cache.key = key;
+    cache.value = null;
+    var map = G.data.maps[s.mapId], end = null;
+    if (s.mapId !== to.map) end = portalTo(s.mapId, to.map);
+    else if (to.boss) end = map.bossAt;
+    else if (to.npc) end = map.npcs.filter(function (n) { return n.id === to.npc; })[0];
+    if (!end) return null;
+    cache.value = { path: walk(map, Math.floor(s.x), Math.floor(s.y), end.x, end.y).slice(1), end: [end.x + 0.5, end.y + 0.5] };
+    return cache.value;
+  }
+  function fragments() {
+    return STEPS.filter(function (x) { return x.boss && G.state.flags['boss_' + x.boss]; }).length;
+  }
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function panel(c) {
+    c.textContent = '';
+    var s = G.state, now = current(), n = fragments();
+    var top = el('div', 'card gold', null, c);
+    el('h3', null, '✨ Fragmentos da Brasa: ' + n + ' de 5', top);
+    var row = el('div', 'frags', null, top);
+    for (var i = 0; i < 5; i++) el('span', 'frag' + (i < n ? ' got' : ''), '🔥', row);
+    el('p', null, 'Morvan quebrou o sol de Alvorim em cinco pedaços. Recupere todos para amanhecer e libertar a princesa Lia.', top);
+    var b = el('button', 'btn', 'Rastro dourado: ' + (on ? 'ligado' : 'desligado'), c);
+    b.type = 'button';
+    b.onclick = function () {
+      on = !on; cache.key = '';
+      try { localStorage.setItem('aurora.rastro', on ? 'sim' : 'nao'); } catch (e) { /* sem armazenamento */ }
+      panel(c);
+    };
+    el('h2', null, 'Seu caminho', c);
+    STEPS.forEach(function (st, k) {
+      var card = el('div', 'card step' + (k < now ? ' done' : k === now ? ' now' : ''), null, c);
+      el('h3', null, (k < now ? '✔ ' : k === now ? '➜ ' : '🔒 ') + st.title, card);
+      if (k === now) el('p', null, goal().text + '. ' + st.why, card);
+    });
+    if (now === STEPS.length) el('div', 'card gold', goal().text, c);
+  }
+
+  G.journey = { text: function () { return goal().text; }, guide: guide, panel: panel, fragments: fragments, steps: STEPS };
+})();
+
+</script>
+<script>
 /* monsters.js: criaturas e população de cada área */
 (function () {
   'use strict';
@@ -1361,7 +1532,7 @@ html,body,#app,#app *{touch-action:manipulation}
     pantano: make('pantano', { seed: 53, chests: 7, npcs: ['bruxa'], links: { S: ['floresta', 1] },
       blobs: [['~', 32, 3], [',', 36, 3], ['T', 30, 2]] }),
     caverna: make('caverna', { seed: 67, chests: 8, power: 'cura', npcs: ['eremita', 'minerador'],
-      links: { O: ['floresta', 1], E: ['vulcao', 11, 'boss_golem_pedra'], N: ['neve', 14] }, edge: '#',
+      links: { O: ['floresta', 1], E: ['vulcao', 14, 'boss_yeti'], N: ['neve', 11, 'boss_golem_pedra'] }, edge: '#',
       blobs: [['#', 48, 3], ['~', 6, 2], ['R', 18, 1]] }),
     neve: make('neve', { seed: 79, chests: 8, npcs: ['montanhista', 'xama'], links: { S: ['caverna', 5] },
       blobs: [['T', 45, 2], ['R', 22, 2], ['~', 7, 3], [',', 14, 2]] }),
@@ -2326,6 +2497,18 @@ html,body,#app,#app *{touch-action:manipulation}
         put(mesh.ball, trs(q.x, q.y, q.z, 0, 0, 0, 0.6 + Math.sin(clock * 7 + q.x) * 0.05), color(q.c), { e: 1, a: 0.18 });
       } else if (Math.random() < dt * 1.5) spark(q.x, 0, q.z, q.c, 1, 0.3, 0.18, 0.8, 1.2);
     });
+    /* rastro dourado até o objetivo */
+    var guide = !cine && G.journey && G.journey.guide();
+    if (guide) {
+      guide.path.forEach(function (q, i) {
+        var bob = Math.sin(clock * 5 - i * 0.7);
+        put(mesh.rock, trs(q[0], 0.18 + bob * 0.07, q[1], clock * 2, 0, 0, 0.2 + bob * 0.05, 0.15, 0.2 + bob * 0.05), color(i % 2 ? '#ffffff' : '#ffb300'), { e: 1, a: Math.max(0.4, 1 - i * 0.05) });
+      });
+      if (guide.end) {
+        put(mesh.cyl, trs(guide.end[0], 1.6, guide.end[1], 0, 0, 0, 0.3 + Math.sin(clock * 3) * 0.05, 3.2, 0.3), color('#ffe36b'), { e: 1, a: 0.28 });
+        if (Math.random() < dt * 8) spark(guide.end[0], 0.2, guide.end[1], '#ffe36b', 1, 0.3, 0.22, 1.4, 1.2);
+      }
+    }
     /* portais */
     (map.portals || []).forEach(function (p, i) {
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);
@@ -3393,22 +3576,22 @@ html,body,#app,#app *{touch-action:manipulation}
   var G = window.G, cur = null, lastBoss = null;
 
   var BOSS = {
-    golem_pedra: { pre: [['Narrador', 'No fundo da caverna, as pedras começam a se mexer.'], ['boss', 'NINGUÉM... PASSA... PARA O CASTELO.'], ['hero', 'Então vou ter que passar por cima de você!']] },
-    yeti: { pre: [['Narrador', 'No alto da montanha, o vento para de repente.'], ['boss', 'GRRRAAA! O espelho é meu. Vá embora, pequenino!'], ['hero', 'Só saio daqui com a verdade.']] },
-    dragao: { pre: [['Narrador', 'A cratera treme. Uma sombra enorme abre as asas.'], ['boss', 'Uma corrente me prende, e um manto verde me comanda. Fuja enquanto pode!'], ['hero', 'Eu não vou fugir. Vou quebrar essa corrente.']] },
-    rei_sombrio: { pre: [['Narrador', 'No trono frio, o rei Aldemar ergue os olhos sem brilho.'], ['boss', 'Sem a minha filha, não haverá manhã para ninguém.'], ['hero', 'Sua filha está viva, majestade. Acorde!']] },
-    morvan: { pre: [['Narrador', 'No topo da torre, a Brasa da Aurora arde dentro de um espelho.'], ['boss', 'Chegou tarde. O eclipse é meu, e a noite será eterna.'], ['Lia', 'Não acredite nele! Ainda dá tempo!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] }
+    golem_pedra: { n: 1, title: 'Baruk, o Guardião de Pedra', pre: [['Narrador', 'No fundo da caverna, as pedras começam a se mexer. No peito do gigante brilha um pedaço de sol.'], ['boss', 'NINGUÉM... LEVA... A LUZ. O MANTO VERDE MANDOU.'], ['hero', 'Esse não é você, Baruk. Vou quebrar o feitiço!']] },
+    yeti: { n: 2, title: 'O Yeti Ancião', pre: [['Narrador', 'O vento para de repente. Abraçado a um espelho, algo enorme abre os olhos.'], ['boss', 'GRRRAAA! O brilho é meu. Vá embora, pequenino!'], ['Lia', 'Aqui, no espelho! Não desista, por favor!'], ['hero', 'Eu não vou desistir, Lia.']] },
+    dragao: { n: 3, title: 'Ignar, o Dragão Acorrentado', pre: [['Narrador', 'A cratera treme. Uma sombra enorme abre as asas, presa por uma corrente verde.'], ['boss', 'Fuja! A corrente me obriga a queimar quem chega perto!'], ['hero', 'Então é a corrente que eu vou quebrar.']] },
+    rei_sombrio: { n: 4, title: 'O Rei Sombrio', pre: [['Narrador', 'No trono frio, o rei Aldemar ergue os olhos sem brilho. A coroa pulsa como um coração.'], ['boss', 'Sem a minha filha, não haverá manhã para ninguém.'], ['hero', 'Sua filha está viva, majestade. Acorde!']] },
+    morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] }
   };
   var AREA = {
-    campos: 'Os Campos Dourados. O trigo cresce alto, e algo se esconde nele.',
-    praia: 'A Costa das Marés, onde o mar traz segredos de muito longe.',
-    floresta: 'A Floresta do Crepúsculo. Os lobos não dormem desde que o sol sumiu.',
-    pantano: 'O Pântano Sussurrante. Cuidado com o que ele sussurra.',
-    caverna: 'A Caverna dos Ecos. Lá no fundo, um guardião vigia os caminhos antigos.',
-    neve: 'Os Picos Gelados, frios e silenciosos.',
-    vulcao: 'O Monte Ignar. O calor aqui é o fôlego de um dragão.',
-    castelo: 'O Castelo Sem Manhã. O lar de um rei que esqueceu a luz.',
-    torre: 'A Torre do Eclipse. É aqui que tudo termina.'
+    campos: 'Os Campos Dourados. Sem sol, o trigo quase não cresce. Bom lugar para treinar.',
+    praia: 'A Costa das Marés. Foi daqui que o barco de Morvan partiu.',
+    floresta: 'A Floresta do Crepúsculo. A leste fica a caverna onde está o primeiro Fragmento.',
+    pantano: 'O Pântano Sussurrante. Uma bruxa que disse não a Morvan vive aqui.',
+    caverna: 'A Caverna dos Ecos. Procure o portal vermelho: o primeiro Fragmento está do outro lado.',
+    neve: 'Os Picos Gelados. O segundo Fragmento dorme com o Yeti.',
+    vulcao: 'O Monte Ignar. O calor aqui é o choro de um dragão acorrentado.',
+    castelo: 'O Castelo Sem Manhã. O quarto Fragmento está na coroa do rei.',
+    torre: 'A Torre do Eclipse. O último Fragmento. É aqui que tudo termina.'
   };
 
   function el(tag, cls, text, parent) {
@@ -3424,13 +3607,26 @@ html,body,#app,#app *{touch-action:manipulation}
     if (!cur) return null;
     var c = cur.shot, k = ease(Math.min(1, (performance.now() - cur.t0) / (c.time || 4500)));
     function mix(a, b) { return a + (b - a) * k; }
-    return { x: mix(c.from.x, c.to.x), z: mix(c.from.z, c.to.z), y: mix(c.from.y || 0.8, c.to.y || 0.8), dist: mix(c.from.d, c.to.d), yaw: mix(c.from.a || 0, c.to.a || 0) };
+    return { x: mix(c.from.x, c.to.x), z: mix(c.from.z, c.to.z), y: mix(c.from.y || 0.8, c.to.y || 0.8), dist: mix(c.from.d, c.to.d), yaw: mix(c.from.a || 0, c.to.a || 0) + Math.sin((performance.now() - cur.t0) / 2600) * 0.06 };
   }
 
   function show() {
     var s = cur.shots[cur.i], mine = cur;
     cur.shot = s.cam; cur.t0 = performance.now();
     cur.name.textContent = s.name;
+    cur.face.textContent = s.face || (s.kind === 'hero' ? '🧝' : s.name === 'Lia' ? '👧' : '📜');
+    cur.card.textContent = '';
+    if (s.card) {
+      var card = el('div', 'cine-card', null, cur.card);
+      el('small', null, s.card[0], card);
+      el('h2', null, s.card[1], card);
+      if (s.frags != null) {
+        var row = el('div', 'frags', null, card);
+        for (var f = 0; f < 5; f++) el('span', 'frag' + (f < s.frags ? ' got' : '') + (f === s.frags - 1 ? ' novo' : ''), '🔥', row);
+      }
+    }
+    cur.layer.classList.remove('tremor'); void cur.layer.offsetWidth;
+    if (s.kind === 'boss') cur.layer.classList.add('tremor');
     cur.box.className = 'cine-text ' + (s.kind || '');
     var n = 0;
     clearInterval(cur.typing); clearTimeout(cur.auto);
@@ -3467,8 +3663,16 @@ html,body,#app,#app *{touch-action:manipulation}
     if (cur) end();
     var app = document.getElementById('app'), layer = el('div', 'cinema', null, app);
     el('div', 'bar top', null, layer); el('div', 'bar bottom', null, layer);
+    el('div', 'vinheta', null, layer);
+    var brasas = el('div', 'brasas', null, layer);
+    for (var k = 0; k < 18; k++) {
+      var i = el('i', null, null, brasas);
+      i.style.cssText = 'left:' + (k * 37 % 100) + '%;animation-delay:-' + (k * 53 % 70) / 10 + 's;animation-duration:' + (5 + k % 5) + 's';
+    }
+    var holder = el('div', 'cine-cards', null, layer);
     var box = el('div', 'cine-text', null, layer);
-    cur = { shots: shots, i: 0, done: done, app: app, layer: layer, box: box, name: el('b', null, '', box), line: el('p', null, '', box) };
+    var face = el('span', 'face', '📜', box);
+    cur = { shots: shots, i: 0, done: done, app: app, layer: layer, box: box, face: face, card: holder, name: el('b', null, '', box), line: el('p', null, '', box) };
     el('small', null, 'toque para continuar', box);
     var skip = el('button', 'btn skip', 'Pular', layer);
     skip.onclick = function (e) { e.stopPropagation(); end(); };
@@ -3492,26 +3696,30 @@ html,body,#app,#app *{touch-action:manipulation}
     var views = [
       [at(c.x, c.y - 8, 24, -0.7), at(c.x, c.y - 4, 20, 0)], [at(14, 12, 12, 0.6), at(34, 12, 12, -0.4)],
       [at(c.x, c.y, 18, -0.5), at(c.x, c.y, 11, 0.3)], [at(s.x, s.y, 10, 0.9), at(s.x, s.y, 5.5, 0)]];
-    play(lines.map(function (t, i) {
+    var shots = lines.map(function (t, i) {
       var v = views[Math.min(views.length - 1, Math.floor(i * views.length / lines.length))];
       return shot('Narrador', t, 'narrador', v[0], v[1], { time: 7000 });
-    }), done);
+    });
+    shots[0].card = ['Uma aventura em Alvorim', G.data.lore.title];
+    play(shots, done);
   }
   function arrive(id, done) {
     var m = G.data.maps[id], boss = m.lair, b = m.bossAt, s = G.state, name = bossName(boss);
+    var faces = { golem_pedra: '🗿', yeti: '👾', dragao: '🐲', rei_sombrio: '👑', morvan: '💀' };
     var shots = BOSS[boss].pre.map(function (l, i) {
       if (l[0] === 'hero') return shot(s.name, l[1], heroVoice(), at(s.x, s.y, 7, -0.6, 1), at(s.x, s.y, 4.8, -0.2, 1), { kind: 'hero' });
       if (l[0] === 'boss') return shot(name, l[1], boss,
-        at(b.x, b.y, 9, 0.5, 1.4), at(b.x, b.y, 6, 0, 1.4), { kind: 'boss', sound: 'boss', burst: { x: b.x, z: b.y, c: '#ff4d6e' } });
+        at(b.x, b.y, 9, 0.5, 1.4), at(b.x, b.y, 6, 0, 1.4), { kind: 'boss', face: faces[boss], sound: 'boss', burst: { x: b.x, z: b.y, c: '#ff4d6e' } });
       return shot(l[0], l[1], l[0] === 'Lia' ? 'lia' : 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });
+    shots[0].card = [BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
     play(shots, done);
   }
   function defeat(id, done) {
     var s = G.state, p = lastBoss && lastBoss.id === id ? lastBoss : { x: s.x, y: s.y };
     var lines = G.data.lore.bossScenes[id];
     var shots = [shot('Vitória!', bossName(id) + ' foi derrotado!', 'narrador', at(p.x, p.y, 5, 0, 1), at(p.x, p.y, 11, 1.6, 1),
-      { kind: 'win', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' } })];
+      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: ['Fragmento recuperado', BOSS[id].n + ' de 5'], frags: BOSS[id].n })];
     lines.forEach(function (t, i) {
       var f = i % 2 ? at(s.x, s.y, 6, -0.5, 1) : at(p.x, p.y, 10, 1.6 + i), to = i % 2 ? at(s.x, s.y, 8, 0.5, 1) : at(p.x, p.y, 13, 2.4 + i);
       shots.push(shot('Narrador', t, 'narrador', f, to, { time: 7000, burst: { x: f.x, z: f.z, c: i % 2 ? '#7ad7ff' : '#ffd166' } }));
@@ -3520,7 +3728,7 @@ html,body,#app,#app *{touch-action:manipulation}
   }
   function area(id, done) {
     var m = G.data.maps[id], s = G.state, c = m.start;
-    play([shot(G.data.lore.areas[id].name, AREA[id], 'narrador', at((s.x + c.x) / 2, (s.y + c.y) / 2, 24, -0.6), at(s.x, s.y, 12, 0), { time: 5500, kind: 'win' })], done);
+    play([shot(G.data.lore.areas[id].name, AREA[id], 'narrador', at((s.x + c.x) / 2, (s.y + c.y) / 2, 24, -0.6), at(s.x, s.y, 12, 0), { time: 5500, kind: 'win', face: '🗺️', card: ['Nova área', G.data.lore.areas[id].name] })], done);
   }
 
   function onMap(id) {
@@ -3605,22 +3813,7 @@ html,body,#app,#app *{touch-action:manipulation}
   }
 
   /* guia didático: sempre diz o próximo passo */
-  function objective() {
-    var s = G.state, f = s.flags, items = G.data.progression.items;
-    var ready = G.data.progression.quests.filter(function (q) { return !f['quest_' + q.id] && G.prog.questProgress(q) >= q.count; })[0];
-    if (ready) return 'Recompensa pronta em Missões: ' + ready.name;
-    var gate = G.data.progression.levelGates[s.level + 1];
-    if (gate && s.xp >= G.prog.xpForNext(s.level)) {
-      return 'Para subir de nível: ' + Object.keys(gate).map(function (k) { return items[k].name + ' ' + (s.inventory[k] || 0) + '/' + gate[k]; }).join(', ');
-    }
-    if (!f.talk_anciao) return 'Fale com o Ancião Teodoro na vila';
-    if (f.boss_morvan) return 'Alvorim está salvo! Faça caçadas e complete a coleção de pets';
-    if (f.boss_rei_sombrio) return s.level < 22 ? 'Treine até o nível 22 para subir a torre' : 'Derrote Morvan na Torre do Eclipse';
-    if (f.boss_dragao) return s.level < 18 ? 'Treine até o nível 18 para o castelo' : 'Enfrente o Rei Sombrio no castelo';
-    if (f.boss_golem_pedra) return s.level < 11 ? 'Treine até o nível 11 para o vulcão' : 'Derrote o dragão no Monte Ignar';
-    if (s.level < 5) return 'Treine nos campos (oeste) ou na floresta (leste) até o nível 5';
-    return 'Derrote o Golem de Pedra: entre no portal vermelho da caverna';
-  }
+  function objective() { return G.journey.text(); }
 
   function drawPowers() {
     var s = G.state, sig = s.powers.join();
@@ -4036,6 +4229,7 @@ html,body,#app,#app *{touch-action:manipulation}
     addPanel('mochila', '🎒 Mochila', bag);
     addPanel('atributos', '💪 Atributos', G.gear.attrPanel);
     addPanel('equip', '🗡️ Equipamento', G.gear.gearPanel);
+    addPanel('jornada', '🎯 Jornada', G.journey.panel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
     addPanel('petshop', '🏪 Loja de Pets', petShop);

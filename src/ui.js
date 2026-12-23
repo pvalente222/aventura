@@ -56,22 +56,7 @@
   }
 
   /* guia didático: sempre diz o próximo passo */
-  function objective() {
-    var s = G.state, f = s.flags, items = G.data.progression.items;
-    var ready = G.data.progression.quests.filter(function (q) { return !f['quest_' + q.id] && G.prog.questProgress(q) >= q.count; })[0];
-    if (ready) return 'Recompensa pronta em Missões: ' + ready.name;
-    var gate = G.data.progression.levelGates[s.level + 1];
-    if (gate && s.xp >= G.prog.xpForNext(s.level)) {
-      return 'Para subir de nível: ' + Object.keys(gate).map(function (k) { return items[k].name + ' ' + (s.inventory[k] || 0) + '/' + gate[k]; }).join(', ');
-    }
-    if (!f.talk_anciao) return 'Fale com o Ancião Teodoro na vila';
-    if (f.boss_morvan) return 'Alvorim está salvo! Faça caçadas e complete a coleção de pets';
-    if (f.boss_rei_sombrio) return s.level < 22 ? 'Treine até o nível 22 para subir a torre' : 'Derrote Morvan na Torre do Eclipse';
-    if (f.boss_dragao) return s.level < 18 ? 'Treine até o nível 18 para o castelo' : 'Enfrente o Rei Sombrio no castelo';
-    if (f.boss_golem_pedra) return s.level < 11 ? 'Treine até o nível 11 para o vulcão' : 'Derrote o dragão no Monte Ignar';
-    if (s.level < 5) return 'Treine nos campos (oeste) ou na floresta (leste) até o nível 5';
-    return 'Derrote o Golem de Pedra: entre no portal vermelho da caverna';
-  }
+  function objective() { return G.journey.text(); }
 
   function drawPowers() {
     var s = G.state, sig = s.powers.join();
@@ -487,6 +472,7 @@
     addPanel('mochila', '🎒 Mochila', bag);
     addPanel('atributos', '💪 Atributos', G.gear.attrPanel);
     addPanel('equip', '🗡️ Equipamento', G.gear.gearPanel);
+    addPanel('jornada', '🎯 Jornada', G.journey.panel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
     addPanel('petshop', '🏪 Loja de Pets', petShop);
