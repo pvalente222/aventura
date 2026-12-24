@@ -85,7 +85,10 @@
     'void main(){vec3 n=normalize(N);vec3 base=C*col;float d=max(dot(n,normalize(vec3(-.4,.85,.35))),0.);' +
     'vec3 l=mix(sky*.55,sky,n.y*.5+.5)+sun*d;float hd=distance(P,hero);l+=vec3(.35,.25,.12)*max(0.,1.-hd/4.5);' +
     'if(W>.5){base+=pow(max(0.,sin(P.x*3.+t*2.)*sin(P.z*3.-t*1.5)),6.)*.35;}' +
-    'vec3 c=mix(base*l,base,glow);float f=clamp((distance(P,eye)-distance(hero,eye)-5.)/14.,0.,.9);' +
+    'vec3 v=normalize(eye-P);float side=1.-step(.9,n.y);l+=sky*pow(1.-max(dot(n,v),0.),3.)*.55*side;'+
+    'vec3 lit=base*l+vec3(pow(max(dot(n,normalize(v+vec3(-.4,.85,.35))),0.),24.))*.14*side;'+
+    'float g=dot(lit,vec3(.3,.6,.1));lit=mix(vec3(g),lit,1.14);lit=min(lit,.8)+.17*(1.-exp(-max(lit-.8,0.)*3.));'+
+    'vec3 c=mix(lit,base,glow);float f=clamp((distance(P,eye)-distance(hero,eye)-5.)/14.,0.,.9);' +
     'gl_FragColor=vec4(mix(c,fog,f),alpha);}';
   var PVS = 'attribute vec3 p;attribute vec4 c;attribute float s;uniform mat4 vp;uniform float k;varying vec4 C;void main(){C=c;gl_Position=vp*vec4(p,1.);gl_PointSize=s*k/gl_Position.w;}';
   var PFS = 'precision mediump float;varying vec4 C;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(C.rgb,C.a*max(0.,1.-d*d));}';
@@ -236,7 +239,7 @@
       P(leg, 'cyl', 0, -0.18, 0, 0.15, 0.36, 0.15, legc);
       P(leg, 'box', 0, -0.37, 0.03, 0.17, 0.11, 0.24, armor ? '#8d95a6' : '#5b3a24');
     });
-    var b = J(base, 0, bob, 0);
+    var b = J(base, 0, bob + Math.sin(clock * 2.4) * 0.008, 0, Math.min(0.12, Math.abs(sw) * 0.14), atk > 0 ? Math.sin(atk * 3.14) * -0.45 : Math.sin(walk) * 0.07, 0);
     P(b, 'taper', 0, 0.63, 0, fem ? 0.4 : 0.46, 0.44, fem ? 0.3 : 0.32, cloth);
     if (o === 2) P(b, 'taper', 0, 0.38, 0, 0.62, 0.52, 0.54, cloth);
     else if (fem && !armor && o !== 3) P(b, 'taper', 0, 0.43, 0, 0.58, 0.3, 0.5, cloth);
@@ -259,7 +262,16 @@
       if (s === 1 && h.sword) weapon(J(arm, 0, -0.31, 0.02, -0.55, 0, 0), h.wpn || { id: 'madeira', kind: 'espada', color: '#c9975a' }, atk);
     });
     if (h.armor && h.armor !== 'tecido') armorSet(b, h.armor, h.arm || '#999999', sw);
-    var hd = J(b, 0, 1.08, 0);
+    P(b, 'cyl', 0, 0.89, 0, 0.13, 0.1, 0.13, skin);
+    P(b, 'cyl', 0, 0.86, 0.01, 0.27, 0.05, 0.24, trim);
+    var hd = J(b, 0, 1.08, 0, Math.sin(clock * 1.7 + walk) * 0.02, Math.sin(clock * 0.7) * 0.06, 0);
+    [-1, 1].forEach(function (s) {
+      P(hd, 'box', s * 0.09, 0.082, 0.218, 0.085, 0.018, 0.012, h.hair, { rz: -s * 0.12 });
+      P(hd, 'ball', s * 0.14, -0.06, 0.185, 0.07, 0.04, 0.03, '#f07a78', { a: 0.55, e: 0.3 });
+      P(hd, 'ball', s * 0.234, -0.01, 0, 0.06, 0.1, 0.07, skin);
+      P(hd, 'ball', s * 0.072, 0.03, 0.238, 0.016, 0.018, 0.008, '#ffffff', { e: 1 });
+    });
+    P(hd, 'ball', 0, -0.045, 0.225, 0.045, 0.045, 0.04, skin);
     P(hd, 'ball', 0, 0, 0, 0.46, 0.46, 0.44, skin);
     [-1, 1].forEach(function (s) {
       P(hd, 'ball', s * 0.085, 0.01, 0.2, 0.07, 0.085, 0.04, '#ffffff', { e: 0.3 });
@@ -648,6 +660,8 @@
         continue;
       }
       quad(d, [x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, 0, y], [x, 0, y], ground);
+      if (!out && (t === '.' || t === ',') && rnd(x, y, 21) > 0.5) for (var g3 = 0; g3 < 3; g3++) frustum(d, x + 0.15 + rnd(x, y, 22 + g3) * 0.7, 0, y + 0.15 + rnd(x, y, 27 + g3) * 0.7, 0.035, 0, 0.1 + rnd(x, y, 31 + g3) * 0.08, 3, tint(th.g[0], 1.16 + g3 * 0.06), g3);
+      if (!out && t === 'd' && rnd(x, y, 40) > 0.6) frustum(d, x + rnd(x, y, 41) * 0.8 + 0.1, 0, y + rnd(x, y, 42) * 0.8 + 0.1, 0.09, 0.05, 0.05, 6, tint(th.path, 0.82), x);
       if (t === '#') {
         if (house(x, y)) continue;
         var hh = out ? 0.9 : 0.95 + (id === 'caverna' ? r * 0.8 : 0);
@@ -767,7 +781,7 @@
     return a;
   }
   function begin(th, eye, at, fov) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; ov.width = w; ov.height = h; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -981,7 +995,9 @@
       shadow(e.x, e.y, e.boss ? 0.8 : 0.36);
       if (e.elite) { put(mesh.cyl, trs(e.x, 0.02, e.y, 0, 0, 0, 1.15, 0.01, 1.15), color('#ffd23f'), { e: 1, a: 0.45 }); if (Math.random() < dt * 6) spark(e.x, 0.3, e.y, '#ffe36b', 1, 0.4, 0.22, 0.9, 0.9); }
       flash = e.flash > 0 ? 1 : 0;
-      (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw, 0, 0, e.elite ? 1.35 : 1), clock + e.homeX, a.w);
+      var sc = e.elite ? 1.35 : 1, sq = e.flash > 0 && !e.boss ? Math.min(1, e.flash / 0.15) * 0.22 : 0;
+      (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw, 0, 0, sc * (1 + sq), sc * (1 - sq), sc * (1 + sq)), e.frozen > 0 ? e.homeX : clock + e.homeX, e.frozen > 0 ? 0 : a.w);
+      if (e.frozen > 0) put(mesh.rock, trs(e.x, 0.55, e.y, 0.4, 0, 0, e.boss ? 1.9 : 1, e.boss ? 2.4 : 1.3, e.boss ? 1.9 : 1), color('#bfefff'), { a: 0.42, e: 0.6 });
       flash = 0;
       var top = e.id === 'colosso' ? 4.2 : /kraken|devorador|rainha|fenix_negra/.test(e.id) ? 4 : e.id === 'farao' ? 3.2 : e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
       if (e.boss || e.hp < e.maxHp) hpbar(e.x, top, e.y, e.hp / e.maxHp, e.boss ? 80 : 34);
@@ -1020,7 +1036,41 @@
       put(mesh.ball, trs(p.x, 0.75, p.y, 0, 0, 0, 0.65), color(p.color), { e: 1, a: 0.45 });
       spark(p.x, 0.75, p.y, p.color, 2, 0.6, 0.28, 0, 0.35);
     });
+    /* poderes: campos no chão e auras no herói */
+    (C.fields || []).forEach(function (f) {
+      var i, a, k = f.t / f.dur;
+      if (f.kind === 'meteor') {
+        var y = 9 * (1 - k * k);
+        put(mesh.cyl, trs(f.x, 0.04, f.y, 0, 0, 0, f.r * 2 * k, 0.01, f.r * 2 * k), color('#ff7a2a'), { e: 1, a: 0.4 });
+        put(mesh.rock, trs(f.x + y * 0.25, y + 0.4, f.y, clock * 8, clock * 5, 0, 1.3), color('#5a2418'), { e: 0.4 });
+        put(mesh.ball, trs(f.x + y * 0.25, y + 0.4, f.y, 0, 0, 0, 1.9), color('#ff8a2a'), { e: 1, a: 0.4 });
+        spark(f.x + y * 0.25, y + 0.6, f.y, '#ffb02e', 4, 1.2, 0.5, 0.4, 0.5);
+      } else if (f.kind === 'vortex') {
+        put(mesh.ball, trs(f.x, 0.7, f.y, 0, 0, 0, 0.8 + Math.sin(clock * 9) * 0.1), color('#14062a'), { e: 1 });
+        for (i = 0; i < 24; i++) { a = i * 0.8 + clock * 6; var r = ((i / 24 + 1 - (clock * 0.9) % 1) % 1) * f.r; put(mesh.rock, trs(f.x + Math.cos(a) * r, 0.25 + (1 - r / f.r) * 0.6, f.y + Math.sin(a) * r, a, 0, 0, 0.16), color(i % 3 ? '#b46bff' : '#ffffff'), { e: 1, a: 0.9 }); }
+      } else for (i = 0; i < 6; i++) {
+        a = clock * 5 + i * 1.047;
+        var bx = f.x + Math.cos(a) * f.r * 0.8, bz = f.y + Math.sin(a) * f.r * 0.8;
+        put(mesh.box, trs(bx, 0.7, bz, -a, 0, 0, 0.08, 0.06, 0.62), color('#e8fffa'), { e: 1 });
+        put(mesh.ball, trs(bx, 0.7, bz, -a, 0, 0, 0.24, 0.16, 0.8), color(f.color), { e: 1, a: 0.3 });
+      }
+    });
+    if (C.buffs && !stage.actors) {
+      if (C.buffs.shield > 0) { put(mesh.ball, trs(s.x, 0.75, s.y, 0, 0, 0, 1.55, 1.9, 1.55), color('#ffd95a'), { e: 1, a: 0.2 + Math.sin(clock * 8) * 0.05 }); for (var sh = 0; sh < 5; sh++) put(mesh.rock, trs(s.x + Math.cos(clock * 3 + sh * 1.257) * 0.8, 0.9, s.y + Math.sin(clock * 3 + sh * 1.257) * 0.8, clock, 0, 0, 0.14), color('#fff3b0'), { e: 1 }); }
+      if (C.buffs.fury > 0) { put(mesh.cyl, trs(s.x, 0.03, s.y, 0, 0, 0, 1.3, 0.01, 1.3), color('#ff3a1a'), { e: 1, a: 0.45 }); spark(s.x + Math.random() * 0.6 - 0.3, 0.2, s.y + Math.random() * 0.6 - 0.3, Math.random() < 0.5 ? '#ff5a2a' : '#ffd23f', 1, 0.2, 0.3, 1.6, 0.6); }
+    }
     C.effects.forEach(function (e) {
+      if (e.kind === 'bolt') {
+        var px = e.x, pz = e.y;
+        for (var j = 1; j <= 7; j++) {
+          var u = j / 7, jx = j < 7 ? Math.random() * 0.5 - 0.25 : 0, qx = e.x + (e.tx - e.x) * u + jx, qz = e.y + (e.ty - e.y) * u + (j < 7 ? Math.random() * 0.5 - 0.25 : 0);
+          var len = Math.hypot(qx - px, qz - pz), ya = Math.atan2(qx - px, qz - pz);
+          put(mesh.box, trs((px + qx) / 2, 0.8, (pz + qz) / 2, ya, 0, 0, 0.08, 0.08, len), color('#ffffff'), { e: 1 });
+          put(mesh.box, trs((px + qx) / 2, 0.8, (pz + qz) / 2, ya, 0, 0, 0.24, 0.24, len), color(e.color), { e: 1, a: 0.4 });
+          px = qx; pz = qz;
+        }
+        return;
+      }
       var k = Math.min(1, e.t / e.dur);
       if (!e.seen) {
         e.seen = true;
@@ -1058,6 +1108,9 @@
       };
     });
   });
+
+  G.bus.on('kill', function (e) { if (ok) { spark(e.x, 0.6, e.y, '#ffffff', 14, 2.6, 0.3, 0.6, 0.6); spark(e.x, 0.4, e.y, '#b99cff', 14, 1.4, 0.36, 1.2, 0.9); if (e.boss) { spark(e.x, 1, e.y, '#ffd23f', 90, 4, 0.5, 1.4, 1.6); shake = 2; } } });
+  G.bus.on('levelup', function () { var s = G.state; if (ok && s) spark(s.x, 0.1, s.y, '#ffe36b', 40, 0.9, 0.36, 3, 1.3); });
 
   var mini = null, miniId = '';
   function minimap(s, map) {

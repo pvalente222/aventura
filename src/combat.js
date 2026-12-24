@@ -9,7 +9,7 @@
   var AGGRO = 5, LEASH = 8, AGGRO_HIT_TIME = 4;
   var RESPAWN = 15, SAFE_DIST = 5;
 
-  var enemies = [], cooldowns = {};
+  var enemies = [], cooldowns = {}, buffs = { shield: 0, fury: 0, orbit: 0 }, fields = [];
   var projectiles = [], effects = [], respawns = [];
   var mapId = null, invuln = 0, dead = false;
 
@@ -116,6 +116,8 @@
     effects.length = 0;
     respawns.length = 0;
     for (var k in cooldowns) delete cooldowns[k];
+    fields.length = 0;
+    buffs.shield = buffs.fury = buffs.orbit = 0;
     invuln = 1;
     dead = false;
     var lv = (G.data.levels || {})[mapId];
@@ -196,7 +198,7 @@
       // Cone de ~140 graus; inimigo colado sempre é atingido.
       if (d > 0.6 && (dx * f.x + dy * f.y) / d < 0.34) return;
       if (!clearLine(s, e)) return;
-      damageEnemy(e, num(s.atk, 5));
+      damageEnemy(e, num(s.atk, 5) * might());
       if (!e.boss && e.hp > 0 && d > 0) move(e, dx / d * 0.35, dy / d * 0.35, e.r);
     });
     return true;
@@ -210,7 +212,7 @@
     if (num(s.level, 1) < num(p.minLevel, 1)) { toast('Requer nível ' + p.minLevel + '.'); return false; }
     var cost = num(p.mp, 0);
     if (num(s.mp, 0) < cost) { toast('MP insuficiente!'); return false; }
-    var color = p.color || '#9cf', range = num(p.range, 3), dmg = num(s.atk, 5) * num(p.power, 1);
+    var color = p.color || '#9cf', range = num(p.range, 3), dmg = num(s.atk, 5) * num(p.power, 1) * might();
     var f = facing();
 
     if (p.type === 'projectile') {
@@ -237,6 +239,35 @@
       }
       hit.forEach(function (e) { damageEnemy(e, dmg); });
       invuln = Math.max(invuln, 0.5);
+    } else if (p.type === 'chain') {
+      var from = { x: s.x, y: s.y }, done = [];
+      for (var j = 0; j < 6; j++) {
+        var next = nearest(from, j ? 4 : range, done);
+        if (!next) break;
+        done.push(next);
+        effects.push({ kind: 'bolt', x: from.x, y: from.y, tx: next.x, ty: next.y, color: color, t: 0, dur: 0.3 });
+        from = { x: next.x, y: next.y };
+        damageEnemy(next, dmg);
+      }
+      if (!done.length) { toast('Nenhum inimigo por perto.'); return false; }
+    } else if (p.type === 'freeze') {
+      ring(s.x, s.y, range, color, 0.6); ring(s.x, s.y, range * 0.6, '#ffffff', 0.45);
+      enemies.slice().forEach(function (e) {
+        if (dist(e, s) > range + e.r) return;
+        e.frozen = e.boss ? 1.2 : 3;
+        damageEnemy(e, dmg);
+      });
+    } else if (p.type === 'shield' || p.type === 'fury') {
+      buffs[p.type] = num(p.power, 4);
+      ring(s.x, s.y, 1.4, color, 0.6);
+    } else if (p.type === 'meteor') {
+      var aim = nearest(s, range, []) || { x: s.x + f.x * 4, y: s.y + f.y * 4 };
+      fields.push({ kind: 'meteor', x: aim.x, y: aim.y, t: 0, dur: 0.8, dmg: dmg, r: 2.8, color: color });
+    } else if (p.type === 'vortex') {
+      fields.push({ kind: 'vortex', x: s.x + f.x * 2.5, y: s.y + f.y * 2.5, t: 0, dur: 3, tick: 0, dmg: dmg, r: range, color: color });
+    } else if (p.type === 'orbit') {
+      buffs.orbit = 7;
+      fields.push({ kind: 'orbit', t: 0, dur: 7, tick: 0, dmg: dmg, r: range, color: color });
     } else {
       return false;
     }
@@ -246,8 +277,39 @@
     return true;
   }
 
+  function might() { return buffs.fury > 0 ? 1.8 : 1; }
+  function nearest(from, max, skip) {
+    var best = null, bd = max;
+    enemies.forEach(function (e) { var d = dist(e, from); if (d < bd && skip.indexOf(e) < 0) { bd = d; best = e; } });
+    return best;
+  }
+  function updateFields(dt) {
+    var s = G.state;
+    for (var k in buffs) buffs[k] = Math.max(0, buffs[k] - dt);
+    for (var i = fields.length - 1; i >= 0; i--) {
+      var f = fields[i];
+      f.t += dt; f.tick -= dt;
+      if (f.kind === 'orbit') { f.x = s.x; f.y = s.y; }
+      if (f.kind === 'vortex') enemies.forEach(function (e) {
+        var d = dist(e, f);
+        if (!e.boss && d < f.r && d > 0.3) move(e, (f.x - e.x) / d * 3 * dt, (f.y - e.y) / d * 3 * dt, e.r);
+      });
+      if (f.kind !== 'meteor' && f.tick <= 0) {
+        f.tick = 0.5;
+        enemies.slice().forEach(function (e) { if (dist(e, f) <= (f.kind === 'orbit' ? f.r : f.r * 0.6) + e.r) damageEnemy(e, f.dmg); });
+      }
+      if (f.t >= f.dur) {
+        if (f.kind === 'meteor') {
+          ring(f.x, f.y, f.r, f.color, 0.6); ring(f.x, f.y, f.r * 0.6, '#ffd23f', 0.45);
+          enemies.slice().forEach(function (e) { if (dist(e, f) <= f.r + e.r) damageEnemy(e, f.dmg); });
+        }
+        fields.splice(i, 1);
+      }
+    }
+  }
   function hurtPlayer(e) {
     var s = G.state;
+    if (buffs.shield > 0) return;
     var atk = num(e.def.atk, 5), def = num(s.def, 0);
     var dmg = Math.max(1, Math.round(Math.max(atk - def, atk * 0.2) * (0.9 + Math.random() * 0.2)));
     s.hp = Math.max(0, s.hp - dmg);
@@ -263,7 +325,9 @@
 
   function updateEnemy(e, dt) {
     var s = G.state;
-    e.hitCd -= dt; e.flash -= dt; e.aggro -= dt;
+    e.flash -= dt;
+    if (e.frozen > 0) { e.frozen -= dt; return; }
+    e.hitCd -= dt; e.aggro -= dt;
     var d = dist(e, s), speed = num(e.def.speed, 1.5), dx = 0, dy = 0;
     var chase = e.aggro > 0 || (d < (e.boss ? AGGRO + 1 : AGGRO) && clearLine(e, s));
     if (chase && d < LEASH + 2) {
@@ -337,6 +401,7 @@
     }
     invuln -= dt;
     updateProjectiles(dt);
+    updateFields(dt);
     for (var r = respawns.length - 1; r >= 0; r--) {
       respawns[r].t -= dt;
       if (respawns[r].t <= 0) {
@@ -358,7 +423,7 @@
   /* golpe em área: tira uma fração da vida máxima */
   function strike(frac) {
     var s = G.state;
-    if (!s || dead || s.hp <= 0) return;
+    if (!s || dead || s.hp <= 0 || buffs.shield > 0) return;
     var dmg = Math.round(s.maxHp * frac);
     s.hp = Math.max(0, s.hp - dmg);
     text(s.x, s.y - 0.4, '-' + dmg, '#ff6b6b', 17);
@@ -367,7 +432,7 @@
   }
 
   G.combat = {
-    spawnCustom: spawnCustom, remove: remove, strike: strike, ring: ring,
+    buffs: buffs, fields: fields, spawnCustom: spawnCustom, remove: remove, strike: strike, ring: ring,
     reset: reset, update: update, attack: attack, cast: cast,
     enemies: enemies, cooldowns: cooldowns, projectiles: projectiles, effects: effects, damage: damageEnemy
   };

@@ -201,6 +201,14 @@
     bola_fogo: p('Bola de Fogo', '🔥', 'Esfera de fogo forte e de longo alcance.', 9, 3, 4, 'projectile', 2.2, 7, '#ff7a2f'),
     cura: p('Cura', '💚', 'Recupera 35% da vida máxima.', 12, 8, 6, 'heal', 0.35, 0, '#5ee38a'),
     investida: p('Investida', '💨', 'Avança velozmente, ferindo quem estiver no caminho.', 8, 4, 9, 'dash', 1.8, 3, '#7ad7ff'),
-    tempestade: p('Tempestade', '⚡', 'Raios atingem todos ao seu redor.', 22, 10, 13, 'area', 2.6, 4, '#b99cff')
+    tempestade: p('Tempestade', '⚡', 'Raios atingem todos ao seu redor.', 22, 10, 13, 'area', 2.6, 4, '#b99cff'),
+    raio: p('Raio em Cadeia', '⚡', 'Um raio salta entre até 6 inimigos.', 26, 7, 16, 'chain', 2.4, 6, '#fff27a'),
+    gelo: p('Nova de Gelo', '❄️', 'Congela e fere tudo ao redor.', 30, 12, 20, 'freeze', 1.8, 4.5, '#9fe8ff'),
+    escudo: p('Escudo da Aurora', '🛡️', 'Nada fere você por 4 segundos.', 35, 20, 25, 'shield', 4, 0, '#ffd95a'),
+    furia: p('Fúria', '🔥', 'Ataque 80% mais forte por 8 segundos.', 35, 24, 30, 'fury', 8, 0, '#ff5a3a'),
+    meteoro: p('Meteoro', '☄️', 'Uma rocha em chamas cai no inimigo mais próximo.', 50, 14, 38, 'meteor', 7, 8, '#ff8a2a'),
+    vortice: p('Vórtice', '🌀', 'Puxa os inimigos para um buraco de estrelas.', 60, 18, 50, 'vortex', 1.2, 5, '#b46bff'),
+    laminas: p('Lâminas Giratórias', '⚔️', 'Espadas de luz giram ao seu redor por 7 segundos.', 70, 22, 62, 'orbit', 1.1, 2, '#7affd6'),
+    supernova: p('Supernova', '🌟', 'A luz de mil auroras explode de uma vez.', 120, 40, 80, 'area', 9, 7, '#fff0a0')
   };
 })();

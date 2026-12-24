@@ -30,11 +30,11 @@
     s = s || {};
     return {
       name: nomeSeguro(s.name),
-      level: num(s.level, 1, 30, 1),
-      maxHp: num(s.maxHp, 50, 2000, 100),
-      maxMp: num(s.maxMp, 0, 500, 30),
-      atk: num(s.atk, 5, 300, 10),
-      def: num(s.def, 0, 200, 2)
+      level: num(s.level, 1, 100, 1),
+      maxHp: num(s.maxHp, 50, 100000, 100),
+      maxMp: num(s.maxMp, 0, 10000, 30),
+      atk: num(s.atk, 5, 10000, 10),
+      def: num(s.def, 0, 5000, 2)
     };
   }
 
@@ -376,7 +376,7 @@
     if (!outros.length) el('div', '', 'Ninguém mais está online agora.', o);
     outros.forEach(function (p) {
       var r = el('div', 'row', undefined, o);
-      el('span', '', nomeSeguro(p.name) + ' · nível ' + num(p.level, 1, 30, 1), r);
+      el('span', '', nomeSeguro(p.name) + ' · nível ' + num(p.level, 1, 100, 1), r);
       botao(r, 'Desafiar', function () { desafiar(p.id); });
     });
   }

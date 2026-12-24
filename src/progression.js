@@ -4,7 +4,7 @@
   G.data = G.data || {};
 
   var P = G.data.progression = {
-    maxLevel: 30,
+    maxLevel: 100,
     items: {
       potion:      { name: 'Poção', emoji: '🧪', desc: 'Recupera 60 de HP.', heal: 60 },
       ether:       { name: 'Éter', emoji: '🔷', desc: 'Recupera 30 de MP.', mana: 30 },

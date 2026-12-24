@@ -34,6 +34,7 @@
     Object.keys(all).forEach(function (id) {
       if (s.level >= all[id].minLevel && s.powers.indexOf(id) < 0) {
         s.powers.push(id);
+        if (s.loadout && s.loadout.length < 6) s.loadout.push(id);
         toast('Novo poder: ' + all[id].name);
       }
     });
@@ -59,11 +60,11 @@
   function objective() { return G.journey.text(); }
 
   function drawPowers() {
-    var s = G.state, sig = s.powers.join();
+    var s = G.state, bar = loadout(), sig = bar.join();
     if (sig !== powerSig) {
       powerSig = sig;
       actions.querySelectorAll('.pw').forEach(function (b) { b.remove(); });
-      s.powers.slice(0, 5).forEach(function (id) {
+      bar.forEach(function (id) {
         var p = G.data.powers[id];
         if (!p) return;
         var b = action(p.emoji, p.name.split(' ')[0], function () { if (G.combat.cast(id)) G.sound.play('spell'); });
@@ -77,6 +78,12 @@
     });
   }
 
+  /* até 6 poderes nos botões; quem não escolheu fica com os mais novos */
+  function loadout() {
+    var s = G.state, all = Object.keys(G.data.powers);
+    if (s.loadout) return s.loadout.filter(function (id) { return s.powers.indexOf(id) >= 0; }).slice(0, 6);
+    return all.filter(function (id) { return s.powers.indexOf(id) >= 0; }).slice(-6);
+  }
   function action(icon, name, fn) {
     var b = el('button', 'btn round', icon, actions);
     b.type = 'button';
@@ -280,13 +287,23 @@
   }
 
   function powers(c) {
-    var all = G.data.powers;
+    var all = G.data.powers, on = loadout(), top = c.scrollTop;
+    c.textContent = '';
+    el('div', 'card gold', 'Escolha até 6 poderes para os botões (' + on.length + ' em uso).', c);
     Object.keys(all).forEach(function (id) {
       var p = all[id], card = el('div', 'card', null, c);
       var has = G.state.powers.indexOf(id) >= 0;
       el('h3', null, p.emoji + ' ' + p.name + (has ? '' : ' 🔒 nível ' + p.minLevel), card);
-      el('p', null, p.desc + ' (' + p.mp + ' MP)', card);
+      el('p', null, p.desc + ' (' + p.mp + ' MP · espera ' + p.cooldown + 's)', card);
+      if (!has) return;
+      var used = on.indexOf(id) >= 0;
+      btn(used ? '✔ Nos botões (tirar)' : 'Colocar nos botões', function () {
+        if (!used && on.length >= 6) return toast('Tire um poder antes de colocar outro.');
+        G.state.loadout = used ? on.filter(function (x) { return x !== id; }) : on.concat(id);
+        G.save(); refresh(); powers(c);
+      }, card);
     });
+    c.scrollTop = top;
   }
 
   function petsPanel(c) {
@@ -491,7 +508,7 @@
       var b = el('div', 'levelup', 'NÍVEL ' + n + '!', app);
       setTimeout(function () { b.remove(); }, 2000);
     });
-    G.bus.on('map', function (id) { G.state.flags['visit_' + id] = true; });
+    G.bus.on('map', function (id) { G.state.flags['visit_' + id] = true; learnPowers(); });
     G.bus.on('stats', refresh);
     G.bus.on('levelup', function () { learnPowers(); refresh(); G.render.burst(G.state.x, G.state.y, '#ffe36b'); });
     setInterval(refresh, 250);
