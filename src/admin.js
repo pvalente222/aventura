@@ -50,10 +50,10 @@
     var ev = G.event.info(), logged = !!G.cloud.user;
     if (ev) group('🔥 Evento em andamento', [['⚔️ Entrar', G.event.join], ['Encerrar evento', G.event.stop]], 'Vida do Colosso: ' + Math.ceil(ev.left) + ' de ' + ev.hp);
     else group('🔥 Evento global: Colosso do Eclipse', [
-      ['Forte (1 a 3 jogadores)', function () { G.event.start(15000, 15); }],
-      ['Muito forte (4 a 10)', function () { G.event.start(60000, 20); }],
-      ['Impossível (10+)', function () { G.event.start(200000, 30); }],
-      ['Testar sozinho', function () { G.event.start(6000, 10, true); }]
+      ['Forte (1 a 3 jogadores)', function () { G.event.start(60000, 15); }],
+      ['Muito forte (4 a 10)', function () { G.event.start(300000, 20); }],
+      ['Impossível (10+)', function () { G.event.start(1500000, 30); }],
+      ['Testar sozinho', function () { G.event.start(25000, 10, true); }]
     ], logged ? 'Chama todos que estiverem no jogo para a arena.' : 'Entre com o Google para chamar todos. Sem login, só o teste sozinho funciona.');
     var note = group('📣 Aviso para todos', [], null), input = el('input', null, null, note);
     input.maxLength = 120; input.placeholder = 'Mensagem';

@@ -75,7 +75,7 @@
   function place() {
     if (!inside() || !alive() || boss) return;
     var s = G.state, m = G.data.maps.evento;
-    boss = G.combat.spawnCustom('colosso', { name: 'Colosso do Eclipse', hp: ev.hp, atk: Math.round(s.maxHp * 0.2 + s.def), def: 0, speed: 1.1, xp: 0, gold: 0, boss: true }, m.bossAt.x, m.bossAt.y);
+    boss = G.combat.spawnCustom('colosso', { name: 'Colosso do Eclipse', hp: ev.hp, atk: Math.round(s.maxHp * 0.3 + s.def), def: 0, speed: 1.1, xp: 0, gold: 0, boss: true }, m.bossAt.x, m.bossAt.y);
     boss.hp = left();
     boss.onHit = hit;
     t.slam = 4; t.rain = 7; t.call = 14;
@@ -124,11 +124,11 @@
   function attacks(dt) {
     var s = G.state, rage = left() < ev.hp * 0.35 ? 0.6 : 1;
     t.slam -= dt; t.rain -= dt; t.call -= dt;
-    if (t.slam <= 0) { t.slam = 7 * rage; zone(boss.x, boss.y, 3.6, 1.4, 0.45); }
+    if (t.slam <= 0) { t.slam = 7 * rage; zone(boss.x, boss.y, 4.2, 1.2, 0.6); }
     if (t.rain <= 0) {
       t.rain = 6 * rage;
-      zone(s.x, s.y, 1.5, 1.3, 0.3);
-      for (var i = 0; i < 4; i++) zone(s.x + Math.random() * 10 - 5, s.y + Math.random() * 8 - 4, 1.4, 1.3 + i * 0.25, 0.3);
+      zone(s.x, s.y, 1.7, 1.1, 0.4);
+      for (var i = 0; i < 7; i++) zone(s.x + Math.random() * 10 - 5, s.y + Math.random() * 8 - 4, 1.5, 1.1 + i * 0.2, 0.4);
     }
     if (t.call <= 0) {
       t.call = 22 * rage;
@@ -170,7 +170,9 @@
   function color(c) { return typeof c === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c); }
   function safeHero(json) {
     try {
-      var h = JSON.parse(json), o = { body: h.body === 'f' ? 'f' : 'm', outfit: Number(h.outfit) || 0, style: Number(h.style) || 0, acc: Number(h.acc) || 0, sword: true };
+      var h = JSON.parse(json), o = { body: h.body === 'f' ? 'f' : 'm', outfit: Number(h.outfit) || 0, style: Number(h.style) || 0, acc: Number(h.acc) || 0, sword: true }, w = h.wpn || {};
+      if (color(w.color) && /^[a-z]{1,12}$/.test(w.kind) && /^[a-z]{1,12}$/.test(w.id)) o.wpn = { id: w.id, kind: w.kind, color: w.color, glow: !!w.glow };
+      if (/^[a-z]{1,12}$/.test(h.armor)) o.armor = h.armor;
       ['skin', 'cloth', 'hair', 'eyes', 'arm', 'hat', 'crown'].forEach(function (k) { if (color(h[k])) o[k] = h[k]; });
       o.skin = o.skin || '#e0b090'; o.cloth = o.cloth || '#3566c4'; o.hair = o.hair || '#3a2418';
       return o;

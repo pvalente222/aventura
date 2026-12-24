@@ -151,6 +151,62 @@
   function J(base, x, y, z, rx, ry, rz) { return mul(base, trs(x, y, z, ry, rx, rz, 1)); }
 
   /* ---------- humanoide (herói e NPCs) ---------- */
+  /* cada arma tem o formato do nome; o cabo fica na mão e a ponta para a frente */
+  function weapon(m, wp, atk) {
+    var c = wp.color, id = wp.id || 'madeira', lit = atk > 0 ? { e: 0.85 } : wp.glow ? { e: 0.45 } : { e: 0.08 }, i;
+    function grip(len, col) { P(m, 'box', 0, 0, len / 2 - 0.1, 0.055, 0.055, len, col || '#6b4226'); }
+    function tip(z, w, h, col) { P(m, 'cone', 0, 0, z, w, h, 0.045, col, { rx: 1.5708, e: lit.e }); }
+    if (wp.kind === 'machado') {
+      grip(0.82);
+      if (id === 'presa') {
+        for (i = 0; i < 6; i++) P(m, 'cone', 0.04 + i * 0.055, 0, 0.66 + Math.sin(i * 0.5) * 0.1, 0.17 - i * 0.018, 0.17, 0.09, i > 3 ? '#fff0d0' : c, { rz: -1.57 - i * 0.14, e: lit.e });
+        P(m, 'ball', 0, 0, 0.64, 0.16, 0.12, 0.16, '#4a1a12');
+      } else {
+        P(m, 'box', 0.13, 0, 0.6, 0.2, 0.05, 0.2, c, lit);
+        P(m, 'ball', 0.25, 0, 0.6, 0.12, 0.05, 0.4, c, lit);
+        P(m, 'cone', -0.09, 0, 0.6, 0.08, 0.14, 0.05, c, { rz: 1.57, e: lit.e });
+        tip(0.79, 0.09, 0.14, '#c9a23a');
+      }
+    } else if (wp.kind === 'martelo') {
+      grip(0.78);
+      P(m, 'box', 0, 0, 0.66, 0.46, 0.25, 0.27, c, lit);
+      [-0.2, 0.2].forEach(function (x) { P(m, 'box', x, 0, 0.66, 0.07, 0.29, 0.31, '#59505e'); });
+      P(m, 'ball', 0, 0.13, 0.66, 0.11, 0.05, 0.11, '#6ee7ff', { e: 1 });
+    } else if (wp.kind === 'lanca') {
+      P(m, 'box', 0, 0, 0.36, 0.042, 0.042, 1.3, '#8a5a32');
+      P(m, 'ball', 0, 0, 1.02, 0.09, 0.09, 0.09, '#c9a23a');
+      tip(1.2, 0.18, 0.34, c);
+      P(m, 'cone', 0, -0.09, 0.98, 0.1, 0.2, 0.04, id === 'gelo' ? '#7fd8ff' : '#2fb5a8', { rz: 3.14 });
+      if (id === 'gelo') [-1, 1].forEach(function (k) { P(m, 'cone', k * 0.09, 0, 1.08, 0.07, 0.24, 0.04, '#e8fbff', { rx: 1.57, rz: -k * 0.5, e: 0.8 }); });
+      else [-1, 1].forEach(function (k) { P(m, 'cone', k * 0.09, 0, 1.06, 0.05, 0.18, 0.04, c, { rx: 1.57, e: lit.e }); });
+    } else {
+      var big = id === 'aurora' ? 1.3 : id === 'brasa' || id === 'cristal' ? 1.15 : 1, len = 0.62 * big, z = 0.1 + len / 2;
+      grip(0.2, id === 'madeira' ? '#5b3a24' : '#33222e');
+      P(m, 'ball', 0, 0, -0.13, 0.09, 0.09, 0.09, id === 'madeira' ? '#8a5a32' : '#ffd84a');
+      P(m, 'box', 0, 0, 0.1, id === 'aurora' ? 0.34 : 0.25, 0.06, 0.06, id === 'madeira' ? '#8a5a32' : '#c9a23a');
+      if (id === 'aurora') [-1, 1].forEach(function (k) { P(m, 'cone', k * 0.19, 0, 0.17, 0.08, 0.17, 0.04, '#fff3b0', { rx: 1.57, rz: -k * 0.7, e: 1 }); });
+      P(m, 'box', 0, 0, z, 0.1 * big, 0.032, len, c, lit);
+      P(m, 'box', 0, 0.019, z, 0.022, 0.012, len * 0.92, id === 'madeira' ? '#a8794a' : '#ffffff', { e: 0.6 });
+      tip(0.1 + len + 0.07 * big, 0.1 * big, 0.15 * big, c);
+      if (id === 'cristal') for (i = 0; i < 4; i++) P(m, 'cone', i % 2 ? 0.075 : -0.075, 0, 0.24 + i * 0.13, 0.06, 0.16, 0.03, '#cdf2ff', { rx: 1.57, rz: i % 2 ? -0.6 : 0.6, e: 0.8 });
+      if (id === 'brasa') for (i = 0; i < 4; i++) P(m, 'cone', 0, 0.08, 0.24 + i * 0.14, 0.07, 0.13 + Math.sin(clock * 12 + i * 2) * 0.05, 0.05, i % 2 ? '#ffd23f' : '#ff5a1f', { e: 1, a: 0.9 });
+      if (id === 'aurora') P(m, 'ball', 0, 0, z, 0.3, 0.14, len * 1.2, '#ffe36b', { e: 1, a: 0.18 });
+    }
+  }
+  /* cada armadura muda o peito, os ombros e as costas */
+  function armorSet(b, id, c, sw) {
+    var i;
+    function plate(col, gem) { P(b, 'taper', 0, 0.68, 0.01, 0.52, 0.36, 0.38, col); P(b, 'ball', 0, 0.71, 0.19, 0.12, 0.12, 0.06, gem, { e: 0.8 }); }
+    function cape(col) { P(b, 'box', 0, 0.56, -0.23, 0.46, 0.66, 0.035, col, { rx: 0.2 + Math.abs(sw) * 0.3 }); }
+    function pads(shape, col, sx, sy, sz, y, tilt, e) { [-1, 1].forEach(function (k) { P(b, shape, k * 0.32, y, 0, sx, sy, sz, col, { rz: -k * tilt, e: e || 0 }); }); }
+    if (id === 'couro') { P(b, 'taper', 0, 0.66, 0, 0.5, 0.34, 0.36, c); [-1, 1].forEach(function (k) { P(b, 'box', k * 0.08, 0.68, 0.19, 0.05, 0.36, 0.03, '#5b3416', { rz: k * 0.5 }); }); pads('ball', '#7a4a22', 0.2, 0.13, 0.22, 0.86, 0.2); }
+    else if (id === 'ferro') { plate(c, '#c0392b'); pads('ball', '#dfe5f0', 0.28, 0.2, 0.28, 0.88, 0.25); P(b, 'box', 0, 0.55, 0.19, 0.34, 0.06, 0.03, '#59606e'); }
+    else if (id === 'cristal') { plate(c, '#ffffff'); pads('ball', c, 0.24, 0.17, 0.24, 0.87, 0.2, 0.3); pads('cone', '#dff6ff', 0.12, 0.32, 0.12, 1.03, 0.5, 0.8); }
+    else if (id === 'brasa') { plate(c, '#ffd23f'); pads('ball', '#8a2410', 0.3, 0.2, 0.3, 0.88, 0.3); pads('cone', '#ffb02e', 0.1, 0.3, 0.1, 1.03, 0.75, 0.9); cape('#9c1f14'); }
+    else if (id === 'escama') { plate(c, '#ffe36b'); for (i = 0; i < 9; i++) P(b, 'cone', (i % 3 - 1) * 0.13, 0.57 + Math.floor(i / 3) * 0.11, 0.2, 0.12, 0.1, 0.03, i % 2 ? '#1f7a4c' : '#4fd08a', { rz: 3.14 }); pads('ball', '#1f7a4c', 0.3, 0.2, 0.3, 0.88, 0.3); pads('cone', '#f5e6c0', 0.09, 0.28, 0.09, 1.02, 0.6); cape('#14573a'); }
+    else { plate(c, '#ffffff'); pads('ball', '#ffd84a', 0.32, 0.21, 0.32, 0.89, 0.25, 0.25); pads('cone', c, 0.12, 0.36, 0.12, 1.06, 0.55, 0.6); cape(c); P(b, 'ball', 0, 0.95, -0.26, 0.6, 0.6, 0.06, c, { e: 1, a: 0.2 }); }
+  }
+
   function human(base, h, walk, atk) {
     var o = h.outfit, fem = h.body === 'f', armor = o === 1 || o === 4, skin = h.skin, cloth = h.cloth;
     var trim = o === 4 ? '#ffd84a' : armor ? '#d9dee8' : o === 3 ? '#c23b4e' : '#f2d38a', legc = o === 3 ? '#22222e' : armor ? '#59606e' : (fem ? skin : '#4a3b33');
@@ -180,21 +236,9 @@
       P(arm, 'cyl', 0, -0.13, 0, 0.12, 0.26, 0.12, cloth);
       P(arm, 'ball', 0, -0.3, 0, 0.13, 0.13, 0.13, skin);
       if (h.arm) P(arm, 'ball', 0, 0.01, 0, 0.24, 0.2, 0.24, h.arm);
-      if (s === 1 && h.sword) {
-        var wp = h.wpn || { kind: 'espada', color: '#dfe8f5' }, lit = atk > 0 ? { e: 0.8 } : wp.glow ? { e: 0.45 } : {};
-        if (wp.kind === 'lanca') {
-          P(arm, 'box', 0, -0.31, 0.3, 0.045, 0.045, 0.85, '#8a5a32');
-          P(arm, 'box', 0, -0.31, 0.8, 0.11, 0.04, 0.2, wp.color, lit);
-        } else if (wp.kind === 'machado' || wp.kind === 'martelo') {
-          P(arm, 'box', 0, -0.31, 0.25, 0.05, 0.05, 0.6, '#8a5a32');
-          if (wp.kind === 'martelo') P(arm, 'box', 0, -0.31, 0.55, 0.3, 0.18, 0.18, wp.color, lit);
-          else P(arm, 'box', 0.1, -0.31, 0.5, 0.22, 0.05, 0.26, wp.color, lit);
-        } else {
-          P(arm, 'box', 0, -0.31, 0.34, wp.glow ? 0.075 : 0.055, 0.035, 0.6, wp.color, lit);
-          P(arm, 'box', 0, -0.31, 0.06, 0.2, 0.05, 0.05, '#c9a23a');
-        }
-      }
+      if (s === 1 && h.sword) weapon(J(arm, 0, -0.31, 0.02, -0.55, 0, 0), h.wpn || { id: 'madeira', kind: 'espada', color: '#c9975a' }, atk);
     });
+    if (h.armor && h.armor !== 'tecido') armorSet(b, h.armor, h.arm || '#999999', sw);
     var hd = J(b, 0, 1.08, 0);
     P(hd, 'ball', 0, 0, 0, 0.46, 0.46, 0.44, skin);
     [-1, 1].forEach(function (s) {

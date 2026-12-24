@@ -99,8 +99,8 @@
     var g = G.state && G.state.gear;
     if (!g) return o;
     var wp = find(WEAPONS, g.weapon), ar = find(ARMORS, g.armor);
-    o.wpn = { kind: wp.kind, color: wp.color, glow: wp.level >= 12 || !!wp.boss };
-    o.arm = ar.color;
+    o.wpn = { id: wp.id, kind: wp.kind, color: wp.color, glow: wp.level >= 12 || !!wp.boss };
+    o.arm = ar.color; o.armor = ar.id;
     return o;
   }
 

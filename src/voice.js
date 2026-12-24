@@ -3,15 +3,15 @@
   'use strict';
   var G = window.G, syn = window.speechSynthesis, primed = false, current = null;
 
-  // cada personagem: [gênero da voz, tom, ritmo]. Tons perto de 1 soam como gente; extremos soam como robô.
+  // cada personagem: [gênero, tom, ritmo]. Cada um tem a sua combinação, para ninguém soar igual.
   var WHO = {
-    narrador: ['f', 0.97, 0.95], heroi_m: ['m', 1.04, 1.02], heroi_f: ['f', 1.08, 1.02],
-    anciao: ['m', 0.86, 0.9], ferreira: ['f', 0.95, 1.03], pipa: ['f', 1.1, 1.05], mercador: ['m', 1.05, 1.08],
-    crianca: ['f', 1.25, 1.04], guarda: ['m', 0.88, 1.02], fazendeira: ['f', 0.93, 0.97], apicultor: ['m', 0.94, 0.92],
-    pescador: ['m', 0.84, 0.88], marinheira: ['f', 0.92, 1.05], viajante: ['f', 1.04, 1], druida: ['m', 0.88, 0.9],
-    bruxa: ['f', 1.12, 0.9], eremita: ['m', 0.9, 0.92], minerador: ['m', 0.96, 1.04], montanhista: ['f', 1.02, 1.08],
-    xama: ['m', 0.82, 0.88], ferreiro_fogo: ['m', 0.82, 0.98], cavaleiro_nobre: ['m', 0.97, 0.96], lia: ['f', 1.18, 0.95],
-    golem_pedra: ['m', 0.72, 0.82], yeti: ['m', 0.76, 0.88], dragao: ['m', 0.7, 0.86], rei_sombrio: ['m', 0.8, 0.88], morvan: ['m', 0.86, 0.92]
+    narrador: ['f', 1.0, 0.95], heroi_m: ['m', 1.05, 1.05], heroi_f: ['f', 1.18, 1.05],
+    anciao: ['m', 0.78, 0.82], ferreira: ['f', 0.9, 1.08], pipa: ['f', 1.3, 1.1], mercador: ['m', 1.15, 1.2],
+    crianca: ['f', 1.65, 1.12], guarda: ['m', 0.75, 1.08], fazendeira: ['f', 0.86, 0.94], apicultor: ['m', 0.95, 0.86],
+    pescador: ['m', 0.68, 0.8], marinheira: ['f', 0.82, 1.14], viajante: ['f', 1.22, 1.0], druida: ['m', 0.72, 0.86],
+    bruxa: ['f', 1.45, 0.84], eremita: ['m', 0.88, 0.88], minerador: ['m', 1.0, 1.1], montanhista: ['f', 1.1, 1.18],
+    xama: ['m', 0.62, 0.78], ferreiro_fogo: ['m', 0.58, 1.02], cavaleiro_nobre: ['m', 1.08, 0.94], lia: ['f', 1.55, 0.98],
+    golem_pedra: ['m', 0.4, 0.7], yeti: ['m', 0.55, 1.12], dragao: ['m', 0.3, 0.8], rei_sombrio: ['m', 0.7, 0.76], morvan: ['m', 0.92, 0.86], nyx: ['f', 0.6, 0.82]
   };
   var MEN = /felipe|daniel|antonio|ricardo|thiago|male(?!.*female)|masculin/i;
   /* vozes "de brinquedo" do iPhone, que soam robóticas */
@@ -39,7 +39,11 @@
       var u = new window.SpeechSynthesisUtterance(parts[i++].trim());
       u.lang = v ? v.lang : 'pt-BR';
       if (v) u.voice = v;
-      u.pitch = p[1]; u.rate = p[2]; u.volume = 1;
+      /* sem voz masculina no aparelho, o tom desce para os homens soarem como homens */
+      var male = v && MEN.test(v.name) && !/female/i.test(v.name), pitch = p[1];
+      if (p[0] === 'm' && !male) pitch = p[1] * 0.68;
+      if (p[0] === 'f' && male) pitch = p[1] * 1.35;
+      u.pitch = Math.max(0.1, Math.min(2, pitch)); u.rate = p[2]; u.volume = 1;
       u.onend = function () { setTimeout(next, 220); };
       turn.u = u;
       syn.speak(u);
