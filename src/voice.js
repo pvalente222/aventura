@@ -11,6 +11,8 @@
     pescador: ['m', 0.68, 0.8], marinheira: ['f', 0.82, 1.14], viajante: ['f', 1.22, 1.0], druida: ['m', 0.72, 0.86],
     bruxa: ['f', 1.45, 0.84], eremita: ['m', 0.88, 0.88], minerador: ['m', 1.0, 1.1], montanhista: ['f', 1.1, 1.18],
     xama: ['m', 0.62, 0.78], ferreiro_fogo: ['m', 0.58, 1.02], cavaleiro_nobre: ['m', 1.08, 0.94], lia: ['f', 1.55, 0.98],
+    capitao: ['m', 0.82, 0.96], zahra: ['f', 1.04, 1.15], bardo: ['m', 1.25, 0.9], aurel: ['m', 0.66, 0.9], sem_nome: ['f', 0.72, 0.78],
+    kraken: ['m', 0.25, 0.68], farao: ['m', 0.5, 0.74], rainha: ['f', 0.75, 0.9], fenix_negra: ['f', 0.5, 0.95], devorador: ['m', 0.15, 0.65],
     golem_pedra: ['m', 0.4, 0.7], yeti: ['m', 0.55, 1.12], dragao: ['m', 0.3, 0.8], rei_sombrio: ['m', 0.7, 0.76], morvan: ['m', 0.92, 0.86], nyx: ['f', 0.6, 0.82]
   };
   var MEN = /felipe|daniel|antonio|ricardo|thiago|male(?!.*female)|masculin/i;

@@ -146,8 +146,9 @@
     return { at: best, back: back };
   }
 
-  Object.keys(LAIRS).forEach(function (boss) {
-    var L = LAIRS[boss], id = 'covil_' + boss, parent = M[L[0]], w = 26, h = 22, g = [], x, y;
+  Object.keys(LAIRS).forEach(function (boss) { var L = LAIRS[boss]; lair(boss, L[0], L[1], L[2], boss === 'nyx' ? 'torre' : L[0]); });
+  function lair(boss, where, title, wall, theme) {
+    var L = [where, title, wall], id = 'covil_' + boss, parent = M[L[0]], w = 26, h = 22, g = [], x, y;
     for (y = 0; y < h; y++) {
       g.push([]);
       for (x = 0; x < w; x++) g[y].push(Math.hypot((x - 12.5) / 11.5, (y - 10.5) / 9.8) < 1 ? '.' : L[2]);
@@ -159,13 +160,13 @@
     });
     var e = entrance(parent);
     parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss, requiresFlag: 'key_' + boss, secret: boss === 'nyx' });
-    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: boss === 'nyx' ? 'torre' : L[0], lair: boss,
+    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: theme, lair: boss,
       bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }, { x: 13, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }],
       npcs: [], chests: [], houses: [], lamps: [[9, 5], [16, 5], [4, 10], [21, 10], [8, 16], [17, 16]] };
     G.data.lore.areas[id] = { name: L[1] };
     G.data.levels[L[0]].spawns = G.data.levels[L[0]].spawns.filter(function (s) { return s.monster !== boss; });
     G.data.levels[id] = { spawns: [{ monster: boss, count: 1 }] };
-  });
+  }
 
   /* arena do evento global (sala separada) */
   (function () {
@@ -180,6 +181,17 @@
     G.data.lore.areas.evento = { name: 'Arena do Colosso' };
     G.data.levels.evento = { spawns: [] };
   })();
+
+  /* terras novas: cada uma tem um portal na área anterior (chamado por chapters.js) */
+  G.addLand = function (c) {
+    var m = make(c.id, { seed: c.gen.seed, chests: 2, npcs: [c.npc[0]], links: {}, blobs: c.gen.blobs, edge: c.gen.edge });
+    var parent = M[c.from], e = entrance(parent), back = entrance(m);
+    parent.portals.push({ x: e.at[0], y: e.at[1], to: c.id, tx: MX, ty: MY + 2, requiresFlag: c.gate, secret: true });
+    M[c.id] = m;
+    m.portals.push({ x: MX - 3, y: MY + 3, to: c.from, tx: e.back[0], ty: e.back[1] });
+    m.tiles[MY + 3] = m.tiles[MY + 3].slice(0, MX - 3) + 'd' + m.tiles[MY + 3].slice(MX - 2);
+    lair(c.boss[0], c.id, c.lairName, c.boss[0] === 'devorador' || c.boss[0] === 'kraken' ? '#' : 'R', c.id);
+  };
 
   function p(name, emoji, desc, mp, cd, lv, type, power, range, color) {
     return { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cd, minLevel: lv, type: type, power: power, range: range, color: color };

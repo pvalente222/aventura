@@ -38,6 +38,15 @@
     task('A noite ataca a vila', 'Toque o sino na praça e resista a 4 ondas.', 'key_nyx', 'nyx', 'sino'),
     boss('nyx', 'Nyx, a Rainha Sem Rosto', 'O portal vermelho está na própria vila.')
   ];
+  G.chapters.list.forEach(function (c) {
+    var b = c.boss[0];
+    STEPS.push(train(c.level, b, fixed(c.from)));
+    STEPS.push({ title: c.chapter + ': fale com ' + c.npc[1], why: 'Entre no portal novo e conheça a nova terra.', done: function (s) { return !!s.flags['talk_' + c.npc[0]] || !!s.flags['boss_' + b]; }, to: function () { return { map: c.id, npc: c.npc[0] }; } });
+    STEPS.push(task(c.task.title, c.task.why, 'key_' + b, b, c.id));
+    STEPS.push(train(c.level + 10, b, fixed(c.id)));
+    STEPS.push(boss(b, c.boss[1], 'Entre no portal vermelho: ' + c.lairName + '.'));
+  });
+  STEPS.push({ title: 'Lenda: chegue ao nível 100', why: 'Cace campeões, faça caçadas e vença os eventos.', done: function (s) { return s.level >= 100; }, to: function () { return { map: 'abismo', train: true }; } });
   var SOURCE = { herb: 'floresta', crystal: 'caverna', ember: 'vulcao', scale: 'vulcao' };
 
   function current() {
@@ -59,7 +68,7 @@
     var live = G.mission && G.mission.status();
     if (live) return { text: live, to: null };
     var i = current(), st = STEPS[i];
-    if (!st) return { text: 'Do outro lado do mar, o sino chama... Capítulo 3 em breve!', to: null };
+    if (!st) return { text: 'Você é a Lenda da Aurora!', to: null };
     var to = st.to(s), text = st.title;
     if (to.train) text += s.mapId === to.map ? ' (você está no lugar certo)' : ' em ' + G.data.lore.areas[to.map].name;
     return { text: text, to: to };
@@ -118,7 +127,7 @@
     return cache.value;
   }
   function fragments() {
-    return STEPS.filter(function (x) { return x.boss && x.boss !== 'nyx' && G.state.flags['boss_' + x.boss]; }).length;
+    return ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan'].filter(function (b) { return G.state.flags['boss_' + b]; }).length;
   }
 
   function el(tag, cls, text, parent) {

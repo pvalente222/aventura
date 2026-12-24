@@ -156,12 +156,12 @@
   }
 
   /* ---------- 5º chefe: os quatro braseiros contra o relógio ---------- */
-  var FIRE_AT = [[9, 8], [42, 8], [9, 28], [42, 28]], fires = [], fireT = 0;
+  var FIRE_AT = [[9, 8], [42, 8], [9, 28], [42, 28]], fires = [], fireT = 0, fireMap = 'torre';
   function braziers() {
     return FIRE_AT.map(function (p, i) {
       return obj('torre', p[0], p[1], { type: 'brazier', label: 'Braseiro', on: F('key_morvan') || fires[i], use: function () {
         if (F('key_morvan') || fires[i]) return;
-        if (fireT <= 0) { fireT = 75; toast('Acenda os 4 braseiros em 75 segundos!'); }
+        if (fireT <= 0) { fireT = 75; fireMap = 'torre'; toast('Acenda os 4 braseiros em 75 segundos!'); }
         fires[i] = true; G.sound.play('mission'); around('sombra', S().x, S().y, 2);
         if (fires.filter(Boolean).length === 4) { fireT = 0; set('key_morvan'); pay(1500, 5000); say('A luz vence a sombra', ['Os quatro braseiros ardem. A barreira de Morvan se apaga.', 'O topo da torre está aberto.']); }
       } });
@@ -249,6 +249,55 @@
     } });
   }
 
+  /* ---------- missões dos capítulos 3 a 7 ---------- */
+  var TASK_AT = [[12, 9], [40, 9], [25, 28], [9, 27], [43, 26]], step2 = {};
+  function keyOf(c) { return 'key_' + c.boss[0]; }
+  function chapterDone(c) { set(keyOf(c)); pay(c.boss[3][4], Math.round(c.boss[3][3] * 0.15)); say(c.task.title, c.task.end); }
+  function tabletCount(c) { return c.task.at.filter(function (a, i) { return F('tab' + c.n + '_' + i); }).length; }
+  function chapterObjects(map) {
+    var list = [];
+    if (!G.chapters) return list;
+    G.chapters.list.forEach(function (c) {
+      var t = c.task, open = F(c.gate) && !F(keyOf(c)) && !F('boss_' + c.boss[0]);
+      if (!open) return;
+      if (t.type === 'collect') return t.at.forEach(function (a, i) {
+        if (a[0] !== map || F('tab' + c.n + '_' + i)) return;
+        list.push(obj(a[0], a[1], a[2], { type: t.obj, label: t.label, use: function () {
+          set('tab' + c.n + '_' + i);
+          var n = tabletCount(c);
+          say('Tábua ' + n + ' de ' + t.at.length, [t.texts[i]], function () { if (n === t.at.length) chapterDone(c); });
+        } }));
+      });
+      if (map !== c.id) return;
+      if (t.type === 'defend') list.push(obj(map, 14, 12, { type: t.obj, label: t.label, on: !!run, use: function () {
+        if (run) return;
+        var at = obj(map, 14, 12, {});
+        say(t.title, t.intro, function () {
+          var waves = [];
+          for (var w = 0; w < t.waves; w++) waves.push([[c.mobs[w % 3][0], 3 + Math.floor(w / 2)], [c.mobs[(w + 1) % 3][0], 2 + Math.floor(w / 3)]]);
+          defend(map, at, waves, function () { chapterDone(c); });
+        });
+      } }));
+      if (t.type === 'order') [3, 1, 5, 2, 4].forEach(function (n, i) {
+        list.push(obj(map, TASK_AT[i][0], TASK_AT[i][1], { type: t.obj, size: n, label: t.label, on: n <= (step2[c.n] || 0), use: function () {
+          if (n === (step2[c.n] || 0) + 1) {
+            step2[c.n] = n; G.sound.play('mission'); around(c.mobs[n % 3][0], S().x, S().y, 2);
+            if (n === 5) chapterDone(c); else toast('Nota ' + n + ' de 5.');
+          } else { step2[c.n] = 0; toast('Nota errada! Do menor para o maior.'); around(c.mobs[0][0], S().x, S().y, 3); }
+        } }));
+      });
+      if (t.type === 'timed') FIRE_AT.forEach(function (p, i) {
+        list.push(obj(map, p[0], p[1], { type: t.obj, label: t.label, on: fires[i], use: function () {
+          if (fires[i]) return;
+          if (fireT <= 0) { fireT = 90; fireMap = map; toast('Toque os 4 em 90 segundos!'); }
+          fires[i] = true; G.sound.play('mission'); around(c.mobs[i % 3][0], S().x, S().y, 2);
+          if (fires.filter(Boolean).length === 4) { fireT = 0; fires = []; chapterDone(c); }
+        } }));
+      });
+    });
+    return list;
+  }
+
   /* ---------- o que existe em cada mapa ---------- */
   function ready(level, boss) { return S().level >= level && !F('boss_' + boss); }
   function objects(map) {
@@ -264,13 +313,15 @@
       if (map === 'vila') { list.push(liaNpc()); if (F('a2_moon') && !F('key_nyx') && !run) list.push(bell()); }
       if (map === 'pantano' && F('a2_lia') && !F('a2_moon')) list = list.concat(moonStones());
     }
-    return list;
+    return list.concat(chapterObjects(map));
   }
 
   /* ---------- golpes especiais dos chefes ---------- */
   var BOSS_MOVES = {
     golem_pedra: { slam: 6 }, yeti: { slam: 6, rain: 7 }, dragao: { slam: 7, rain: 5 },
-    rei_sombrio: { slam: 7, rain: 6, call: ['esqueleto', 14] }, morvan: { slam: 6, rain: 5, call: ['sombra', 13] }, nyx: { slam: 5, rain: 4, call: ['sombra', 10] }
+    rei_sombrio: { slam: 7, rain: 6, call: ['esqueleto', 14] }, morvan: { slam: 6, rain: 5, call: ['sombra', 13] }, nyx: { slam: 5, rain: 4, call: ['sombra', 10] },
+    kraken: { slam: 4.5, rain: 3.5, call: ['siri', 12] }, farao: { slam: 4.5, rain: 3.5, call: ['mumia', 12] }, rainha: { slam: 4, rain: 3.2, call: ['tecela', 11] },
+    fenix_negra: { slam: 4, rain: 2.8, call: ['harpia', 11] }, devorador: { slam: 3.5, rain: 2.4, call: ['vazio', 9] }
   };
   function zone(x, y, r, wait, frac) { zones.push({ x: x, y: y, r: r, t: 0, wait: wait, frac: frac }); }
   function bosses(dt) {
@@ -282,11 +333,11 @@
       timers.set(e, t);
       var rage = e.hp < e.maxHp * 0.4 ? 0.65 : 1;
       t.slam -= dt; t.rain -= dt; t.call -= dt;
-      if (m.slam && t.slam <= 0) { t.slam = m.slam * rage; zone(e.x, e.y, 2.7, 1.2, 0.3); }
+      if (m.slam && t.slam <= 0) { t.slam = m.slam * rage; zone(e.x, e.y, 3, 1.1, 0.42); }
       if (m.rain && t.rain <= 0) {
         t.rain = m.rain * rage;
-        zone(s.x, s.y, 1.4, 1.2, 0.22);
-        for (var i = 0; i < 3; i++) zone(s.x + Math.random() * 8 - 4, s.y + Math.random() * 7 - 3.5, 1.3, 1.3 + i * 0.3, 0.22);
+        zone(s.x, s.y, 1.5, 1.1, 0.3);
+        for (var i = 0; i < 5; i++) zone(s.x + Math.random() * 8 - 4, s.y + Math.random() * 7 - 3.5, 1.3, 1.2 + i * 0.22, 0.3);
       }
       if (m.call && t.call <= 0) { t.call = m.call[1] * rage; if (temps() < 3) around(m.call[0], e.x, e.y, 2); }
     });
@@ -299,7 +350,7 @@
     if (run) { if (run.kind === 'escort') escortStep(dt); else defendStep(dt); }
     if (fireT > 0) {
       fireT -= dt;
-      if (fireT <= 0 || s.mapId !== 'torre') { fireT = 0; fires = []; toast('Os braseiros se apagaram. Tente de novo.'); }
+      if (fireT <= 0 || s.mapId !== fireMap) { fireT = 0; fires = []; toast('O tempo acabou. Tente de novo.'); }
     }
     bosses(dt);
     for (var i = zones.length - 1; i >= 0; i--) {
@@ -315,13 +366,13 @@
   function status() {
     if (run && run.kind === 'escort') return 'Proteja a Nina: ' + Math.ceil(run.hp) + '% · leve até o centro';
     if (run) return 'Resista! Onda ' + Math.max(1, run.wave) + ' de ' + run.waves.length;
-    if (fireT > 0) return 'Braseiros ' + fires.filter(Boolean).length + '/4 · ' + Math.ceil(fireT) + 's';
+    if (fireT > 0) return (fireMap === 'torre' ? 'Braseiros ' : 'Sinos ') + fires.filter(Boolean).length + '/4 · ' + Math.ceil(fireT) + 's';
     return null;
   }
   G.bus.on('map', function () {
-    zones = []; run = null; sung = 0; moon = 0;
+    zones = []; run = null; sung = 0; moon = 0; step2 = {};
     var s = S();
-    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx'].forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
+    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx'].concat(G.chapters ? G.chapters.list.map(function (c) { return c.boss[0]; }) : []).forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
     if (game) game.close();
   });
   G.bus.on('death', function () { zones = []; run = null; fireT = 0; fires = []; });
@@ -332,6 +383,13 @@
     night: function () { return !!(run && S().mapId === 'vila'); },
     drawings: drawingCount,
     place: function (id) {
+      var c = G.chapters && G.chapters.byId(id);
+      if (c) {
+        var t = c.task;
+        if (t.type === 'collect') { var k = 0; while (k < t.at.length - 1 && F('tab' + c.n + '_' + k)) k++; return { map: t.at[k][0], at: spot(t.at[k][0], t.at[k][1], t.at[k][2]) }; }
+        var p = t.type === 'order' ? TASK_AT[1] : t.type === 'timed' ? FIRE_AT[0] : [14, 12];
+        return { map: id, at: spot(id, p[0], p[1]) };
+      }
       if (id === 'golem') return { map: 'caverna', at: spot('caverna', 25, 14) };
       if (id === 'yeti') return { map: 'neve', at: spot('neve', 42, 29) };
       if (id === 'dragao') return { map: 'vulcao', at: spot('vulcao', 14, 12) };

@@ -96,7 +96,9 @@
   function has(id) { return (G.state.inventory && G.state.inventory[id]) || 0; }
 
   function xpForNext(level) {
-    return Math.round((30 + 12 * Math.pow(level, 1.6)) * (level < 3 ? 1.5 : 3) / 5) * 5;
+    /* depois do nível 10 cada nível pede bem mais; o 100 é para quem insiste */
+    var k = level < 3 ? 1.5 : level < 10 ? 4 : level < 30 ? 6 : 8;
+    return Math.round((30 + 12 * Math.pow(level, 1.6)) * k / 5) * 5;
   }
 
   function missing(level) {
@@ -117,10 +119,10 @@
     var s = G.state;
     if (!s) return;
     var n = s.level - 1;
-    s.maxHp = Math.round(100 + 15 * n);
+    s.maxHp = Math.round(100 + 15 * n + 0.6 * n * n);
     s.maxMp = 30 + 5 * n;
-    s.atk = Math.round(10 + 2.5 * n);
-    s.def = Math.round(3 + 1.5 * n);
+    s.atk = Math.round(10 + 2.5 * n + 0.08 * n * n);
+    s.def = Math.round(3 + 1.5 * n + 0.02 * n * n);
     if (G.gear) G.gear.apply(s);
     s.hp = s.hp == null ? s.maxHp : Math.min(s.hp, s.maxHp);
     s.mp = s.mp == null ? s.maxMp : Math.min(s.mp, s.maxMp);
@@ -239,7 +241,8 @@
 
   /* caçadas: missões que se repetem para sempre, sorteadas pelo nível */
   var HUNTS = [[1, 'slime'], [1, 'javali'], [1, 'abelha'], [3, 'lobo'], [4, 'caranguejo'], [5, 'morcego'], [6, 'aranha'], [8, 'sapo'], [9, 'planta'],
-    [11, 'salamandra'], [13, 'draco'], [14, 'lobo_gelo'], [15, 'boneco_neve'], [18, 'esqueleto'], [20, 'cavaleiro_sombrio'], [22, 'sombra']];
+    [11, 'salamandra'], [13, 'draco'], [14, 'lobo_gelo'], [15, 'boneco_neve'], [18, 'esqueleto'], [20, 'cavaleiro_sombrio'], [22, 'sombra'],
+    [32, 'siri'], [36, 'pirata'], [46, 'escorpiao'], [52, 'mumia'], [60, 'vespa'], [66, 'tecela'], [74, 'harpia'], [80, 'anjo'], [86, 'vazio'], [92, 'devota']];
   function bounties() {
     var s = G.state, out = [];
     for (var i = 0; i < 3; i++) {

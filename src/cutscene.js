@@ -11,6 +11,7 @@
     morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] },
     nyx: { n: 6, title: 'Nyx, a Rainha Sem Rosto', pre: [['Narrador', 'Sob uma lua partida ao meio, uma figura sem rosto se levanta do trono.'], ['boss', 'Vocês acenderam um sol. Que graça. Toda chama um dia se apaga.'], ['Lia', 'O sino! Ela tem medo do sino!'], ['hero', 'Então escute bem, Nyx. Esta noite acaba agora.']] }
   };
+  if (G.chapters) G.chapters.list.forEach(function (c) { BOSS[c.boss[0]] = { n: c.n, chapter: true, title: c.boss[1], pre: c.pre }; });
   var AREA = {
     campos: 'Os Campos Dourados. Sem sol, o trigo quase não cresce. Bom lugar para treinar.',
     praia: 'A Costa das Marés. Foi daqui que o barco de Morvan partiu.',
@@ -22,6 +23,8 @@
     castelo: 'O Castelo Sem Manhã. O quarto Fragmento está na coroa do rei.',
     torre: 'A Torre do Eclipse. O último Fragmento. É aqui que tudo termina.'
   };
+
+  if (G.chapters) for (var area_ in G.chapters.area) AREA[area_] = G.chapters.area[area_];
 
   function el(tag, cls, text, parent) {
     var e = document.createElement(tag);
@@ -147,7 +150,7 @@
       }
       return shot(l[0], l[1], 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });
-    shots[0].card = [boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
+    shots[0].card = [BOSS[boss].chapter ? 'Capítulo ' + BOSS[boss].n : boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
     play(shots, done);
   }
   /* ---------- derrota dos chefes: quem fala aparece em cena ---------- */
@@ -170,7 +173,7 @@
     function narr(text, cams, actors, extra) { return say('Narrador', 'narrador', text, cams, actors, extra); }
     function talkBoss(text, a) { return say(boss, id, text, near(6, a || 0.4), [down, hero], { kind: 'boss', face: '🏆' }); }
     var shots = [shot('Vitória!', boss + ' foi derrotado!', 'narrador', at(p.x, p.y, 6, -0.5, 1), at(p.x, p.y, 9, 0.6, 1),
-      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
+      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: BOSS[id].chapter ? ['Capítulo ' + n + ' completo', boss] : n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: BOSS[id].chapter || n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
     var lia = person('lia', p.x + 2.2, p.y + 0.4, { mirror: true });
     var liaCam = [at(p.x + 2.2, p.y + 0.4, 6, -0.3, 1), at(p.x + 2.2, p.y + 0.4, 4, 0, 1)];
     if (id === 'golem_pedra') shots.push(
@@ -190,6 +193,15 @@
       talkBoss('Morvan me disse que minha filha tinha morrido... Ela está viva?'),
       say(s.name, heroVoice(), 'Está viva. E eu vou trazê-la de volta.', [at(hero.x, hero.y, 6, 0.9, 1), at(hero.x, hero.y, 4.5, 0.6, 1)], [down, hero], { kind: 'hero' }),
       talkBoss('Então vá à Torre do Eclipse. Traga a minha Lia para casa.', -0.4));
+    else if (BOSS[id].chapter) {
+      var ch = G.chapters.byBoss(id), friend = person('lia', p.x + 1.8, p.y + 1.4), guide = person(ch.npc[0], p.x - 1.9, p.y + 1.2);
+      ch.end.forEach(function (l, i) {
+        if (l[0] === 'boss') return shots.push(talkBoss(l[1]));
+        if (l[0] === 'narr') return shots.push(narr(l[1], near(9 + i, i % 2 ? 0.7 : -0.6), [down, hero, gem]));
+        var a = l[0] === 'lia' ? friend : guide;
+        shots.push(say(a.name, l[0], l[1], [at(a.x, a.y, 6, -0.3, 1), at(a.x, a.y, 4, 0, 1)], [hero, a]));
+      });
+    }
     else if (id === 'nyx') shots.push(
       talkBoss('Impossível... um sino... uma criança... e você.'),
       narr('Nyx se desfaz em poeira prateada, e a lua volta a ficar inteira.', near(9, -0.6), [hero, { gem: true, big: true, x: p.x, y: p.y }]),

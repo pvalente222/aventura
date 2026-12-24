@@ -302,7 +302,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '00999d0a78f6';</script>
+<script>window.APP_VERSION = 'b37c0e5353b0';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -942,7 +942,9 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function has(id) { return (G.state.inventory && G.state.inventory[id]) || 0; }
 
   function xpForNext(level) {
-    return Math.round((30 + 12 * Math.pow(level, 1.6)) * (level < 3 ? 1.5 : 3) / 5) * 5;
+    /* depois do nível 10 cada nível pede bem mais; o 100 é para quem insiste */
+    var k = level < 3 ? 1.5 : level < 10 ? 4 : level < 30 ? 6 : 8;
+    return Math.round((30 + 12 * Math.pow(level, 1.6)) * k / 5) * 5;
   }
 
   function missing(level) {
@@ -963,10 +965,10 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var s = G.state;
     if (!s) return;
     var n = s.level - 1;
-    s.maxHp = Math.round(100 + 15 * n);
+    s.maxHp = Math.round(100 + 15 * n + 0.6 * n * n);
     s.maxMp = 30 + 5 * n;
-    s.atk = Math.round(10 + 2.5 * n);
-    s.def = Math.round(3 + 1.5 * n);
+    s.atk = Math.round(10 + 2.5 * n + 0.08 * n * n);
+    s.def = Math.round(3 + 1.5 * n + 0.02 * n * n);
     if (G.gear) G.gear.apply(s);
     s.hp = s.hp == null ? s.maxHp : Math.min(s.hp, s.maxHp);
     s.mp = s.mp == null ? s.maxMp : Math.min(s.mp, s.maxMp);
@@ -1085,7 +1087,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 
   /* caçadas: missões que se repetem para sempre, sorteadas pelo nível */
   var HUNTS = [[1, 'slime'], [1, 'javali'], [1, 'abelha'], [3, 'lobo'], [4, 'caranguejo'], [5, 'morcego'], [6, 'aranha'], [8, 'sapo'], [9, 'planta'],
-    [11, 'salamandra'], [13, 'draco'], [14, 'lobo_gelo'], [15, 'boneco_neve'], [18, 'esqueleto'], [20, 'cavaleiro_sombrio'], [22, 'sombra']];
+    [11, 'salamandra'], [13, 'draco'], [14, 'lobo_gelo'], [15, 'boneco_neve'], [18, 'esqueleto'], [20, 'cavaleiro_sombrio'], [22, 'sombra'],
+    [32, 'siri'], [36, 'pirata'], [46, 'escorpiao'], [52, 'mumia'], [60, 'vespa'], [66, 'tecela'], [74, 'harpia'], [80, 'anjo'], [86, 'vazio'], [92, 'devota']];
   function bounties() {
     var s = G.state, out = [];
     for (var i = 0; i < 3; i++) {
@@ -1125,7 +1128,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 /* gear.js: atributos por nível, armas e armaduras com melhorias */
 (function () {
   'use strict';
-  var G = window.G, POINTS = 3, MAX_ATTR = 30, MAX_PLUS = 5;
+  var G = window.G, POINTS = 3, MAX_ATTR = 60, MAX_PLUS = 10;
 
   var ATTR = [
     ['forca', '💪', 'Força', '+2 de ataque'], ['vida', '💚', 'Vitalidade', '+12 de HP'], ['defesa', '🛡️', 'Resistência', '+1 de defesa'],
@@ -1142,13 +1145,20 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     w('martelo', 'Martelo de Baruk', 16, 1, 0, 'martelo', '#9a97ad', 0.02, 'golem_pedra', 'Prêmio por libertar o Golem.'),
     w('gelo', 'Lança do Yeti', 33, 1, 0, 'lanca', '#dff6ff', 0.1, 'yeti', 'Prêmio por vencer o Yeti.'),
     w('presa', 'Presa de Ignar', 52, 1, 0, 'machado', '#ff5468', 0.12, 'dragao', 'Prêmio por libertar o dragão.'),
-    w('aurora', 'Lâmina da Aurora', 75, 1, 0, 'espada', '#ffd95a', 0.18, 'rei_sombrio', 'A espada dos reis de Alvorim.')
+    w('aurora', 'Lâmina da Aurora', 75, 1, 0, 'espada', '#ffd95a', 0.18, 'rei_sombrio', 'A espada dos reis de Alvorim.'),
+    w('coral', 'Tridente de Coral', 130, 32, 60000, 'lanca', '#ff7a8a', 0.12, null, 'Três pontas do fundo do mar.'),
+    w('vidro', 'Cimitarra de Vidro', 260, 46, 180000, 'espada', '#9ff0ff', 0.16, null, 'Curva e afiadíssima.'),
+    w('prisma', 'Machado Prisma', 480, 60, 500000, 'machado', '#d07aff', 0.18, null, 'Quebra a luz em cores.'),
+    w('celeste', 'Martelo Celeste', 820, 74, 1400000, 'martelo', '#fff3b0', 0.2, null, 'Pesa como um trovão.'),
+    w('infinito', 'Lâmina das Mil Auroras', 1500, 86, 4000000, 'espada', '#ff9ae0', 0.25, null, 'A arma de uma lenda.')
   ];
   function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: price, color: color }; }
   var ARMORS = [
     a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 200, '#a8692f'),
     a('ferro', 'Cota de Ferro', 7, 50, 7, 900, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 2800, '#6fd0ff'),
-    a('brasa', 'Armadura de Brasa', 18, 170, 16, 6500, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 12000, '#2fa86a')
+    a('brasa', 'Armadura de Brasa', 18, 170, 16, 6500, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 12000, '#2fa86a'),
+    a('coral', 'Couraça de Coral', 60, 800, 32, 55000, '#e8607a'), a('areia', 'Manto do Faraó', 120, 1800, 46, 170000, '#e3b64f'),
+    a('celeste', 'Armadura Celeste', 260, 4200, 66, 700000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 3000000, '#4a1a7a')
   ];
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
@@ -1292,165 +1302,6 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   });
 
   G.gear = { apply: apply, look: look, free: free, attrPanel: attrPanel, gearPanel: gearPanel, add: add, buy: buy, equip: equip, upgrade: upgrade, WEAPONS: WEAPONS, ARMORS: ARMORS };
-})();
-
-</script>
-<script>
-/* journey.js: a história em passos claros e o rastro dourado até o próximo */
-(function () {
-  'use strict';
-  var G = window.G, on = true, cache = { key: '', value: null };
-  try { on = localStorage.getItem('aurora.rastro') !== 'nao'; } catch (e) { /* padrão: ligado */ }
-
-  function talk(id, map, title, why) { return { title: title, why: why, done: function (s) { return !!s.flags['talk_' + id]; }, to: function () { return { map: map, npc: id }; } }; }
-  function train(level, boss, where) {
-    return { title: 'Treine até o nível ' + level, why: 'Derrote monstros, abra baús e complete missões para ficar mais forte.',
-      done: function (s) { return s.level >= level || !!s.flags['boss_' + boss]; }, to: function (s) { return { map: where(s), train: true }; } };
-  }
-  function boss(id, title, why) { return { title: title, why: why, boss: id, done: function (s) { return !!s.flags['boss_' + id]; }, to: function () { return { map: 'covil_' + id, boss: true }; } }; }
-  function fixed(map) { return function () { return map; }; }
-
-  function task(title, why, flag, boss, place) {
-    return { title: title, why: why, done: function (s) { return !!s.flags[flag] || !!(boss && s.flags['boss_' + boss]); }, to: function () { return G.mission.place(place); } };
-  }
-  var STEPS = [
-    talk('anciao', 'vila', 'Fale com o Ancião Teodoro', 'Ele sabe o que aconteceu com o sol.'),
-    train(5, 'golem_pedra', function (s) { return s.level < 3 ? 'campos' : 'floresta'; }),
-    task('A canção dos cristais', 'Leia a inscrição na Caverna dos Ecos e toque os 4 cristais na ordem certa.', 'key_golem_pedra', 'golem_pedra', 'golem'),
-    boss('golem_pedra', '1º Fragmento: liberte o Golem', 'Vá à Caverna dos Ecos e entre no portal vermelho.'),
-    train(11, 'yeti', function (s) { return s.level < 8 ? 'caverna' : 'pantano'; }),
-    task('Resgate na neve', 'Ache a Nina, no sudeste dos picos, e leve-a viva até o centro.', 'key_yeti', 'yeti', 'yeti'),
-    boss('yeti', '2º Fragmento: vença o Yeti', 'Nos Picos Gelados, ao norte da caverna.'),
-    train(14, 'dragao', fixed('neve')),
-    task('A forja sob cerco', 'Acenda a forja no Monte Ignar e sobreviva a 3 ondas.', 'key_dragao', 'dragao', 'dragao'),
-    boss('dragao', '3º Fragmento: liberte o dragão', 'No Monte Ignar, a leste da caverna.'),
-    train(18, 'rei_sombrio', fixed('vulcao')),
-    task('As lembranças da princesa', 'Encontre 4 desenhos da Lia: vila, floresta, pântano e castelo.', 'key_rei_sombrio', 'rei_sombrio', 'rei'),
-    boss('rei_sombrio', '4º Fragmento: quebre a coroa do rei', 'No castelo, depois do Monte Ignar.'),
-    train(22, 'morvan', fixed('castelo')),
-    task('Os quatro braseiros', 'Acenda os 4 braseiros da torre em menos de 75 segundos.', 'key_morvan', 'morvan', 'torre'),
-    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.'),
-    task('Capítulo 2: a voz no espelho', 'Fale com a Lia na vila.', 'a2_lia', 'nyx', 'lia'),
-    task('As pedras da lua', 'No pântano, toque as 5 pedras da menor para a maior.', 'a2_moon', 'nyx', 'lua'),
-    train(26, 'nyx', fixed('torre')),
-    task('A noite ataca a vila', 'Toque o sino na praça e resista a 4 ondas.', 'key_nyx', 'nyx', 'sino'),
-    boss('nyx', 'Nyx, a Rainha Sem Rosto', 'O portal vermelho está na própria vila.')
-  ];
-  var SOURCE = { herb: 'floresta', crystal: 'caverna', ember: 'vulcao', scale: 'vulcao' };
-
-  function current() {
-    var s = G.state;
-    for (var i = 0; i < STEPS.length; i++) if (!STEPS[i].done(s)) return i;
-    return STEPS.length;
-  }
-  /* itens que estão impedindo o próximo nível */
-  function lacking() {
-    var s = G.state, gate = G.data.progression.levelGates[s.level + 1];
-    if (!gate || s.xp < G.prog.xpForNext(s.level)) return null;
-    for (var id in gate) if ((s.inventory[id] || 0) < gate[id]) return { id: id, have: s.inventory[id] || 0, need: gate[id] };
-    return null;
-  }
-  function goal() {
-    var s = G.state, l = lacking();
-    var pend = STEPS[current()];
-    if (l && (!pend || pend.to(s).train)) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
-    var live = G.mission && G.mission.status();
-    if (live) return { text: live, to: null };
-    var i = current(), st = STEPS[i];
-    if (!st) return { text: 'Do outro lado do mar, o sino chama... Capítulo 3 em breve!', to: null };
-    var to = st.to(s), text = st.title;
-    if (to.train) text += s.mapId === to.map ? ' (você está no lugar certo)' : ' em ' + G.data.lore.areas[to.map].name;
-    return { text: text, to: to };
-  }
-
-  /* primeiro portal do caminho entre duas áreas */
-  function portalTo(from, to) {
-    var seen = {}, queue = [[from, null]];
-    seen[from] = true;
-    while (queue.length) {
-      var c = queue.shift();
-      var list = G.data.maps[c[0]].portals;
-      for (var i = 0; i < list.length; i++) {
-        var p = list[i], first = c[1] || p;
-        if (p.to === to) return first;
-        if (!seen[p.to]) { seen[p.to] = true; queue.push([p.to, first]); }
-      }
-    }
-    return null;
-  }
-  /* menor caminho pelos pisos, desviando de paredes */
-  function walk(map, sx, sy, tx, ty) {
-    var prev = {}, queue = [[tx, ty]], i = 0;
-    prev[tx + ',' + ty] = [tx, ty];
-    while (i < queue.length) {
-      var c = queue[i++];
-      if (c[0] === sx && c[1] === sy) break;
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-        var x = c[0] + d[0], y = c[1] + d[1], k = x + ',' + y;
-        if (!prev[k] && ((x === sx && y === sy) || '.,d'.indexOf((map.tiles[y] || '').charAt(x)) >= 0 && (map.tiles[y] || '').charAt(x))) { prev[k] = c; queue.push([x, y]); }
-      });
-    }
-    var out = [], at = [sx, sy];
-    while (out.length < 12 && prev[at[0] + ',' + at[1]] && (at[0] !== tx || at[1] !== ty)) {
-      at = prev[at[0] + ',' + at[1]];
-      out.push([at[0] + 0.5, at[1] + 0.5]);
-    }
-    return out;
-  }
-  function guide() {
-    var s = G.state;
-    if (!on || !s) return null;
-    var g = goal(), to = g.to;
-    if (!to) return null;
-    var key = [s.mapId, Math.floor(s.x), Math.floor(s.y), g.text].join();
-    if (key === cache.key) return cache.value;
-    cache.key = key;
-    cache.value = null;
-    var map = G.data.maps[s.mapId], end = null;
-    if (s.mapId !== to.map) end = portalTo(s.mapId, to.map);
-    else if (to.boss) end = map.bossAt;
-    else if (to.at) end = to.at;
-    else if (to.npc) end = map.npcs.filter(function (n) { return n.id === to.npc; })[0];
-    if (!end) return null;
-    cache.value = { path: walk(map, Math.floor(s.x), Math.floor(s.y), end.x, end.y).slice(1), end: [end.x + 0.5, end.y + 0.5] };
-    return cache.value;
-  }
-  function fragments() {
-    return STEPS.filter(function (x) { return x.boss && x.boss !== 'nyx' && G.state.flags['boss_' + x.boss]; }).length;
-  }
-
-  function el(tag, cls, text, parent) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function panel(c) {
-    c.textContent = '';
-    var s = G.state, now = current(), n = fragments();
-    var top = el('div', 'card gold', null, c);
-    el('h3', null, '✨ Fragmentos da Brasa: ' + n + ' de 5', top);
-    var row = el('div', 'frags', null, top);
-    for (var i = 0; i < 5; i++) el('span', 'frag' + (i < n ? ' got' : ''), '🔥', row);
-    el('p', null, 'Morvan quebrou o sol de Alvorim em cinco pedaços. Recupere todos para amanhecer e libertar a princesa Lia.', top);
-    var b = el('button', 'btn', 'Rastro dourado: ' + (on ? 'ligado' : 'desligado'), c);
-    b.type = 'button';
-    b.onclick = function () {
-      on = !on; cache.key = '';
-      try { localStorage.setItem('aurora.rastro', on ? 'sim' : 'nao'); } catch (e) { /* sem armazenamento */ }
-      panel(c);
-    };
-    el('h2', null, 'Seu caminho', c);
-    STEPS.forEach(function (st, k) {
-      var card = el('div', 'card step' + (k < now ? ' done' : k === now ? ' now' : ''), null, c);
-      el('h3', null, (k < now ? '✔ ' : k === now ? '➜ ' : '🔒 ') + st.title, card);
-      if (k === now) el('p', null, goal().text + '. ' + st.why, card);
-    });
-    if (now === STEPS.length) el('div', 'card gold', goal().text, c);
-  }
-
-  G.journey = { text: function () { return goal().text; }, guide: guide, panel: panel, fragments: fragments, steps: STEPS };
 })();
 
 </script>
@@ -1662,8 +1513,9 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     return { at: best, back: back };
   }
 
-  Object.keys(LAIRS).forEach(function (boss) {
-    var L = LAIRS[boss], id = 'covil_' + boss, parent = M[L[0]], w = 26, h = 22, g = [], x, y;
+  Object.keys(LAIRS).forEach(function (boss) { var L = LAIRS[boss]; lair(boss, L[0], L[1], L[2], boss === 'nyx' ? 'torre' : L[0]); });
+  function lair(boss, where, title, wall, theme) {
+    var L = [where, title, wall], id = 'covil_' + boss, parent = M[L[0]], w = 26, h = 22, g = [], x, y;
     for (y = 0; y < h; y++) {
       g.push([]);
       for (x = 0; x < w; x++) g[y].push(Math.hypot((x - 12.5) / 11.5, (y - 10.5) / 9.8) < 1 ? '.' : L[2]);
@@ -1675,13 +1527,13 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     });
     var e = entrance(parent);
     parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss, requiresFlag: 'key_' + boss, secret: boss === 'nyx' });
-    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: boss === 'nyx' ? 'torre' : L[0], lair: boss,
+    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: theme, lair: boss,
       bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }, { x: 13, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }],
       npcs: [], chests: [], houses: [], lamps: [[9, 5], [16, 5], [4, 10], [21, 10], [8, 16], [17, 16]] };
     G.data.lore.areas[id] = { name: L[1] };
     G.data.levels[L[0]].spawns = G.data.levels[L[0]].spawns.filter(function (s) { return s.monster !== boss; });
     G.data.levels[id] = { spawns: [{ monster: boss, count: 1 }] };
-  });
+  }
 
   /* arena do evento global (sala separada) */
   (function () {
@@ -1697,6 +1549,17 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     G.data.levels.evento = { spawns: [] };
   })();
 
+  /* terras novas: cada uma tem um portal na área anterior (chamado por chapters.js) */
+  G.addLand = function (c) {
+    var m = make(c.id, { seed: c.gen.seed, chests: 2, npcs: [c.npc[0]], links: {}, blobs: c.gen.blobs, edge: c.gen.edge });
+    var parent = M[c.from], e = entrance(parent), back = entrance(m);
+    parent.portals.push({ x: e.at[0], y: e.at[1], to: c.id, tx: MX, ty: MY + 2, requiresFlag: c.gate, secret: true });
+    M[c.id] = m;
+    m.portals.push({ x: MX - 3, y: MY + 3, to: c.from, tx: e.back[0], ty: e.back[1] });
+    m.tiles[MY + 3] = m.tiles[MY + 3].slice(0, MX - 3) + 'd' + m.tiles[MY + 3].slice(MX - 2);
+    lair(c.boss[0], c.id, c.lairName, c.boss[0] === 'devorador' || c.boss[0] === 'kraken' ? '#' : 'R', c.id);
+  };
+
   function p(name, emoji, desc, mp, cd, lv, type, power, range, color) {
     return { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cd, minLevel: lv, type: type, power: power, range: range, color: color };
   }
@@ -1707,6 +1570,273 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     investida: p('Investida', '💨', 'Avança velozmente, ferindo quem estiver no caminho.', 8, 4, 9, 'dash', 1.8, 3, '#7ad7ff'),
     tempestade: p('Tempestade', '⚡', 'Raios atingem todos ao seu redor.', 22, 10, 13, 'area', 2.6, 4, '#b99cff')
   };
+})();
+
+</script>
+<script>
+/* chapters.js: capítulos 3 a 7 (níveis 30 a 100), novas terras, monstros, chefes e história */
+(function () {
+  'use strict';
+  var G = window.G, D = G.data;
+
+  function P(body, outfit, skin, cloth, hair, style, hat) { return { body: body, outfit: outfit, skin: skin, cloth: cloth, hair: hair, style: style, hat: hat }; }
+  function mon(name, hp, atk, def, xp, gold, speed, boss) {
+    var o = { name: name, hp: hp, atk: atk, def: def, xp: xp, gold: gold, speed: speed, drops: [{ item: boss ? 'elixir' : 'superpotion', chance: boss ? 1 : 0.08 }] };
+    if (boss) o.boss = true;
+    return o;
+  }
+
+  /* n: capítulo; level: nível de entrada; art: modelo base e cor de cada criatura */
+  var LIST = [
+    { n: 3, id: 'ilha', level: 32, name: 'Ilha do Coral', chapter: 'Capítulo 3 · Além do Mar', from: 'praia', gate: 'boss_nyx', lairName: 'Fossa do Kraken',
+      theme: { g: ['#3fbf9a', '#38b08e'], path: '#f2dca0', sky: '#66d0e8', fog: '#8fdcea', sun: [0.75, 0.68, 0.5], amb: [0.66, 0.72, 0.8], mote: '#e8ffff' },
+      gen: { seed: 113, blobs: [['~', 30, 3], ['T', 24, 2], ['R', 14, 1], [',', 20, 2]], edge: '~' },
+      mobs: [['siri', 'Siri Couraçado', 'aranha', '#e8603a', [1900, 190, 55, 720, 210, 1.7]], ['sereia', 'Sereia do Abismo', 'agua_viva', '#4ad8d0', [1700, 210, 45, 760, 220, 1.6]], ['pirata', 'Pirata Afogado', 'pirata', '#2a6a6a', [2300, 200, 60, 820, 260, 1.5]]],
+      boss: ['kraken', 'Kraken, o Abraço do Mar', 'kraken', [42000, 260, 70, 60000, 20000, 1.0]],
+      npc: ['capitao', 'Capitão Barbosa', P('m', 1, '#a5673f', '#1f4f8a', '#e9e9ee', 1, '#17120f'), ['Portador do Sino! Foi você que respondeu ao chamado do mar.', 'O Kraken engoliu o mapa da Segunda Aurora. Sem ele, ninguém chega lá.', 'Primeiro, ajude-me a proteger o farol. As criaturas odeiam aquela luz.']],
+      task: { type: 'defend', title: 'O último farol', why: 'Acenda o farol da ilha e resista a 4 ondas.', label: 'Acender o farol', obj: 'brazier', waves: 4,
+        intro: ['O farol está apagado há cem anos. Quando a luz voltar, tudo que vive no mar virá para cá.'], end: ['A luz varre o oceano. Uma sombra enorme se mexe: o Kraken acordou.'] },
+      pre: [['Narrador', 'A água escurece. Tentáculos maiores que torres sobem da fossa.'], ['boss', 'GRUUUMMM. O mapa é meu. O mar é meu.'], ['hero', 'Então vou pegar o mapa de volta, um tentáculo de cada vez.']],
+      end: [['narr', 'O Kraken afunda, e o mapa da Segunda Aurora flutua até as suas mãos.'], ['lia', 'O mapa aponta para um deserto onde o sol nunca se põe. E nunca esquenta.'], ['narr', 'Capítulo 3 completo. O Deserto de Vidro está aberto.']] },
+    { n: 4, id: 'deserto', level: 46, name: 'Deserto de Vidro', chapter: 'Capítulo 4 · O Sol Gelado', from: 'ilha', gate: 'boss_kraken', lairName: 'Tumba do Faraó',
+      theme: { g: ['#e8c172', '#dfb668'], path: '#b98a5a', sky: '#f3b36a', fog: '#e8b880', sun: [0.85, 0.66, 0.4], amb: [0.7, 0.62, 0.62], mote: '#fff0b0' },
+      gen: { seed: 127, blobs: [['R', 40, 2], ['#', 16, 2], [',', 10, 2], ['~', 3, 3]], edge: 'R' },
+      mobs: [['escorpiao', 'Escorpião de Vidro', 'escorpiao', '#59c8e0', [3400, 300, 90, 1500, 420, 1.9]], ['mumia', 'Múmia Errante', 'pirata', '#d8caa0', [4400, 310, 80, 1650, 450, 1.2]], ['chacal', 'Chacal de Areia', 'lobo', '#c08a3a', [3100, 330, 70, 1550, 430, 2.4]]],
+      boss: ['farao', 'Amun, o Faraó sem Sombra', 'farao', [90000, 420, 110, 160000, 45000, 1.4]],
+      npc: ['zahra', 'Zahra, a Arqueóloga', P('f', 1, '#c98d65', '#c47a2c', '#17120f', 2, '#e3b64f'), ['Você tem o mapa! Procuro essa terra há vinte anos.', 'O Faraó guarda a chave do céu. A tumba só abre com as cinco tábuas do nome dele.', 'As tábuas estão espalhadas pelo deserto e pela ilha.']],
+      task: { type: 'collect', title: 'O nome do Faraó', why: 'Junte as 5 tábuas de pedra: três no deserto e duas na ilha.', label: 'Tábua antiga', obj: 'stone',
+        at: [['deserto', 8, 8], ['deserto', 43, 9], ['ilha', 40, 30], ['deserto', 10, 29], ['ilha', 8, 7]],
+        texts: ['"Ele foi rei antes de haver noite."', '"Trocou a própria sombra por não morrer."', '"O mar guardou a parte que ele quis esquecer."', '"Sem sombra, o sol não o aquece."', '"Seu nome é Amun. Dito inteiro, a tumba se abre."'], end: ['As cinco tábuas formam o nome AMUN. A tumba range e se abre.'] },
+      pre: [['Narrador', 'Na tumba, um rei de ouro abre olhos vazios. Ele não faz sombra no chão.'], ['boss', 'Quem ousa dizer o meu nome depois de três mil anos?'], ['hero', 'Alguém que precisa da chave do céu.']],
+      end: [['boss', 'Minha sombra... estou sentindo calor outra vez. Leve a chave, criança.'], ['lia', 'A chave abre a Floresta de Cristal, onde a luz nasce antes de ter cor.'], ['narr', 'Capítulo 4 completo.']] },
+    { n: 5, id: 'cristalia', level: 60, name: 'Floresta de Cristal', chapter: 'Capítulo 5 · A Canção Quebrada', from: 'deserto', gate: 'boss_farao', lairName: 'Ninho da Tecelã',
+      theme: { g: ['#6a5ac8', '#6050bc'], path: '#9fd8e8', sky: '#2a1e68', fog: '#40308a', sun: [0.55, 0.5, 0.8], amb: [0.66, 0.64, 0.92], mote: '#9ff6ff' },
+      gen: { seed: 139, blobs: [['T', 60, 3], ['R', 24, 2], [',', 24, 2], ['~', 8, 3]] },
+      mobs: [['vespa', 'Vespa Prisma', 'abelha', '#c070ff', [6000, 470, 130, 3000, 800, 2.6]], ['golemzinho', 'Golem de Cristal', 'golem_pedra', '#7ad7ff', [9000, 450, 170, 3400, 900, 1.1]], ['tecela', 'Aranha Tecelã', 'aranha', '#ff6ad0', [6800, 480, 140, 3200, 850, 2.0]]],
+      boss: ['rainha', 'Vidrina, a Rainha Tecelã', 'aranha', [190000, 620, 180, 420000, 90000, 1.5]],
+      npc: ['bardo', 'Melo, o Bardo Mudo', P('m', 0, '#f0c4a0', '#2f8a62', '#3fbf4a', 3, '#7b4fc9'), ['(Ele escreve num caderno.) A Tecelã roubou a minha voz e a canção da floresta.', 'Cinco sinos de cristal guardam as notas. Toque do MENOR para o MAIOR.', 'Errar acorda as vespas.']],
+      task: { type: 'order', title: 'A canção roubada', why: 'Toque os 5 sinos de cristal, do menor para o maior.', label: 'Sino de cristal', obj: 'moon', end: ['A canção volta inteira. As teias que fechavam o ninho se desfazem.'] },
+      pre: [['Narrador', 'Fios de luz cobrem tudo. No centro, algo enorme tece sem parar.'], ['boss', 'Que voz bonita você tem. Vou guardar junto das outras.'], ['Lia', 'Não deixe ela cantar para você!'], ['hero', 'A canção volta hoje para quem é dono dela.']],
+      end: [['narr', 'A teia se rompe e mil vozes voltam para casa.'], ['bardo', 'Minha voz! Então escute: a Segunda Aurora está acima das nuvens.'], ['narr', 'Capítulo 5 completo. As Ilhas do Céu estão abertas.']] },
+    { n: 6, id: 'ceu', level: 74, name: 'Ilhas do Céu', chapter: 'Capítulo 6 · Acima das Nuvens', from: 'cristalia', gate: 'boss_rainha', lairName: 'Ninho da Fênix Negra',
+      theme: { g: ['#9fe08a', '#94d680'], path: '#f4ecd0', sky: '#7fb8ff', fog: '#e6f0ff', sun: [0.8, 0.74, 0.6], amb: [0.72, 0.76, 0.9], mote: '#ffffff' },
+      gen: { seed: 149, blobs: [['~', 34, 3], ['T', 20, 2], ['R', 12, 1], [',', 36, 3]], edge: '~' },
+      mobs: [['harpia', 'Harpia Cinzenta', 'morcego', '#e8e8f0', [12000, 700, 210, 6500, 1600, 2.7]], ['grifo_bravo', 'Grifo Selvagem', 'dragao_menor', '#e0a23a', [17000, 720, 230, 7200, 1800, 2.0]], ['anjo', 'Sentinela Caída', 'pirata', '#e8e8ff', [15000, 750, 250, 7000, 1700, 1.6]]],
+      boss: ['fenix_negra', 'Cinza, a Fênix Negra', 'fenix_negra', [420000, 960, 280, 1100000, 200000, 1.7]],
+      npc: ['aurel', 'Aurel, o Último Vigia', P('m', 1, '#f0c4a0', '#c9a23a', '#ffffff', 1), ['Ninguém de baixo pisa aqui há mil anos.', 'A Fênix Negra come o amanhecer antes que ele desça. Os quatro sinos de vento a enfraquecem.', 'Toque os quatro depressa. O vento não espera.']],
+      task: { type: 'timed', title: 'Os sinos de vento', why: 'Toque os 4 sinos de vento em menos de 90 segundos.', label: 'Sino de vento', obj: 'bell', end: ['Os quatro sinos cantam juntos. A Fênix grita e desce ao ninho.'] },
+      pre: [['Narrador', 'Penas negras caem como neve. A última ilha treme.'], ['boss', 'Toda aurora que nasce, eu engulo. A sua não será diferente.'], ['hero', 'Então engasgue com ela.']],
+      end: [['narr', 'A Fênix vira cinza, e da cinza nasce um pássaro dourado.'], ['boss', 'Obrigada. Havia um buraco na noite me obrigando a comer a luz.'], ['lia', 'Um buraco... O Devorador. É ele que está por trás de tudo.'], ['narr', 'Capítulo 6 completo. O Abismo se abriu.']] },
+    { n: 7, id: 'abismo', level: 86, name: 'Abismo da Primeira Noite', chapter: 'Capítulo 7 · O Devorador de Sóis', from: 'ceu', gate: 'boss_fenix_negra', lairName: 'Boca do Devorador',
+      theme: { g: ['#241a3a', '#1e1532'], path: '#6a2f5a', sky: '#05020c', fog: '#14082a', sun: [0.55, 0.32, 0.62], amb: [0.56, 0.48, 0.74], mote: '#ff6ad0' },
+      gen: { seed: 163, blobs: [['#', 30, 2], ['L', 24, 2], ['R', 22, 1]], edge: '#' },
+      mobs: [['vazio', 'Cria do Vazio', 'sombra', '#5a1a7a', [24000, 1050, 330, 13000, 3200, 2.3]], ['devota', 'Sombra Devota', 'esqueleto', '#2a1040', [28000, 1100, 360, 14000, 3400, 1.9]], ['colosso_menor', 'Gigante Oco', 'golem_pedra', '#3a1a4a', [42000, 1150, 380, 16000, 4000, 1.2]]],
+      boss: ['devorador', 'Umbros, o Devorador de Sóis', 'devorador', [1400000, 1500, 420, 3000000, 600000, 1.5]],
+      npc: ['sem_nome', 'A Voz Sem Nome', P('f', 2, '#d9d2ff', '#14082a', '#c9c2ff', 1), ['Eu fui a primeira pessoa a ver um sol nascer. E a primeira a perder um.', 'Umbros só pode ser ferido se o sino tocar no fundo do abismo.', 'Defenda o sino até a última onda. Ninguém chegou até o fim.']],
+      task: { type: 'defend', title: 'O sino no fim do mundo', why: 'Toque o sino no abismo e resista a 6 ondas.', label: 'Tocar o sino de prata', obj: 'bell', waves: 6,
+        intro: ['O sino brilha mais do que nunca. Tudo que vive no escuro está vindo.'], end: ['A última onda cai. O som do sino abre a boca do Devorador.'] },
+      pre: [['Narrador', 'Não há chão, não há céu. Só uma boca do tamanho do horizonte.'], ['boss', 'Eu comi mil sóis. O seu será um grão de açúcar.'], ['Lia', 'Todo mundo que você ajudou está torcendo daqui!'], ['hero', 'Por Alvorim. Por todas as manhãs.']],
+      end: [['boss', 'Luz... demais...'], ['narr', 'Umbros se desfaz, e mil sóis engolidos voltam ao céu de uma só vez.'], ['lia', 'Olhe! Cada estrela é um mundo que vai amanhecer. Você fez isso.'], ['narr', 'Você é a Lenda da Aurora. Agora busque o nível 100, os pets SSS e o Colosso nos eventos.']] }
+  ];
+
+  var P7 = { ilha: 'A Ilha do Coral. O mar responde ao seu sino.', deserto: 'O Deserto de Vidro. O sol brilha, mas não aquece.', cristalia: 'A Floresta de Cristal. Aqui nasceu a primeira canção.',
+    ceu: 'As Ilhas do Céu. Acima das nuvens, a luz ainda está em guerra.', abismo: 'O Abismo da Primeira Noite. Ninguém voltou daqui para contar.' };
+  /* ajuste de dificuldade por capítulo: [vida, ataque, XP] dos monstros e [vida, ataque, XP] do chefe */
+  var TUNE = { 3: [[1.7, 2.3, 0.75], [2.6, 2.4, 0.8]], 4: [[1.7, 2.4, 0.6], [2.6, 2.6, 0.6]], 5: [[1.7, 2.8, 0.5], [2.6, 2.9, 0.5]],
+    6: [[1.6, 2.1, 0.42], [2.4, 2.2, 0.4]], 7: [[1.5, 2.3, 0.38], [2.0, 2.4, 0.25]] };
+  LIST.forEach(function (c) {
+    var t = TUNE[c.n];
+    c.mobs.forEach(function (m) { var v = m[4]; v[0] = Math.round(v[0] * t[0][0]); v[1] = Math.round(v[1] * t[0][1]); v[3] = Math.round(v[3] * t[0][2]); });
+    var bv = c.boss[3]; bv[0] = Math.round(bv[0] * t[1][0]); bv[1] = Math.round(bv[1] * t[1][1]); bv[3] = Math.round(bv[3] * t[1][2]);
+    D.lore.areas[c.id] = { name: c.name };
+    D.lore.npcs[c.npc[0]] = { name: c.npc[1], emoji: '🧙', look: c.npc[2], lines: c.npc[3] };
+    c.mobs.forEach(function (m) { var v = m[4]; D.monsters[m[0]] = mon(m[1], v[0], v[1], v[2], v[3], v[4], v[5]); });
+    var b = c.boss[3];
+    D.monsters[c.boss[0]] = mon(c.boss[1], b[0], b[1], b[2], b[3], b[4], b[5], true);
+    D.levels[c.id] = { spawns: c.mobs.map(function (m) { return { monster: m[0], count: 7 }; }).concat([{ monster: c.boss[0], count: 1 }]) };
+    D.lore.bossScenes[c.boss[0]] = c.end.map(function (l) { return l[1]; });
+
+    var q = D.progression.quests, big = D.monsters[c.mobs[0][0]];
+    c.mobs.forEach(function (m, i) {
+      q.push({ id: 'c' + c.n + '_' + m[0], chapter: c.chapter, name: 'Caça: ' + m[1], desc: 'Derrote ' + (30 + i * 5) + '× ' + m[1] + '.', type: 'kill', target: m[0], count: 30 + i * 5,
+        reward: { xp: big.xp * 12, gold: big.gold * 15, item: 'superpotion', itemN: 3 } });
+    });
+    q.push({ id: 'c' + c.n + '_boss', chapter: c.chapter, name: c.boss[1], desc: 'Derrote o chefe do capítulo.', type: 'kill', target: c.boss[0], count: 1,
+      reward: { xp: Math.round(b[3] * 0.3), gold: b[4], item: 'elixir', itemN: 5 } });
+  });
+  LIST.forEach(G.addLand);
+  D.progression.maxLevel = 100;
+
+  G.chapters = { list: LIST, area: P7, byId: function (id) { return LIST.filter(function (c) { return c.id === id; })[0]; },
+    byBoss: function (id) { return LIST.filter(function (c) { return c.boss[0] === id; })[0]; } };
+})();
+
+</script>
+<script>
+/* journey.js: a história em passos claros e o rastro dourado até o próximo */
+(function () {
+  'use strict';
+  var G = window.G, on = true, cache = { key: '', value: null };
+  try { on = localStorage.getItem('aurora.rastro') !== 'nao'; } catch (e) { /* padrão: ligado */ }
+
+  function talk(id, map, title, why) { return { title: title, why: why, done: function (s) { return !!s.flags['talk_' + id]; }, to: function () { return { map: map, npc: id }; } }; }
+  function train(level, boss, where) {
+    return { title: 'Treine até o nível ' + level, why: 'Derrote monstros, abra baús e complete missões para ficar mais forte.',
+      done: function (s) { return s.level >= level || !!s.flags['boss_' + boss]; }, to: function (s) { return { map: where(s), train: true }; } };
+  }
+  function boss(id, title, why) { return { title: title, why: why, boss: id, done: function (s) { return !!s.flags['boss_' + id]; }, to: function () { return { map: 'covil_' + id, boss: true }; } }; }
+  function fixed(map) { return function () { return map; }; }
+
+  function task(title, why, flag, boss, place) {
+    return { title: title, why: why, done: function (s) { return !!s.flags[flag] || !!(boss && s.flags['boss_' + boss]); }, to: function () { return G.mission.place(place); } };
+  }
+  var STEPS = [
+    talk('anciao', 'vila', 'Fale com o Ancião Teodoro', 'Ele sabe o que aconteceu com o sol.'),
+    train(5, 'golem_pedra', function (s) { return s.level < 3 ? 'campos' : 'floresta'; }),
+    task('A canção dos cristais', 'Leia a inscrição na Caverna dos Ecos e toque os 4 cristais na ordem certa.', 'key_golem_pedra', 'golem_pedra', 'golem'),
+    boss('golem_pedra', '1º Fragmento: liberte o Golem', 'Vá à Caverna dos Ecos e entre no portal vermelho.'),
+    train(11, 'yeti', function (s) { return s.level < 8 ? 'caverna' : 'pantano'; }),
+    task('Resgate na neve', 'Ache a Nina, no sudeste dos picos, e leve-a viva até o centro.', 'key_yeti', 'yeti', 'yeti'),
+    boss('yeti', '2º Fragmento: vença o Yeti', 'Nos Picos Gelados, ao norte da caverna.'),
+    train(14, 'dragao', fixed('neve')),
+    task('A forja sob cerco', 'Acenda a forja no Monte Ignar e sobreviva a 3 ondas.', 'key_dragao', 'dragao', 'dragao'),
+    boss('dragao', '3º Fragmento: liberte o dragão', 'No Monte Ignar, a leste da caverna.'),
+    train(18, 'rei_sombrio', fixed('vulcao')),
+    task('As lembranças da princesa', 'Encontre 4 desenhos da Lia: vila, floresta, pântano e castelo.', 'key_rei_sombrio', 'rei_sombrio', 'rei'),
+    boss('rei_sombrio', '4º Fragmento: quebre a coroa do rei', 'No castelo, depois do Monte Ignar.'),
+    train(22, 'morvan', fixed('castelo')),
+    task('Os quatro braseiros', 'Acenda os 4 braseiros da torre em menos de 75 segundos.', 'key_morvan', 'morvan', 'torre'),
+    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.'),
+    task('Capítulo 2: a voz no espelho', 'Fale com a Lia na vila.', 'a2_lia', 'nyx', 'lia'),
+    task('As pedras da lua', 'No pântano, toque as 5 pedras da menor para a maior.', 'a2_moon', 'nyx', 'lua'),
+    train(26, 'nyx', fixed('torre')),
+    task('A noite ataca a vila', 'Toque o sino na praça e resista a 4 ondas.', 'key_nyx', 'nyx', 'sino'),
+    boss('nyx', 'Nyx, a Rainha Sem Rosto', 'O portal vermelho está na própria vila.')
+  ];
+  G.chapters.list.forEach(function (c) {
+    var b = c.boss[0];
+    STEPS.push(train(c.level, b, fixed(c.from)));
+    STEPS.push({ title: c.chapter + ': fale com ' + c.npc[1], why: 'Entre no portal novo e conheça a nova terra.', done: function (s) { return !!s.flags['talk_' + c.npc[0]] || !!s.flags['boss_' + b]; }, to: function () { return { map: c.id, npc: c.npc[0] }; } });
+    STEPS.push(task(c.task.title, c.task.why, 'key_' + b, b, c.id));
+    STEPS.push(train(c.level + 10, b, fixed(c.id)));
+    STEPS.push(boss(b, c.boss[1], 'Entre no portal vermelho: ' + c.lairName + '.'));
+  });
+  STEPS.push({ title: 'Lenda: chegue ao nível 100', why: 'Cace campeões, faça caçadas e vença os eventos.', done: function (s) { return s.level >= 100; }, to: function () { return { map: 'abismo', train: true }; } });
+  var SOURCE = { herb: 'floresta', crystal: 'caverna', ember: 'vulcao', scale: 'vulcao' };
+
+  function current() {
+    var s = G.state;
+    for (var i = 0; i < STEPS.length; i++) if (!STEPS[i].done(s)) return i;
+    return STEPS.length;
+  }
+  /* itens que estão impedindo o próximo nível */
+  function lacking() {
+    var s = G.state, gate = G.data.progression.levelGates[s.level + 1];
+    if (!gate || s.xp < G.prog.xpForNext(s.level)) return null;
+    for (var id in gate) if ((s.inventory[id] || 0) < gate[id]) return { id: id, have: s.inventory[id] || 0, need: gate[id] };
+    return null;
+  }
+  function goal() {
+    var s = G.state, l = lacking();
+    var pend = STEPS[current()];
+    if (l && (!pend || pend.to(s).train)) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
+    var live = G.mission && G.mission.status();
+    if (live) return { text: live, to: null };
+    var i = current(), st = STEPS[i];
+    if (!st) return { text: 'Você é a Lenda da Aurora!', to: null };
+    var to = st.to(s), text = st.title;
+    if (to.train) text += s.mapId === to.map ? ' (você está no lugar certo)' : ' em ' + G.data.lore.areas[to.map].name;
+    return { text: text, to: to };
+  }
+
+  /* primeiro portal do caminho entre duas áreas */
+  function portalTo(from, to) {
+    var seen = {}, queue = [[from, null]];
+    seen[from] = true;
+    while (queue.length) {
+      var c = queue.shift();
+      var list = G.data.maps[c[0]].portals;
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i], first = c[1] || p;
+        if (p.to === to) return first;
+        if (!seen[p.to]) { seen[p.to] = true; queue.push([p.to, first]); }
+      }
+    }
+    return null;
+  }
+  /* menor caminho pelos pisos, desviando de paredes */
+  function walk(map, sx, sy, tx, ty) {
+    var prev = {}, queue = [[tx, ty]], i = 0;
+    prev[tx + ',' + ty] = [tx, ty];
+    while (i < queue.length) {
+      var c = queue[i++];
+      if (c[0] === sx && c[1] === sy) break;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var x = c[0] + d[0], y = c[1] + d[1], k = x + ',' + y;
+        if (!prev[k] && ((x === sx && y === sy) || '.,d'.indexOf((map.tiles[y] || '').charAt(x)) >= 0 && (map.tiles[y] || '').charAt(x))) { prev[k] = c; queue.push([x, y]); }
+      });
+    }
+    var out = [], at = [sx, sy];
+    while (out.length < 12 && prev[at[0] + ',' + at[1]] && (at[0] !== tx || at[1] !== ty)) {
+      at = prev[at[0] + ',' + at[1]];
+      out.push([at[0] + 0.5, at[1] + 0.5]);
+    }
+    return out;
+  }
+  function guide() {
+    var s = G.state;
+    if (!on || !s) return null;
+    var g = goal(), to = g.to;
+    if (!to) return null;
+    var key = [s.mapId, Math.floor(s.x), Math.floor(s.y), g.text].join();
+    if (key === cache.key) return cache.value;
+    cache.key = key;
+    cache.value = null;
+    var map = G.data.maps[s.mapId], end = null;
+    if (s.mapId !== to.map) end = portalTo(s.mapId, to.map);
+    else if (to.boss) end = map.bossAt;
+    else if (to.at) end = to.at;
+    else if (to.npc) end = map.npcs.filter(function (n) { return n.id === to.npc; })[0];
+    if (!end) return null;
+    cache.value = { path: walk(map, Math.floor(s.x), Math.floor(s.y), end.x, end.y).slice(1), end: [end.x + 0.5, end.y + 0.5] };
+    return cache.value;
+  }
+  function fragments() {
+    return ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan'].filter(function (b) { return G.state.flags['boss_' + b]; }).length;
+  }
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function panel(c) {
+    c.textContent = '';
+    var s = G.state, now = current(), n = fragments();
+    var top = el('div', 'card gold', null, c);
+    el('h3', null, '✨ Fragmentos da Brasa: ' + n + ' de 5', top);
+    var row = el('div', 'frags', null, top);
+    for (var i = 0; i < 5; i++) el('span', 'frag' + (i < n ? ' got' : ''), '🔥', row);
+    el('p', null, 'Morvan quebrou o sol de Alvorim em cinco pedaços. Recupere todos para amanhecer e libertar a princesa Lia.', top);
+    var b = el('button', 'btn', 'Rastro dourado: ' + (on ? 'ligado' : 'desligado'), c);
+    b.type = 'button';
+    b.onclick = function () {
+      on = !on; cache.key = '';
+      try { localStorage.setItem('aurora.rastro', on ? 'sim' : 'nao'); } catch (e) { /* sem armazenamento */ }
+      panel(c);
+    };
+    el('h2', null, 'Seu caminho', c);
+    STEPS.forEach(function (st, k) {
+      var card = el('div', 'card step' + (k < now ? ' done' : k === now ? ' now' : ''), null, c);
+      el('h3', null, (k < now ? '✔ ' : k === now ? '➜ ' : '🔒 ') + st.title, card);
+      if (k === now) el('p', null, goal().text + '. ' + st.why, card);
+    });
+    if (now === STEPS.length) el('div', 'card gold', goal().text, c);
+  }
+
+  G.journey = { text: function () { return goal().text; }, guide: guide, panel: panel, fragments: fragments, steps: STEPS };
 })();
 
 </script>
@@ -2098,6 +2228,15 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     });
   }
   var colorCache = {};
+  var tintNow = null, tinted = {};
+  function retint(h) {
+    var key = h + tintNow;
+    if (tinted[key]) return tinted[key];
+    var a = rgb(h), t = rgb(tintNow), l = a[0] * 0.3 + a[1] * 0.6 + a[2] * 0.1;
+    if (l > 0.86) return (tinted[key] = a);
+    var k = 0.45 + l * 1.3;
+    return (tinted[key] = [Math.min(1, t[0] * k), Math.min(1, t[1] * k), Math.min(1, t[2] * k)]);
+  }
   function color(h) { return colorCache[h] || (colorCache[h] = rgb(h)); }
   function put(m, matrix, col, o) {
     bind(m);
@@ -2111,7 +2250,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   var flash = 0;
   function P(base, shape, x, y, z, sx, sy, sz, col, o) {
     o = o || {};
-    put(mesh[shape], mul(base, trs(x, y, z, o.ry, o.rx, o.rz, sx, sy, sz)), flash ? [1, 1, 1] : color(col), flash ? { e: 0.8 } : o);
+    put(mesh[shape], mul(base, trs(x, y, z, o.ry, o.rx, o.rz, sx, sy, sz)), flash ? [1, 1, 1] : (tintNow ? retint(col) : color(col)), flash ? { e: 0.8 } : o);
   }
   function shadow(x, z, r) { put(mesh.cyl, trs(x, 0.012, z, 0, 0, 0, r * 2, 0.01, r * 2), [0, 0, 0], { a: 0.28, e: 1 }); }
   function J(base, x, y, z, rx, ry, rz) { return mul(base, trs(x, y, z, ry, rx, rz, 1)); }
@@ -2142,11 +2281,17 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       P(m, 'box', 0, 0, 0.36, 0.042, 0.042, 1.3, '#8a5a32');
       P(m, 'ball', 0, 0, 1.02, 0.09, 0.09, 0.09, '#c9a23a');
       tip(1.2, 0.18, 0.34, c);
+      if (id === 'coral') { P(m, 'box', 0, 0, 1.08, 0.42, 0.045, 0.06, c, lit); [-0.19, 0.19].forEach(function (x) { P(m, 'box', x, 0, 1.2, 0.05, 0.04, 0.2, c, lit); P(m, 'cone', x, 0, 1.37, 0.09, 0.18, 0.04, c, { rx: 1.57, e: lit.e }); }); }
       P(m, 'cone', 0, -0.09, 0.98, 0.1, 0.2, 0.04, id === 'gelo' ? '#7fd8ff' : '#2fb5a8', { rz: 3.14 });
       if (id === 'gelo') [-1, 1].forEach(function (k) { P(m, 'cone', k * 0.09, 0, 1.08, 0.07, 0.24, 0.04, '#e8fbff', { rx: 1.57, rz: -k * 0.5, e: 0.8 }); });
       else [-1, 1].forEach(function (k) { P(m, 'cone', k * 0.09, 0, 1.06, 0.05, 0.18, 0.04, c, { rx: 1.57, e: lit.e }); });
+    } else if (id === 'vidro') {
+      grip(0.2, '#5a3a6a');
+      P(m, 'box', 0, 0, 0.1, 0.24, 0.06, 0.06, '#e3b64f');
+      for (i = 0; i < 7; i++) P(m, 'box', i * i * 0.006, 0, 0.18 + i * 0.105, 0.1 + i * 0.012, 0.03, 0.13, c, lit);
+      P(m, 'cone', 0.3, 0, 0.93, 0.16, 0.2, 0.04, c, { rx: 1.57, rz: -0.6, e: lit.e });
     } else {
-      var big = id === 'aurora' ? 1.3 : id === 'brasa' || id === 'cristal' ? 1.15 : 1, len = 0.62 * big, z = 0.1 + len / 2;
+      var big = id === 'infinito' ? 1.45 : id === 'aurora' ? 1.3 : id === 'brasa' || id === 'cristal' ? 1.15 : 1, len = 0.62 * big, z = 0.1 + len / 2;
       grip(0.2, id === 'madeira' ? '#5b3a24' : '#33222e');
       P(m, 'ball', 0, 0, -0.13, 0.09, 0.09, 0.09, id === 'madeira' ? '#8a5a32' : '#ffd84a');
       P(m, 'box', 0, 0, 0.1, id === 'aurora' ? 0.34 : 0.25, 0.06, 0.06, id === 'madeira' ? '#8a5a32' : '#c9a23a');
@@ -2157,6 +2302,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       if (id === 'cristal') for (i = 0; i < 4; i++) P(m, 'cone', i % 2 ? 0.075 : -0.075, 0, 0.24 + i * 0.13, 0.06, 0.16, 0.03, '#cdf2ff', { rx: 1.57, rz: i % 2 ? -0.6 : 0.6, e: 0.8 });
       if (id === 'brasa') for (i = 0; i < 4; i++) P(m, 'cone', 0, 0.08, 0.24 + i * 0.14, 0.07, 0.13 + Math.sin(clock * 12 + i * 2) * 0.05, 0.05, i % 2 ? '#ffd23f' : '#ff5a1f', { e: 1, a: 0.9 });
       if (id === 'aurora') P(m, 'ball', 0, 0, z, 0.3, 0.14, len * 1.2, '#ffe36b', { e: 1, a: 0.18 });
+      if (id === 'infinito') { P(m, 'ball', 0, 0, z, 0.38, 0.16, len * 1.25, c, { e: 1, a: 0.22 }); for (i = 0; i < 5; i++) P(m, 'rock', Math.sin(clock * 4 + i * 1.26) * 0.16, Math.cos(clock * 4 + i * 1.26) * 0.12, 0.2 + i * 0.17, 0.07, 0.07, 0.07, ['#ff6a6a', '#ffd23f', '#6fffa0', '#6fd0ff', '#d07aff'][i], { e: 1 }); }
     }
   }
   /* cada armadura muda o peito, os ombros e as costas */
@@ -2170,6 +2316,10 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     else if (id === 'cristal') { plate(c, '#ffffff'); pads('ball', c, 0.24, 0.17, 0.24, 0.87, 0.2, 0.3); pads('cone', '#dff6ff', 0.12, 0.32, 0.12, 1.03, 0.5, 0.8); }
     else if (id === 'brasa') { plate(c, '#ffd23f'); pads('ball', '#8a2410', 0.3, 0.2, 0.3, 0.88, 0.3); pads('cone', '#ffb02e', 0.1, 0.3, 0.1, 1.03, 0.75, 0.9); cape('#9c1f14'); }
     else if (id === 'escama') { plate(c, '#ffe36b'); for (i = 0; i < 9; i++) P(b, 'cone', (i % 3 - 1) * 0.13, 0.57 + Math.floor(i / 3) * 0.11, 0.2, 0.12, 0.1, 0.03, i % 2 ? '#1f7a4c' : '#4fd08a', { rz: 3.14 }); pads('ball', '#1f7a4c', 0.3, 0.2, 0.3, 0.88, 0.3); pads('cone', '#f5e6c0', 0.09, 0.28, 0.09, 1.02, 0.6); cape('#14573a'); }
+    else if (id === 'coral') { plate(c, '#9ff0ff'); pads('ball', c, 0.3, 0.2, 0.3, 0.88, 0.3); pads('cone', '#ffd0c0', 0.08, 0.3, 0.08, 1.04, 0.35); pads('cone', '#ff9aa8', 0.08, 0.24, 0.08, 1.0, 1.0); cape('#1f6f8a'); }
+    else if (id === 'areia') { plate(c, '#2a6ae0'); for (i = 0; i < 5; i++) P(b, 'box', (i - 2) * 0.09, 0.86 - Math.abs(i - 2) * 0.03, 0.2, 0.07, 0.09, 0.03, i % 2 ? '#2a6ae0' : '#ffd84a', { e: 0.4 }); pads('box', '#ffd84a', 0.26, 0.09, 0.28, 0.9, 0.35, 0.4); cape('#e8e0c0'); }
+    else if (id === 'celeste') { plate(c, '#7ad7ff'); pads('ball', '#ffffff', 0.3, 0.2, 0.3, 0.89, 0.25, 0.3); [-1, 1].forEach(function (k) { var wg = J(b, k * 0.14, 0.82, -0.24, 0, k * (0.4 + Math.sin(clock * 3) * 0.22), 0); for (var f = 0; f < 4; f++) P(wg, 'ball', k * (0.22 + f * 0.13), 0.12 - f * 0.1, 0, 0.34 - f * 0.04, 0.12, 0.03, '#f4f8ff', { e: 0.6, rz: k * (0.5 - f * 0.22) }); }); }
+    else if (id === 'vazio') { plate('#1a0a30', '#ff4ad0'); pads('rock', c, 0.34, 0.24, 0.34, 0.9, 0.3, 0.2); pads('cone', '#ff4ad0', 0.11, 0.44, 0.11, 1.08, 0.65, 0.9); cape('#12061f'); for (i = 0; i < 4; i++) P(b, 'rock', Math.sin(clock * 2 + i * 1.57) * 0.55, 0.6 + Math.sin(clock * 3 + i) * 0.2, Math.cos(clock * 2 + i * 1.57) * 0.55, 0.09, 0.13, 0.09, '#ff6ad0', { e: 1 }); }
     else { plate(c, '#ffffff'); pads('ball', '#ffd84a', 0.32, 0.21, 0.32, 0.89, 0.25, 0.25); pads('cone', c, 0.12, 0.36, 0.12, 1.06, 0.55, 0.6); cape(c); P(b, 'ball', 0, 0.95, -0.26, 0.6, 0.6, 0.06, c, { e: 1, a: 0.2 }); }
   }
 
@@ -2373,6 +2523,44 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       human(mul(b, trs(0, 0, 0, 0, 0, 0, 1.75)), { body: 'f', outfit: 2, skin: '#d9d2ff', cloth: '#2a1456', hair: '#c9c2ff', style: 1, crown: '#c9e8ff' }, w, 0);
       for (var i = 0; i < 7; i++) { var a = -t * 1.6 + i * 0.9; P(b, 'rock', Math.sin(a) * 1.4, 1.1 + Math.sin(t * 2 + i) * 0.5, Math.cos(a) * 1.4, 0.2, 0.36, 0.2, '#bfe4ff', { e: 1, a: 0.9 }); }
       P(b, 'ball', 0, 2.55, -0.3, 1.1, 1.1, 0.1, '#e8f6ff', { e: 1, a: 0.35 });
+    },
+    pirata: function (b, t, w, c) {
+      human(mul(b, trs(0, 0, 0, 0, 0, 0, 1.12)), { body: 'm', outfit: 1, skin: '#9fc8b0', cloth: c || '#2a6a6a', hair: '#1a2a24', style: 1, sword: true, hat: c || '#1a3a4a', wpn: { id: 'ferro', kind: 'espada', color: '#a8c8c0' } }, w, 0);
+      eyes(b, 0.11, 1.22, 0.27, 0.07, '#7dffd0', 1);
+    },
+    escorpiao: function (b, t, w, c) {
+      c = c || '#59c8e0';
+      for (var i = 0; i < 6; i++) { var k = i < 3 ? -1 : 1, l = J(b, k * 0.22, 0.24, (i % 3 - 1) * 0.2, 0, 0, k * (-0.5 + Math.sin(w + i * 2) * 0.22)); P(l, 'box', k * 0.2, 0.02, 0, 0.42, 0.06, 0.07, '#3a6a78'); }
+      P(b, 'ball', 0, 0.28, 0, 0.58, 0.3, 0.72, c);
+      [-1, 1].forEach(function (k) { P(b, 'box', k * 0.3, 0.26, 0.42, 0.09, 0.09, 0.34, c, { ry: k * 0.4 }); P(b, 'ball', k * 0.42, 0.28, 0.62, 0.24, 0.16, 0.3, c, { e: 0.2 }); });
+      for (var s = 0; s < 5; s++) P(b, 'ball', 0, 0.36 + s * 0.17, -0.38 - Math.sin(s * 0.75) * 0.22 + s * s * 0.012, 0.22 - s * 0.022, 0.2 - s * 0.02, 0.22 - s * 0.022, c);
+      P(b, 'cone', 0, 1.14 + Math.sin(t * 5) * 0.05, -0.2, 0.13, 0.3, 0.13, '#ff5a7a', { rx: 2.2, e: 0.8 }); eyes(b, 0.1, 0.4, 0.32, 0.07, '#ffe36b', 1);
+    },
+    farao: function (b, t, w) {
+      var m = mul(b, trs(0, 0, 0, 0, 0, 0, 1.9));
+      human(m, { body: 'm', outfit: 2, skin: '#8a7a5a', cloth: '#e3b64f', hair: '#2a4ac0', style: 1, sword: true, armor: 'areia', arm: '#e3b64f', wpn: { id: 'vidro', kind: 'espada', color: '#ffe36b', glow: true } }, w, 0);
+      P(m, 'box', 0, 1.42, -0.06, 0.62, 0.2, 0.3, '#ffd84a', { e: 0.4 }); [-1, 1].forEach(function (k) { P(m, 'box', k * 0.3, 1.02, -0.02, 0.12, 0.6, 0.2, '#2a4ac0'); }); P(m, 'cone', 0, 1.62, 0.16, 0.1, 0.24, 0.1, '#ff5a3a', { e: 0.9 }); eyes(m, 0.085, 1.09, 0.24, 0.07, '#ffef9a', 1);
+    },
+    kraken: function (b, t) {
+      var y = 1.3 + Math.sin(t * 1.5) * 0.12;
+      P(b, 'ball', 0, y + 0.4, -0.2, 1.7, 2.0, 1.5, '#7a2a8a'); P(b, 'ball', 0, y - 0.1, 0.2, 1.5, 0.9, 1.3, '#94389f');
+      [-1, 1].forEach(function (k) { P(b, 'ball', k * 0.4, y + 0.2, 0.62, 0.4, 0.5, 0.24, '#fff6c0', { e: 0.9 }); P(b, 'ball', k * 0.4, y + 0.18, 0.76, 0.1, 0.36, 0.06, '#1a0a20'); });
+      for (var i = 0; i < 8; i++) { var a = i * 0.785; for (var s = 0; s < 6; s++) { var r = 0.7 + s * 0.27; P(b, 'ball', Math.sin(a + Math.sin(t * 2 + i + s * 0.5) * 0.22) * r, Math.max(0.1, 0.8 - s * 0.16) + (s > 3 ? Math.abs(Math.sin(t * 3 + i)) * 0.4 * (s - 3) : 0), Math.cos(a + Math.sin(t * 2 + i + s * 0.5) * 0.22) * r, 0.44 - s * 0.055, 0.4 - s * 0.05, 0.44 - s * 0.055, s % 2 ? '#94389f' : '#7a2a8a'); } }
+    },
+    fenix_negra: function (b, t) {
+      var h = J(b, 0, 1.5 + Math.sin(t * 2) * 0.18, 0), f = Math.sin(t * 4) * 0.5;
+      P(h, 'ball', 0, 0, 0, 0.8, 0.95, 0.9, '#1c1024'); P(h, 'ball', 0, 0.62, 0.3, 0.5, 0.5, 0.5, '#2a1834'); P(h, 'cone', 0, 0.56, 0.68, 0.18, 0.4, 0.18, '#ffb02e', { rx: 1.57, e: 0.8 }); eyes(h, 0.13, 0.72, 0.52, 0.1, '#ff3a3a', 1);
+      [-1, 1].forEach(function (k) { var wg = J(h, k * 0.3, 0.15, -0.1, 0, 0, k * f); for (var i = 0; i < 6; i++) { P(wg, 'box', k * (0.3 + i * 0.3), 0, -i * 0.05, 0.34, 0.05, 0.8 - i * 0.09, i % 2 ? '#2a1834' : '#1c1024'); P(wg, 'cone', k * (0.3 + i * 0.3), 0, -0.45 + i * 0.01, 0.2, 0.36, 0.06, i % 2 ? '#c0306a' : '#ff6a2a', { rx: -1.57, e: 0.9 }); } });
+      for (var j = 0; j < 5; j++) P(h, 'cone', (j - 2) * 0.17, -0.5 - Math.abs(Math.sin(t * 6 + j)) * 0.15, -0.55, 0.2, 0.75, 0.14, j % 2 ? '#ff6a2a' : '#c0306a', { rx: -2.3, e: 1 });
+      for (var k2 = 0; k2 < 3; k2++) P(h, 'cone', (k2 - 1) * 0.14, 1.02, 0.18, 0.11, 0.36, 0.11, '#ff5a3a', { rx: -0.4, e: 1 });
+    },
+    devorador: function (b, t) {
+      var h = J(b, 0, 1.9 + Math.sin(t * 1.2) * 0.15, 0), i;
+      P(h, 'ball', 0, 0, -0.2, 2.6, 2.6, 2.0, '#0c0416'); P(h, 'ball', 0, -0.25, 0.75, 1.5, 0.9 + Math.sin(t * 2) * 0.2, 0.3, '#ff3a8a', { e: 0.9 }); P(h, 'ball', 0, -0.25, 0.86, 1.1, 0.6, 0.18, '#1a0010');
+      for (i = 0; i < 10; i++) P(h, 'cone', -0.6 + (i % 5) * 0.3, -0.25 + (i < 5 ? 0.33 : -0.33), 0.96, 0.16, 0.3, 0.1, '#f4ecff', { rz: i < 5 ? 3.14 : 0, e: 0.5 });
+      [[-0.5, 0.45], [0.5, 0.45], [0, 0.8], [-0.82, 0.12], [0.82, 0.12]].forEach(function (e, k) { P(h, 'ball', e[0], e[1], 0.68, 0.26, 0.2 + Math.abs(Math.sin(t * 2 + k)) * 0.06, 0.12, '#ffd23f', { e: 1 }); });
+      for (i = 0; i < 12; i++) { var a = t * 0.8 + i * 0.524; P(h, 'rock', Math.sin(a) * 2.0, Math.sin(t * 2 + i) * 0.4, Math.cos(a) * 2.0 - 0.2, 0.3, 0.46, 0.3, i % 3 ? '#7a2aff' : '#ffd23f', { e: 0.95 }); }
+      [-1, 1].forEach(function (k) { P(h, 'cone', k * 0.95, 1.35, -0.2, 0.45, 1.2, 0.45, '#3a1060', { rz: -k * 0.6 }); });
     },
     /* pets */
     coelho: function (b, t) { var y = Math.abs(Math.sin(t * 5)) * 0.14, h = J(b, 0, y, 0); P(h, 'ball', 0, 0.26, -0.05, 0.42, 0.38, 0.5, '#fff4f0'); P(h, 'ball', 0, 0.54, 0.18, 0.34, 0.32, 0.32, '#fff4f0'); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.09, 0.86, 0.14, 0.11, 0.42, 0.08, '#ffc0d0', { rz: -k * 0.2 }); }); eyes(h, 0.08, 0.57, 0.33, 0.06, '#c0305a'); P(h, 'ball', 0, 0.3, -0.32, 0.18, 0.18, 0.18, '#fff'); },
@@ -2891,7 +3079,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       flash = e.flash > 0 ? 1 : 0;
       (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw, 0, 0, e.elite ? 1.35 : 1), clock + e.homeX, a.w);
       flash = 0;
-      var top = e.id === 'colosso' ? 4.2 : e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
+      var top = e.id === 'colosso' ? 4.2 : /kraken|devorador|rainha|fenix_negra/.test(e.id) ? 4 : e.id === 'farao' ? 3.2 : e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
       if (e.boss || e.hp < e.maxHp) hpbar(e.x, top, e.y, e.hp / e.maxHp, e.boss ? 80 : 34);
       if (e.boss || e.elite) label(e.name, e.x, top + 0.3, e.y, e.elite ? '#ffd23f' : '#ff9a9a', 12);
     });
@@ -2950,6 +3138,22 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     drawParts(dt, H);
     if (!cine) minimap(s, map);
   }
+
+  /* criaturas dos capítulos: reaproveitam um modelo com cor e tamanho próprios */
+  if (G.chapters) G.chapters.list.forEach(function (ch) {
+    THEME[ch.id] = ch.theme;
+    ch.mobs.map(function (m) { return [m[0], m[2], m[3], 1]; }).concat([[ch.boss[0], ch.boss[2], null, ch.boss[0] === 'rainha' ? 3 : 1]]).forEach(function (m) {
+      var id = m[0], model = m[1], col = m[2], size = m[3], base = DRAW[model];
+      if (id === model && size === 1) return;
+      DRAW[id] = function (b, t, w) {
+        var x = size === 1 ? b : mul(b, trs(0, 0, 0, 0, 0, 0, size));
+        if (model === 'pirata' || model === 'escorpiao') return DRAW[model](x, t, w, col);
+        if (model === 'dragao_menor') return dragon(mul(x, trs(0, 0, 0, 0, 0, 0, 1.15)), col || '#e0a23a', '#8a5a20', w);
+        tintNow = col; base(x, t, w); tintNow = null;
+        if (id === 'rainha') for (var i = 0; i < 6; i++) { var a = t + i * 1.047; P(x, 'rock', Math.sin(a) * 0.5, 0.75 + Math.sin(t * 3 + i) * 0.1, Math.cos(a) * 0.5 - 0.18, 0.08, 0.24, 0.08, '#e0b0ff', { e: 1 }); }
+      };
+    });
+  });
 
   var mini = null, miniId = '';
   function minimap(s, map) {
@@ -3583,10 +3787,11 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   /* um único sorteio por monstro, do mais raro para o mais comum */
   function chestFor(e) {
     if (e.boss) return 3;
-    var table = DROPS[e.id] || DROPS.slime, mult = (e.elite ? 4 : 1) * (1 + (G.state.luck || 0)), roll = Math.random() * 100;
+    var table = DROPS[e.id] || DROPS.sombra, mult = (e.elite ? 4 : 1) * (1 + (G.state.luck || 0)), roll = Math.random() * 100;
     for (var t = 3; t >= 0; t--) if ((roll -= table[t] * mult) < 0) return t;
     return -1;
   }
+  if (G.chapters) G.chapters.list.forEach(function (c, i) { c.mobs.forEach(function (m) { DROPS[m[0]] = [4, 9, 5 + i * 0.5, 1.5 + i * 0.3]; }); });
   G.bus.on('kill', function (e) {
     if (e.elite) G.state.stats.elites = (G.state.stats.elites || 0) + 1;
     var tier = chestFor(e);
@@ -3973,6 +4178,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     pescador: ['m', 0.68, 0.8], marinheira: ['f', 0.82, 1.14], viajante: ['f', 1.22, 1.0], druida: ['m', 0.72, 0.86],
     bruxa: ['f', 1.45, 0.84], eremita: ['m', 0.88, 0.88], minerador: ['m', 1.0, 1.1], montanhista: ['f', 1.1, 1.18],
     xama: ['m', 0.62, 0.78], ferreiro_fogo: ['m', 0.58, 1.02], cavaleiro_nobre: ['m', 1.08, 0.94], lia: ['f', 1.55, 0.98],
+    capitao: ['m', 0.82, 0.96], zahra: ['f', 1.04, 1.15], bardo: ['m', 1.25, 0.9], aurel: ['m', 0.66, 0.9], sem_nome: ['f', 0.72, 0.78],
+    kraken: ['m', 0.25, 0.68], farao: ['m', 0.5, 0.74], rainha: ['f', 0.75, 0.9], fenix_negra: ['f', 0.5, 0.95], devorador: ['m', 0.15, 0.65],
     golem_pedra: ['m', 0.4, 0.7], yeti: ['m', 0.55, 1.12], dragao: ['m', 0.3, 0.8], rei_sombrio: ['m', 0.7, 0.76], morvan: ['m', 0.92, 0.86], nyx: ['f', 0.6, 0.82]
   };
   var MEN = /felipe|daniel|antonio|ricardo|thiago|male(?!.*female)|masculin/i;
@@ -4046,6 +4253,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] },
     nyx: { n: 6, title: 'Nyx, a Rainha Sem Rosto', pre: [['Narrador', 'Sob uma lua partida ao meio, uma figura sem rosto se levanta do trono.'], ['boss', 'Vocês acenderam um sol. Que graça. Toda chama um dia se apaga.'], ['Lia', 'O sino! Ela tem medo do sino!'], ['hero', 'Então escute bem, Nyx. Esta noite acaba agora.']] }
   };
+  if (G.chapters) G.chapters.list.forEach(function (c) { BOSS[c.boss[0]] = { n: c.n, chapter: true, title: c.boss[1], pre: c.pre }; });
   var AREA = {
     campos: 'Os Campos Dourados. Sem sol, o trigo quase não cresce. Bom lugar para treinar.',
     praia: 'A Costa das Marés. Foi daqui que o barco de Morvan partiu.',
@@ -4057,6 +4265,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     castelo: 'O Castelo Sem Manhã. O quarto Fragmento está na coroa do rei.',
     torre: 'A Torre do Eclipse. O último Fragmento. É aqui que tudo termina.'
   };
+
+  if (G.chapters) for (var area_ in G.chapters.area) AREA[area_] = G.chapters.area[area_];
 
   function el(tag, cls, text, parent) {
     var e = document.createElement(tag);
@@ -4182,7 +4392,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       }
       return shot(l[0], l[1], 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });
-    shots[0].card = [boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
+    shots[0].card = [BOSS[boss].chapter ? 'Capítulo ' + BOSS[boss].n : boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
     play(shots, done);
   }
   /* ---------- derrota dos chefes: quem fala aparece em cena ---------- */
@@ -4205,7 +4415,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     function narr(text, cams, actors, extra) { return say('Narrador', 'narrador', text, cams, actors, extra); }
     function talkBoss(text, a) { return say(boss, id, text, near(6, a || 0.4), [down, hero], { kind: 'boss', face: '🏆' }); }
     var shots = [shot('Vitória!', boss + ' foi derrotado!', 'narrador', at(p.x, p.y, 6, -0.5, 1), at(p.x, p.y, 9, 0.6, 1),
-      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
+      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: BOSS[id].chapter ? ['Capítulo ' + n + ' completo', boss] : n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: BOSS[id].chapter || n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
     var lia = person('lia', p.x + 2.2, p.y + 0.4, { mirror: true });
     var liaCam = [at(p.x + 2.2, p.y + 0.4, 6, -0.3, 1), at(p.x + 2.2, p.y + 0.4, 4, 0, 1)];
     if (id === 'golem_pedra') shots.push(
@@ -4225,6 +4435,15 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       talkBoss('Morvan me disse que minha filha tinha morrido... Ela está viva?'),
       say(s.name, heroVoice(), 'Está viva. E eu vou trazê-la de volta.', [at(hero.x, hero.y, 6, 0.9, 1), at(hero.x, hero.y, 4.5, 0.6, 1)], [down, hero], { kind: 'hero' }),
       talkBoss('Então vá à Torre do Eclipse. Traga a minha Lia para casa.', -0.4));
+    else if (BOSS[id].chapter) {
+      var ch = G.chapters.byBoss(id), friend = person('lia', p.x + 1.8, p.y + 1.4), guide = person(ch.npc[0], p.x - 1.9, p.y + 1.2);
+      ch.end.forEach(function (l, i) {
+        if (l[0] === 'boss') return shots.push(talkBoss(l[1]));
+        if (l[0] === 'narr') return shots.push(narr(l[1], near(9 + i, i % 2 ? 0.7 : -0.6), [down, hero, gem]));
+        var a = l[0] === 'lia' ? friend : guide;
+        shots.push(say(a.name, l[0], l[1], [at(a.x, a.y, 6, -0.3, 1), at(a.x, a.y, 4, 0, 1)], [hero, a]));
+      });
+    }
     else if (id === 'nyx') shots.push(
       talkBoss('Impossível... um sino... uma criança... e você.'),
       narr('Nyx se desfaz em poeira prateada, e a lua volta a ficar inteira.', near(9, -0.6), [hero, { gem: true, big: true, x: p.x, y: p.y }]),
@@ -4975,7 +5194,9 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var s = G.state;
     if (!net.online || !s || s.admin) return;
     var kills = Object.keys(s.kills).reduce(function (n, k) { return n + (s.kills[k] || 0); }, 0);
-    db('ranking/' + uid()).set({ name: s.name, level: s.level, score: s.level * 100000 + Math.min(99999, kills), wins: s.wins || 0, clan: clanName }).catch(function () {});
+    var row = { name: s.name, level: s.level, score: s.level * 100000 + Math.min(99999, kills), wins: s.wins || 0, clan: clanName };
+    /* regras antigas do Firebase só aceitam até o nível 30 */
+    db('ranking/' + uid()).set(row).catch(function () { db('ranking/' + uid()).set(Object.assign({}, row, { level: Math.min(30, row.level) })).catch(function () {}); });
     if (clanId) db('members/' + clanId + '/' + uid()).set({ name: s.name, level: s.level }).catch(function () {});
   }
   G.online = { publish: publish };
@@ -5501,12 +5722,12 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
 
   /* ---------- 5º chefe: os quatro braseiros contra o relógio ---------- */
-  var FIRE_AT = [[9, 8], [42, 8], [9, 28], [42, 28]], fires = [], fireT = 0;
+  var FIRE_AT = [[9, 8], [42, 8], [9, 28], [42, 28]], fires = [], fireT = 0, fireMap = 'torre';
   function braziers() {
     return FIRE_AT.map(function (p, i) {
       return obj('torre', p[0], p[1], { type: 'brazier', label: 'Braseiro', on: F('key_morvan') || fires[i], use: function () {
         if (F('key_morvan') || fires[i]) return;
-        if (fireT <= 0) { fireT = 75; toast('Acenda os 4 braseiros em 75 segundos!'); }
+        if (fireT <= 0) { fireT = 75; fireMap = 'torre'; toast('Acenda os 4 braseiros em 75 segundos!'); }
         fires[i] = true; G.sound.play('mission'); around('sombra', S().x, S().y, 2);
         if (fires.filter(Boolean).length === 4) { fireT = 0; set('key_morvan'); pay(1500, 5000); say('A luz vence a sombra', ['Os quatro braseiros ardem. A barreira de Morvan se apaga.', 'O topo da torre está aberto.']); }
       } });
@@ -5594,6 +5815,55 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     } });
   }
 
+  /* ---------- missões dos capítulos 3 a 7 ---------- */
+  var TASK_AT = [[12, 9], [40, 9], [25, 28], [9, 27], [43, 26]], step2 = {};
+  function keyOf(c) { return 'key_' + c.boss[0]; }
+  function chapterDone(c) { set(keyOf(c)); pay(c.boss[3][4], Math.round(c.boss[3][3] * 0.15)); say(c.task.title, c.task.end); }
+  function tabletCount(c) { return c.task.at.filter(function (a, i) { return F('tab' + c.n + '_' + i); }).length; }
+  function chapterObjects(map) {
+    var list = [];
+    if (!G.chapters) return list;
+    G.chapters.list.forEach(function (c) {
+      var t = c.task, open = F(c.gate) && !F(keyOf(c)) && !F('boss_' + c.boss[0]);
+      if (!open) return;
+      if (t.type === 'collect') return t.at.forEach(function (a, i) {
+        if (a[0] !== map || F('tab' + c.n + '_' + i)) return;
+        list.push(obj(a[0], a[1], a[2], { type: t.obj, label: t.label, use: function () {
+          set('tab' + c.n + '_' + i);
+          var n = tabletCount(c);
+          say('Tábua ' + n + ' de ' + t.at.length, [t.texts[i]], function () { if (n === t.at.length) chapterDone(c); });
+        } }));
+      });
+      if (map !== c.id) return;
+      if (t.type === 'defend') list.push(obj(map, 14, 12, { type: t.obj, label: t.label, on: !!run, use: function () {
+        if (run) return;
+        var at = obj(map, 14, 12, {});
+        say(t.title, t.intro, function () {
+          var waves = [];
+          for (var w = 0; w < t.waves; w++) waves.push([[c.mobs[w % 3][0], 3 + Math.floor(w / 2)], [c.mobs[(w + 1) % 3][0], 2 + Math.floor(w / 3)]]);
+          defend(map, at, waves, function () { chapterDone(c); });
+        });
+      } }));
+      if (t.type === 'order') [3, 1, 5, 2, 4].forEach(function (n, i) {
+        list.push(obj(map, TASK_AT[i][0], TASK_AT[i][1], { type: t.obj, size: n, label: t.label, on: n <= (step2[c.n] || 0), use: function () {
+          if (n === (step2[c.n] || 0) + 1) {
+            step2[c.n] = n; G.sound.play('mission'); around(c.mobs[n % 3][0], S().x, S().y, 2);
+            if (n === 5) chapterDone(c); else toast('Nota ' + n + ' de 5.');
+          } else { step2[c.n] = 0; toast('Nota errada! Do menor para o maior.'); around(c.mobs[0][0], S().x, S().y, 3); }
+        } }));
+      });
+      if (t.type === 'timed') FIRE_AT.forEach(function (p, i) {
+        list.push(obj(map, p[0], p[1], { type: t.obj, label: t.label, on: fires[i], use: function () {
+          if (fires[i]) return;
+          if (fireT <= 0) { fireT = 90; fireMap = map; toast('Toque os 4 em 90 segundos!'); }
+          fires[i] = true; G.sound.play('mission'); around(c.mobs[i % 3][0], S().x, S().y, 2);
+          if (fires.filter(Boolean).length === 4) { fireT = 0; fires = []; chapterDone(c); }
+        } }));
+      });
+    });
+    return list;
+  }
+
   /* ---------- o que existe em cada mapa ---------- */
   function ready(level, boss) { return S().level >= level && !F('boss_' + boss); }
   function objects(map) {
@@ -5609,13 +5879,15 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       if (map === 'vila') { list.push(liaNpc()); if (F('a2_moon') && !F('key_nyx') && !run) list.push(bell()); }
       if (map === 'pantano' && F('a2_lia') && !F('a2_moon')) list = list.concat(moonStones());
     }
-    return list;
+    return list.concat(chapterObjects(map));
   }
 
   /* ---------- golpes especiais dos chefes ---------- */
   var BOSS_MOVES = {
     golem_pedra: { slam: 6 }, yeti: { slam: 6, rain: 7 }, dragao: { slam: 7, rain: 5 },
-    rei_sombrio: { slam: 7, rain: 6, call: ['esqueleto', 14] }, morvan: { slam: 6, rain: 5, call: ['sombra', 13] }, nyx: { slam: 5, rain: 4, call: ['sombra', 10] }
+    rei_sombrio: { slam: 7, rain: 6, call: ['esqueleto', 14] }, morvan: { slam: 6, rain: 5, call: ['sombra', 13] }, nyx: { slam: 5, rain: 4, call: ['sombra', 10] },
+    kraken: { slam: 4.5, rain: 3.5, call: ['siri', 12] }, farao: { slam: 4.5, rain: 3.5, call: ['mumia', 12] }, rainha: { slam: 4, rain: 3.2, call: ['tecela', 11] },
+    fenix_negra: { slam: 4, rain: 2.8, call: ['harpia', 11] }, devorador: { slam: 3.5, rain: 2.4, call: ['vazio', 9] }
   };
   function zone(x, y, r, wait, frac) { zones.push({ x: x, y: y, r: r, t: 0, wait: wait, frac: frac }); }
   function bosses(dt) {
@@ -5627,11 +5899,11 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       timers.set(e, t);
       var rage = e.hp < e.maxHp * 0.4 ? 0.65 : 1;
       t.slam -= dt; t.rain -= dt; t.call -= dt;
-      if (m.slam && t.slam <= 0) { t.slam = m.slam * rage; zone(e.x, e.y, 2.7, 1.2, 0.3); }
+      if (m.slam && t.slam <= 0) { t.slam = m.slam * rage; zone(e.x, e.y, 3, 1.1, 0.42); }
       if (m.rain && t.rain <= 0) {
         t.rain = m.rain * rage;
-        zone(s.x, s.y, 1.4, 1.2, 0.22);
-        for (var i = 0; i < 3; i++) zone(s.x + Math.random() * 8 - 4, s.y + Math.random() * 7 - 3.5, 1.3, 1.3 + i * 0.3, 0.22);
+        zone(s.x, s.y, 1.5, 1.1, 0.3);
+        for (var i = 0; i < 5; i++) zone(s.x + Math.random() * 8 - 4, s.y + Math.random() * 7 - 3.5, 1.3, 1.2 + i * 0.22, 0.3);
       }
       if (m.call && t.call <= 0) { t.call = m.call[1] * rage; if (temps() < 3) around(m.call[0], e.x, e.y, 2); }
     });
@@ -5644,7 +5916,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (run) { if (run.kind === 'escort') escortStep(dt); else defendStep(dt); }
     if (fireT > 0) {
       fireT -= dt;
-      if (fireT <= 0 || s.mapId !== 'torre') { fireT = 0; fires = []; toast('Os braseiros se apagaram. Tente de novo.'); }
+      if (fireT <= 0 || s.mapId !== fireMap) { fireT = 0; fires = []; toast('O tempo acabou. Tente de novo.'); }
     }
     bosses(dt);
     for (var i = zones.length - 1; i >= 0; i--) {
@@ -5660,13 +5932,13 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function status() {
     if (run && run.kind === 'escort') return 'Proteja a Nina: ' + Math.ceil(run.hp) + '% · leve até o centro';
     if (run) return 'Resista! Onda ' + Math.max(1, run.wave) + ' de ' + run.waves.length;
-    if (fireT > 0) return 'Braseiros ' + fires.filter(Boolean).length + '/4 · ' + Math.ceil(fireT) + 's';
+    if (fireT > 0) return (fireMap === 'torre' ? 'Braseiros ' : 'Sinos ') + fires.filter(Boolean).length + '/4 · ' + Math.ceil(fireT) + 's';
     return null;
   }
   G.bus.on('map', function () {
-    zones = []; run = null; sung = 0; moon = 0;
+    zones = []; run = null; sung = 0; moon = 0; step2 = {};
     var s = S();
-    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx'].forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
+    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx'].concat(G.chapters ? G.chapters.list.map(function (c) { return c.boss[0]; }) : []).forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
     if (game) game.close();
   });
   G.bus.on('death', function () { zones = []; run = null; fireT = 0; fires = []; });
@@ -5677,6 +5949,13 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     night: function () { return !!(run && S().mapId === 'vila'); },
     drawings: drawingCount,
     place: function (id) {
+      var c = G.chapters && G.chapters.byId(id);
+      if (c) {
+        var t = c.task;
+        if (t.type === 'collect') { var k = 0; while (k < t.at.length - 1 && F('tab' + c.n + '_' + k)) k++; return { map: t.at[k][0], at: spot(t.at[k][0], t.at[k][1], t.at[k][2]) }; }
+        var p = t.type === 'order' ? TASK_AT[1] : t.type === 'timed' ? FIRE_AT[0] : [14, 12];
+        return { map: id, at: spot(id, p[0], p[1]) };
+      }
       if (id === 'golem') return { map: 'caverna', at: spot('caverna', 25, 14) };
       if (id === 'yeti') return { map: 'neve', at: spot('neve', 42, 29) };
       if (id === 'dragao') return { map: 'vulcao', at: spot('vulcao', 14, 12) };

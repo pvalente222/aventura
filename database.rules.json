@@ -3,7 +3,7 @@
     "saves": { "$uid": { ".read": "auth.uid === $uid", ".write": "auth.uid === $uid", ".validate": "newData.hasChildren(['json'])", "json": { ".validate": "newData.isString() && newData.val().length < 60000" } } },
     "ranking": { ".read": "auth != null", ".indexOn": ["score"], "$uid": { ".write": "auth.uid === $uid",
       ".validate": "newData.hasChildren(['name','level','score'])", "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
-      "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30" }, "score": { ".validate": "newData.isNumber()" },
+      "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" }, "score": { ".validate": "newData.isNumber()" },
       "wins": { ".validate": "newData.isNumber()" }, "clan": { ".validate": "newData.isString() && newData.val().length <= 16" }, "$other": { ".validate": false } } },
     "presence": { ".read": "auth != null", "$uid": { ".write": "auth.uid === $uid", "name": { ".validate": "newData.isString() && newData.val().length <= 20" } } },
     "chat": { ".read": "auth != null", "$id": { ".write": "auth != null && !data.exists()",

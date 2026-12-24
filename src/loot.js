@@ -43,10 +43,11 @@
   /* um único sorteio por monstro, do mais raro para o mais comum */
   function chestFor(e) {
     if (e.boss) return 3;
-    var table = DROPS[e.id] || DROPS.slime, mult = (e.elite ? 4 : 1) * (1 + (G.state.luck || 0)), roll = Math.random() * 100;
+    var table = DROPS[e.id] || DROPS.sombra, mult = (e.elite ? 4 : 1) * (1 + (G.state.luck || 0)), roll = Math.random() * 100;
     for (var t = 3; t >= 0; t--) if ((roll -= table[t] * mult) < 0) return t;
     return -1;
   }
+  if (G.chapters) G.chapters.list.forEach(function (c, i) { c.mobs.forEach(function (m) { DROPS[m[0]] = [4, 9, 5 + i * 0.5, 1.5 + i * 0.3]; }); });
   G.bus.on('kill', function (e) {
     if (e.elite) G.state.stats.elites = (G.state.stats.elites || 0) + 1;
     var tier = chestFor(e);

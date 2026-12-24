@@ -61,7 +61,9 @@
     var s = G.state;
     if (!net.online || !s || s.admin) return;
     var kills = Object.keys(s.kills).reduce(function (n, k) { return n + (s.kills[k] || 0); }, 0);
-    db('ranking/' + uid()).set({ name: s.name, level: s.level, score: s.level * 100000 + Math.min(99999, kills), wins: s.wins || 0, clan: clanName }).catch(function () {});
+    var row = { name: s.name, level: s.level, score: s.level * 100000 + Math.min(99999, kills), wins: s.wins || 0, clan: clanName };
+    /* regras antigas do Firebase só aceitam até o nível 30 */
+    db('ranking/' + uid()).set(row).catch(function () { db('ranking/' + uid()).set(Object.assign({}, row, { level: Math.min(30, row.level) })).catch(function () {}); });
     if (clanId) db('members/' + clanId + '/' + uid()).set({ name: s.name, level: s.level }).catch(function () {});
   }
   G.online = { publish: publish };
