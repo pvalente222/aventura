@@ -225,33 +225,12 @@
     });
   }
 
-  function petShop(c) {
-    c.textContent = '';
-    el('div', 'card gold', '🪙 Seu ouro: ' + G.state.gold + ' · Squad: ' + G.state.squad.length + '/' + G.pets.max, c);
-    var egg = el('div', 'card', null, c);
-    el('h3', null, '🥚 Ovo misterioso', egg);
-    el('p', null, 'Choca um pet ao acaso. Chance de lendário. Pet repetido vira 200 de ouro.', egg);
-    var eb = btn('Chocar por 1200 🪙 (ouro do jogo)', function () { var m = G.pets.egg(); if (m) toast(m); petShop(c); refresh(); }, egg);
-    eb.disabled = G.state.gold < 1200;
-    var grid = el('div', 'grid', null, c);
-    Object.keys(G.pets.species).forEach(function (id) {
-      var p = G.pets.species[id];
-      if (!p.price) return;
-      var card = el('div', 'card', null, grid), mine = G.pets.owns(id);
-      el('div', 'big-emoji', p.emoji, card);
-      el('h3', null, p.name, card);
-      el('p', null, p.desc, card);
-      var b = btn(mine ? 'Já é seu ✔' : p.price + ' 🪙', function () { if (G.pets.adopt(id)) { toast('Você adotou ' + p.name + '!'); if (G.state.squad.length < G.pets.max) G.pets.toggle(id); } petShop(c); refresh(); }, card);
-      b.disabled = mine || G.state.gold < p.price;
-    });
-  }
-
   /* janela de prêmio ao abrir baús */
-  function reward(title, list) {
+  function reward(title, list, tier) {
     var old = app.querySelector('.reward');
     if (old) old.remove();
     G.sound.play('chest');
-    var box = el('div', 'card reward', null, app);
+    var box = el('div', 'card reward t' + (tier || 0), null, app);
     el('div', 'big-emoji', '🎁', box);
     el('h3', null, title, box);
     list.forEach(function (t) { el('div', null, t, box); });
@@ -311,27 +290,40 @@
   }
 
   function petsPanel(c) {
+    var P = G.pets, top = c.scrollTop;
     c.textContent = '';
-    el('div', 'card', 'Seu squad: ' + G.state.squad.length + '/' + G.pets.max + ' pets. Todos lutam juntos e ganham experiência. Com o squad cheio, retire um para colocar outro.', c);
-    Object.keys(G.pets.species).forEach(function (id) {
-      var p = G.pets.species[id], mine = G.pets.owns(id), card = el('div', 'card', null, c);
-      el('h3', null, p.emoji + ' ' + p.name + (mine ? ' · nível ' + G.pets.level(id) : ' 🔒'), card);
+    var mine = G.state.petsOwned.length, all = Object.keys(P.species);
+    var head = el('div', 'card gold', null, c);
+    el('h3', null, '🐾 Coleção: ' + mine + ' de ' + all.length, head);
+    el('i', null, null, el('div', 'prog', null, head)).style.width = (mine / all.length * 100) + '%';
+    el('p', null, 'Squad: ' + G.state.squad.length + '/' + P.max + '. Quanto maior o rank, mais forte.', head);
+    var scale = el('div', 'row', null, head);
+    P.ranks.forEach(function (r) { el('span', 'rank', r, scale).style.background = P.color[r]; });
+    var grid = el('div', 'grid shopgrid', null, c);
+    all.sort(function (a, b) { return (P.inSquad(b) - P.inSquad(a)) || (P.owns(b) - P.owns(a)) || P.ranks.indexOf(P.species[b].rank) - P.ranks.indexOf(P.species[a].rank); });
+    all.forEach(function (id) {
+      var p = P.species[id], has = P.owns(id), on = P.inSquad(id);
+      var card = el('div', 'card product pet' + (has ? '' : ' locked') + (on ? ' on' : ''), null, grid);
+      card.style.borderColor = P.color[p.rank];
+      el('div', 'big-emoji', p.emoji, card);
+      el('h3', null, p.name, card);
+      el('span', 'rank', 'Rank ' + p.rank, card).style.background = P.color[p.rank];
       el('p', null, p.desc, card);
       var b;
-      if (mine) {
-        var on = G.pets.inSquad(id);
-        b = btn(on ? 'Tirar do squad' : 'Colocar no squad', function () { G.pets.toggle(id); petsPanel(c); }, card);
-        b.disabled = on ? G.state.squad.length === 1 : G.state.squad.length >= G.pets.max;
-      } else if (p.price) {
-        btn('Comprar na Loja de Pets (' + p.price + ' 🪙)', function () { openPanel('petshop'); }, card);
-      } else el('p', null, 'Como ganhar: ' + p.how, card);
+      if (has) {
+        el('p', 'hint', 'Nível ' + P.level(id), card);
+        b = btn(on ? 'Tirar do squad' : 'Usar', function () { P.toggle(id); petsPanel(c); }, card);
+        b.disabled = on ? G.state.squad.length === 1 : G.state.squad.length >= P.max;
+      } else if (p.price) btn('Ver na loja', function () { G.shop.open('pets'); }, card);
+      else el('p', 'hint', '🔒 ' + (p.how || (p.rank.charAt(0) === 'S' ? 'Baú lendário' : p.rank === 'B' ? 'Baú raro ou ovo' : 'Baú raro, lendário ou ovo')), card);
     });
+    c.scrollTop = top;
   }
 
   /* ---------- criação do personagem ---------- */
   function creator(done, name) {
     var s = G.state, h = s.hero;
-    var pet = G.pets.owns(s.pet) ? s.pet : 'lume';
+    var pet = G.pets.owns(s.pet) ? s.pet : 'fagulha';
     var scr = el('div', 'creator', null, app);
     app.classList.add('creating');
     el('h2', null, 'Crie seu herói', scr);
@@ -355,7 +347,7 @@
     group('Cor do cabelo', [['preto', '#17120f'], ['castanho', '#4a2c1a'], ['loiro', '#e3b64f'], ['ruivo', '#b8431f'], ['branco', '#e9e9ee'], ['azul', '#3b7ee0'], ['rosa', '#e968a8'], ['verde', '#3fbf6a'], ['roxo', '#8a4fe0'], ['turquesa', '#2fd0c4']], 'hair', true);
     group('Cor da pele', [['1', '#ffdfc4'], ['2', '#f0c4a0'], ['3', '#e8b791'], ['4', '#c98d65'], ['5', '#a5673f'], ['6', '#7a4a2c'], ['7', '#4f2f1f']], 'skin', true);
     group('Cor da roupa', [['azul', '#3b6fd4'], ['vermelho', '#c23b4e'], ['verde', '#2f9a62'], ['roxo', '#7b4fc9'], ['preto', '#2b2b38'], ['rosa', '#e06aa0'], ['amarelo', '#e0a828'], ['branco', '#d8dbe8'], ['turquesa', '#1f9a9a'], ['laranja', '#e0702a']], 'cloth', true);
-    if (!G.pets.owns(s.pet)) group('Seu primeiro pet', [['🦊 Lume', 'lume'], ['🐢 Tuga', 'tuga'], ['🦉 Nix', 'coruja']], 'pet');
+    if (!G.pets.owns(s.pet)) group('Seu primeiro pet', [['\uE001 Fagulha', 'fagulha'], ['\uE002 Brotinho', 'brotinho'], ['\uE003 Morcegaz', 'morcegaz']], 'pet');
     function mark() {
       form.querySelectorAll('[data-k]').forEach(function (b) {
         var v = b.dataset.k === 'pet' ? pet : String(h[b.dataset.k]);
@@ -475,10 +467,10 @@
     addPanel('jornada', '🎯 Jornada', G.journey.panel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
-    addPanel('petshop', '🏪 Loja de Pets', petShop);
     addPanel('pets', '🐾 Pets', petsPanel);
     addPanel('poderes', '✨ Poderes', powers);
     addPanel('loja', '🛒 Loja', function (c) { G.shop.render(c); });
+    addPanel('baus', '🎁 Baús', G.loot.panel);
     addPanel('ajuda', '❔ Ajuda', help);
     G.bus.on('toast', toast);
     var hpWas = 0, goldWas = 0, veil = el('div', 'hurt', null, app);

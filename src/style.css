@@ -245,3 +245,28 @@ html,body,#app,#app *{touch-action:manipulation}
 .cinema.tremor{animation:tremor .5s}
 @keyframes tremor{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
 @media (orientation:landscape) and (max-height:600px){.cine-cards{top:10%}.cine-card h2{font-size:22px}.cine-card .frags{font-size:20px;margin:2px}.cine-text .face{width:44px;height:44px;top:-22px;font-size:22px}.cine-text b{margin-left:48px}}
+
+.rank{display:inline-block;padding:3px 9px;border-radius:10px;font-weight:900;font-size:12px;color:#150a2c;border:2px solid #0006}
+.card.chest{border-width:3px}.card.chest.t0{border-color:#d9a066}.card.chest.t1{border-color:#6fdc7a}.card.chest.t2{border-color:#6ab8ff}.card.chest.t3{border-color:#ffcf3f;box-shadow:0 0 18px #ffcf3f66}
+table.drops{width:100%;border-collapse:collapse;font-size:12px}.drops th,.drops td{padding:5px 2px;text-align:center;border-bottom:1px solid #ffffff1c}.drops td:first-child,.drops th:first-child{text-align:left}
+th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
+.reward.t1{border-color:#6fdc7a}.reward.t2{border-color:#6ab8ff}.reward.t3{border-color:#ffcf3f;box-shadow:0 0 34px #ffcf3f}
+
+/* loja */
+.shopbar{position:sticky;top:-12px;z-index:2;margin:-12px -12px 8px;padding:10px 10px 8px;background:#1a1142f5;border-bottom:2px solid var(--gold2)}
+.wallet{display:table;margin:0 auto 8px;padding:5px 18px;border-radius:20px;background:#000a;border:2px solid var(--gold);font-weight:900;font-size:18px;color:var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;border:2px solid #5a46a8;background:#2a1c66;color:#fff;font:800 11px ui-rounded,system-ui;cursor:pointer}
+.tab span{font-size:24px}.tab.on{background:linear-gradient(#ffd45a,#e8871e);color:#2a1500;border-color:#fff2b8}
+.shopgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.card.product{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;margin:0;padding:10px}
+.product h3{margin:0}.product p{margin:0;font-size:12px;opacity:.85}.product .big-emoji{font-size:46px}
+.product .btn{width:100%;margin-top:auto}
+.btn.buy:not(:disabled){background:linear-gradient(#5fe08a,#1f9a52);box-shadow:0 4px 0 #0d5a2c,0 6px 12px #0006}
+.card.pet.locked .big-emoji{filter:brightness(.25) saturate(0)}.card.pet.on{box-shadow:0 0 20px #6dff9eaa}
+.ovo{text-align:center}.ovo .egg{font-size:96px;animation:balanca 2s ease-in-out infinite}.ovo .row{justify-content:center;margin-bottom:12px}
+@keyframes balanca{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}90%{transform:rotate(-4deg)}}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.days span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#0006;font-weight:900;border:2px solid #ffffff22}
+.days .done{background:#1f9a52}.days .now{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+.status:empty{display:none}.status{text-align:center;font-weight:800;color:var(--gold)}

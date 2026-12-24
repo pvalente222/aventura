@@ -2,13 +2,6 @@
   'use strict';
   var G = window.G = window.G || {};
 
-  var PASSES = [
-    { id: 'xp2', name: 'XP em Dobro', emoji: '⚡', desc: 'Todo XP recebido vale o dobro.', price: 'R$ 9,90 (simulado)' },
-    { id: 'gold2', name: 'Ouro em Dobro', emoji: '💰', desc: 'Monstros deixam o dobro de ouro.', price: 'R$ 9,90 (simulado)' },
-    { id: 'vip', name: 'VIP', emoji: '👑', desc: 'Nome dourado no chat e +10% de HP máximo.', price: 'R$ 14,90 (simulado)' },
-    { id: 'pet', name: 'Treinador de Pets', emoji: '🐾', desc: 'Seu pet causa +50% de dano e você ganha +10% de ataque.', price: 'R$ 7,90 (simulado)' }
-  ];
-
   // Preços em ouro. Cristal, brasa e escama não são vendidos: precisam ser conquistados.
   var ITEMS = [
     { id: 'potion', price: 25 },
@@ -23,7 +16,7 @@
     BEMVINDO: { gold: 100, items: { potion: 3, ether: 1 } },
     AVENTURA: { gold: 150, xp: 60, items: { herb: 2 } },
     DRAGAO: { gold: 200, items: { ember: 2, ether: 3 } },
-    NATAL2026: { gold: 250, xp: 100, items: { potion: 5 }, pass: 'pet' }
+    NATAL2026: { gold: 250, xp: 100, items: { potion: 5, elixir: 1 } }
   };
 
   // Recompensa diária: ciclo de 7 dias seguidos; pular um dia recomeça do 1º.
@@ -55,31 +48,9 @@
     if (G.ui && G.ui.refresh) G.ui.refresh();
   }
 
-  function has(id) {
-    var s = G.state;
-    return !!(s && s.passes && s.passes.indexOf(id) >= 0);
-  }
-
-  function addPass(id) {
-    if (!G.state.passes) G.state.passes = [];
-    G.state.passes.push(id);
-    if (G.prog && G.prog.recalcStats) G.prog.recalcStats();
-  }
-
   // Entrega uma recompensa e devolve o texto do que foi dado.
   function grant(r) {
     var parts = [];
-    // O passe entra antes, para o recálculo de atributos já valer.
-    if (r.pass) {
-      var p = find(PASSES, r.pass);
-      if (!has(r.pass)) {
-        addPass(r.pass);
-        parts.push('Game Pass ' + p.name);
-      } else {
-        G.state.gold += 100;
-        parts.push('100 de ouro extra (você já tinha o ' + p.name + ')');
-      }
-    }
     if (r.gold) {
       G.state.gold += r.gold;
       parts.push(r.gold + ' de ouro');
@@ -98,18 +69,8 @@
   }
 
   function buff(k) { return G.state && G.state.buffs && G.state.buffs[k] > 0 ? 2 : 1; }
-  function xpMult() { return (has('xp2') ? 2 : 1) * buff('xp'); }
-  function goldMult() { return (has('gold2') ? 2 : 1) * buff('gold'); }
-
-  // Compra SIMULADA: nenhum dinheiro e nenhum dado de pagamento.
-  function buy(id) {
-    var p = find(PASSES, id);
-    if (!p || !G.state || has(id)) return false;
-    addPass(id);
-    commit();
-    emit('toast', p.emoji + ' ' + p.name + ' ativado! (compra simulada, nada foi cobrado)');
-    return true;
-  }
+  function xpMult() { return buff('xp'); }
+  function goldMult() { return buff('gold'); }
 
   function redeem(code) {
     if (!G.state) return { ok: false, msg: 'Comece um jogo para usar códigos.' };
@@ -164,121 +125,124 @@
     return { ok: true, msg: msg };
   }
 
-  function el(tag, cls, text) {
+  /* ---------- tela da loja ---------- */
+  function el(tag, cls, text, parent) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
     return n;
   }
-
-  function button(label, disabled, onClick) {
-    var b = el('button', 'btn', label);
+  function button(label, disabled, onClick, parent) {
+    var b = el('button', 'btn', label, parent);
     b.type = 'button';
     b.disabled = disabled;
     b.addEventListener('click', onClick);
     return b;
   }
+  var TABS = [['itens', '🧪', 'Poções'], ['pets', '🐾', 'Pets'], ['equip', '🗡️', 'Armas'], ['ovo', '🥚', 'Ovo'], ['premios', '🎁', 'Prêmios']];
+  var tab = 'itens';
 
-  function row(parent, title, desc, btn) {
-    var r = el('div', 'row');
-    r.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0';
-    var info = el('div');
-    info.appendChild(el('strong', null, title));
-    info.appendChild(el('div', null, desc));
-    r.appendChild(info);
-    r.appendChild(btn);
-    parent.appendChild(r);
-  }
-
-  function card(parent, title) {
-    var c = el('div', 'card');
-    c.appendChild(el('h3', null, title));
-    parent.appendChild(c);
+  function price(n) { return n + ' 🪙'; }
+  /* cartão de produto: desenho grande, nome, descrição e botão de compra */
+  function product(grid, icon, name, desc, label, off, buyFn, extra) {
+    var c = el('div', 'card product', null, grid);
+    el('div', 'big-emoji', icon, c);
+    el('h3', null, name, c);
+    if (extra) { var r = el('span', 'rank', extra[0], c); r.style.background = extra[1]; }
+    el('p', null, desc, c);
+    var b = button(label, off, buyFn, c);
+    b.classList.add('buy');
     return c;
   }
 
-  function render(container, message) {
-    if (!container) return;
-    container.textContent = '';
-    if (!G.state) {
-      container.appendChild(el('p', null, 'Comece um jogo para abrir a loja.'));
-      return;
-    }
-    var status = el('p', null, message || '');
-    status.setAttribute('role', 'status');
-    container.appendChild(status);
-    container.appendChild(el('p', null, '🪙 Seu ouro: ' + G.state.gold));
-
-    var daily = card(container, '🎁 Recompensa diária');
-    var st = dailyStatus();
-    row(daily, 'Dia ' + (st.next + 1) + ' de ' + DAILY.length,
-      st.claimed ? 'Já recebida. Volte amanhã.' : 'Entre todos os dias para prêmios melhores.',
-      button(st.claimed ? 'Recebida' : 'Receber', st.claimed, function () {
-        render(container, dailyReward().msg);
-      }));
-
-    var codes = card(container, '🔑 Código');
-    var form = el('div', 'row');
-    var input = el('input');
-    input.type = 'text';
-    input.maxLength = 40;
-    input.placeholder = 'Digite o código';
-    input.setAttribute('aria-label', 'Código de recompensa');
-    input.autocomplete = 'off';
-    function send() {
-      var v = input.value;
-      if (/^\s*adm-/i.test(v)) { G.admin.unlock(v).then(function (m) { render(container, m); }); return; }
-      render(container, redeem(v).msg);
-    }
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
-    form.appendChild(input);
-    form.appendChild(button('Resgatar', false, send));
-    codes.appendChild(form);
-
-    var shop = card(container, '🧪 Itens (pagos com ouro do jogo)');
-    ITEMS.forEach(function (it) {
-      var info = itemInfo(it.id);
-      var owned = (G.state.inventory && G.state.inventory[it.id]) || 0;
-      row(shop, info.emoji + ' ' + info.name + ' (você tem ' + owned + ')', info.desc || '',
-        button(it.price + ' 🪙', G.state.gold < it.price, function () {
-          buyItem(it.id);
-          render(container);
-        }));
-    });
-
-    var passes = card(container, '🎫 Game Passes');
-    passes.appendChild(el('p', null,
-      'COMPRA SIMULADA: os preços são de brincadeira. Nenhum dinheiro real é cobrado e nenhum dado de cartão é pedido.'));
-    PASSES.forEach(function (p) {
-      var owned = has(p.id);
-      var armed = false;
-      var b = button(owned ? 'Ativo ✔' : p.price, owned, function () {
-        // Confirmação em dois toques (sem confirm()).
-        if (!armed) {
-          armed = true;
-          b.textContent = 'Confirmar (grátis)';
-          return;
-        }
-        buy(p.id);
-        render(container, p.name + ' ativado. Nada foi cobrado.');
+  var TAB = {
+    itens: function (body, redraw) {
+      var grid = el('div', 'grid shopgrid', null, body);
+      ITEMS.forEach(function (it) {
+        var info = itemInfo(it.id), owned = G.state.inventory[it.id] || 0;
+        product(grid, info.emoji, info.name, info.desc + ' Na mochila: ' + owned + '.', price(it.price), G.state.gold < it.price, function () { buyItem(it.id); G.sound.play('coin'); redraw(); });
       });
-      row(passes, p.emoji + ' ' + p.name, p.desc, b);
+    },
+    pets: function (body, redraw) {
+      el('p', 'hint', 'Pets de rank S, SS e SSS só saem do Baú lendário.', body);
+      var grid = el('div', 'grid shopgrid', null, body), P = G.pets;
+      Object.keys(P.species).forEach(function (id) {
+        var p = P.species[id];
+        if (!p.price) return;
+        var mine = P.owns(id);
+        product(grid, p.emoji, p.name, p.desc, mine ? 'Já é seu ✔' : price(p.price), mine || G.state.gold < p.price, function () {
+          if (P.adopt(id)) { emit('toast', 'Você adotou ' + p.name + '!'); if (G.state.squad.length < P.max) P.toggle(id); }
+          redraw();
+        }, ['Rank ' + p.rank, P.color[p.rank]]);
+      });
+    },
+    equip: function (body) { G.gear.gearPanel(el('div', null, null, body)); },
+    ovo: function (body, redraw, say) {
+      var c = el('div', 'card gold ovo', null, body);
+      el('div', 'egg', '🥚', c);
+      el('h3', null, 'Ovo místico', c);
+      el('p', null, 'Choca um pet ao acaso. Pet repetido vira ouro.', c);
+      var row = el('div', 'row center', null, c), odds = G.pets.eggOdds;
+      Object.keys(odds).forEach(function (k) { el('span', 'rank', k + ' ' + odds[k] + '%', row).style.background = G.pets.color[k]; });
+      button('Chocar por ' + price(1500), G.state.gold < 1500, function () { var m = G.pets.egg(); redraw(); if (m) say(m); }, c).classList.add('buy');
+    },
+    premios: function (body, redraw, say) {
+      var st = dailyStatus();
+      var daily = el('div', 'card', null, body);
+      el('h3', null, '🎁 Presente diário', daily);
+      var days = el('div', 'days', null, daily);
+      DAILY.forEach(function (d, i) {
+        var done = st.claimed ? i <= st.next : i < st.next;
+        el('span', (done ? 'done' : '') + (!st.claimed && i === st.next ? ' now' : ''), done ? '✔' : String(i + 1), days);
+      });
+      button(st.claimed ? 'Volte amanhã' : 'Receber presente', st.claimed, function () { var m = dailyReward().msg; redraw(); say(m); }, daily).classList.add('buy');
+
+      var codes = el('div', 'card', null, body);
+      el('h3', null, '🔑 Tem um código?', codes);
+      var form = el('div', 'row', null, codes), input = el('input', null, null, form);
+      input.type = 'text';
+      input.maxLength = 40;
+      input.placeholder = 'Digite o código';
+      input.setAttribute('aria-label', 'Código de recompensa');
+      input.autocomplete = 'off';
+      function send() {
+        var v = input.value;
+        if (/^\s*adm-/i.test(v)) { G.admin.unlock(v).then(function (m) { redraw(); say(m); }); return; }
+        var m = redeem(v).msg; redraw(); say(m);
+      }
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+      button('Resgatar', false, send, form);
+    }
+  };
+
+  function render(container) {
+    if (!container || !G.state) return;
+    var top = container.scrollTop;
+    container.textContent = '';
+    var bar = el('div', 'shopbar', null, container);
+    el('div', 'wallet', '🪙 ' + G.state.gold, bar);
+    var tabs = el('div', 'tabs', null, bar);
+    TABS.forEach(function (t) {
+      var b = button('', false, function () { tab = t[0]; container.scrollTop = 0; render(container); }, tabs);
+      b.className = 'tab' + (tab === t[0] ? ' on' : '');
+      el('span', null, t[1], b);
+      el('small', null, t[2], b);
     });
+    var status = el('p', 'status', '', container);
+    status.setAttribute('role', 'status');
+    TAB[tab](el('div', null, null, container), function () { render(container); }, function (m) { container.querySelector('.status').textContent = m; });
+    container.scrollTop = top;
   }
 
   G.shop = {
-    init: function () {
-      if (G.state && !G.state.passes) G.state.passes = [];
-    },
-    passes: PASSES,
     items: ITEMS,
-    has: has,
-    buy: buy,
     redeem: redeem,
     xpMult: xpMult,
     goldMult: goldMult,
     buyItem: buyItem,
     dailyReward: dailyReward,
-    render: render
+    render: render,
+    open: function (t) { tab = t; G.ui.openPanel('loja'); }
   };
 })();

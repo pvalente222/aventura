@@ -123,6 +123,32 @@
     '❔': C(16, 16, 13.500, PURPLE) + L('M11.500 12q0-5 5-5t4.500 5q0 3-5 5v3', WHITE, 3.600) + D(16, 25.500, 2.200, WHITE)
   };
 
+  /* retratos dos pets (códigos reservados \uE001 a \uE010) */
+  function wings(c) { return P('M11 16Q2 2 1 16q5-2 4 3 4-2 6 2zM21 16q9-14 10 0-5-2-4 3-4-2-6 2z', c); }
+  function horns(c) { return P('M9 11L5 1l9 7zM23 11l4-10-9 7z', c); }
+  function face(c, y, eye) { return C(16, y, 10, c) + D(12.5, y - 1, 2, eye) + D(19.5, y - 1, 2, eye); }
+  function drake(body, horn, eye) { return wings(horn) + horns(horn) + P('M7 16q0-10 9-10t9 10l-3 11q-6 6-12 0z', body) + P('M10 14l5 2-5 2zM22 14l-5 2 5 2z', eye, 1) + D(13.5, 24, 1.4) + D(18.5, 24, 1.4); }
+  function crown(c) { return P('M9 9L8 2l5 4 3-6 3 6 5-4-1 7z', c); }
+  var PET = [
+    P('M16 1q1 7 8 11t4 12q-4 7-12 7T4 24q-3-8 4-13 0 4 3 5-1-9 5-15z', ORANGE) + C(16, 22, 7, GOLD) + D(13.5, 21) + D(18.5, 21),
+    P('M16 10Q4 10 5 1q10 0 11 9 1-9 11-9 1 9-11 9z', GREEN) + face('#9be57a', 20) + smile(23),
+    wings('#4a2378') + horns(RED) + face('#8a46c8', 18, GOLD) + P('M13 23l2 3 1-3 1 3 2-3', WHITE, 1),
+    R(10, 16, 12, 14, '#f4e4c0', 5) + P('M2 18Q3 2 16 2t14 16q-14 4-28 0z', RED) + D(10, 9, 2.5, WHITE) + D(20, 7, 2, WHITE) + D(24, 13, 2.2, WHITE) + D(13, 23) + D(19, 23),
+    P('M5 16L4 1l10 8zM27 16l1-15-10 8z', CYAN) + face('#eef6ff', 18, BLUE) + P('M10 22q6 10 12 0-6 3-12 0z', CYAN) + P('M16 9l2 3-2 3-2-3z', CYAN, 1),
+    P('M10 8l3-7 3 7 3-7 3 7z', CYAN) + P('M6 12l10-5 10 5 2 12-6 7H10l-6-7z', '#7ab8d8') + P('M9 16h5v3H9zM18 16h5v3h-5z', WHITE, 1) + L('M12 25h8'),
+    wings(WHITE) + face('#fdfaf0', 16) + P('M12 17q4-3 8 0l-4 11z', GOLD) + P('M8 9L6 1l8 6zM24 9l2-8-8 6z', '#d99a3c'),
+    C(6, 13, 6, '#3a3044') + C(26, 13, 6, '#3a3044') + D(5, 12, 1.6, RED) + D(27, 12, 1.6, RED) + P('M9 12L8 3l6 6zM23 12l1-9-6 6z', '#251c30') + face('#4a3c58', 19, RED) + P('M12 24q4 5 8 0z', '#151018'),
+    points(GOLD) + face(GOLD, 18) + L('M16 8v6M7 18h4M25 18h-4', '#3a3450', 2.6) + P('M19 1l-5 8h4l-3 8 9-11h-4l3-5z', '#fff7a0', 1.2) + P('M13 22h6l-3 3z', O, 1),
+    P('M2 12l8 2-6 6zM30 12l-8 2 6 6z', CYAN) + P('M7 13q0-10 9-10t9 10q2 14-9 18Q5 27 7 13z', '#35d0c0') + D(12, 14, 2.2, GOLD) + D(20, 14, 2.2, GOLD) + L('M11 23q5 4 10 0') + P('M13 3l3-3 3 3z', CYAN),
+    drake('#a8e4ff', '#3a7ac8', BLUE) + P('M16 7l2 4-2 4-2-4z', WHITE, 1),
+    P('M16 8Q7 9 1 1q0 15 10 18l-4 12 9-7 9 7-4-12Q31 16 31 1q-6 8-15 7z', RED) + face(GOLD, 14) + P('M13 6q3-9 6 0z', ORANGE) + P('M14 16h4l-2 4z', ORANGE, 1),
+    drake('#2c1c4a', PURPLE, '#ff5aff'),
+    wings(WHITE) + P('M9 19Q0 20 2 30q4-7 9-6zM23 19q9 1 7 11-4-7-9-6z', '#ffe9a0') + face('#ffe0bd', 17) + P('M6 17Q5 7 16 7t10 10q-10-1-10-6-3 6-10 6z', GOLD) + '<ellipse cx="16" cy="3" rx="8" ry="2.5" fill="none" stroke="' + GOLD + '" stroke-width="2.4"/>' + smile(22),
+    C(16, 16, 15, '#ffe9a0') + drake(GOLD, ORANGE, RED) + crown('#fff3a0'),
+    C(16, 16, 15, '#2a1a66') + D(5, 9, 1.3, WHITE) + D(27, 8, 1.3, WHITE) + D(26, 26, 1, CYAN) + face('#d8ccff', 19) + P('M5 20Q4 8 16 8t11 12q-9-2-11-8-2 7-11 8z', '#5a3ab8') + crown(CYAN) + smile(24)
+  ];
+  PET.forEach(function (svg, i) { I[String.fromCharCode(0xE001 + i)] = svg; });
+
   var urls = {}, imgs = {};
   function bare(s) { return s.replace(/\uFE0F/g, ''); }
   var MAP = {};

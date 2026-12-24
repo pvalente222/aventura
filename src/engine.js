@@ -108,8 +108,8 @@
     pause();
     G.ui.dialog(info.name, lines, function () {
       resume();
-      if (info.role === 'petshop') G.ui.openPanel('petshop');
-      else if (info.role === 'loja') G.ui.openPanel('loja');
+      if (info.role === 'petshop') G.shop.open('pets');
+      else if (info.role === 'loja') G.shop.open('itens');
     });
   }
 

@@ -2,19 +2,51 @@
 (function () {
   'use strict';
   var G = window.G;
+  /* ranks do mais comum ao mais raro */
+  var RANKS = ['F', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'];
+  var COLOR = { F: '#9aa0b4', D: '#7ac96b', C: '#4ab8e8', B: '#5a7bff', A: '#b366ff', S: '#ffb52e', SS: '#ff5a6e', SSS: '#ff6ff0' };
+  var POWER = { F: 0.45, D: 0.6, C: 0.8, B: 1.05, A: 1.35, S: 1.75, SS: 2.3, SSS: 3 };
+  function sp(rank, icon, name, desc, extra) {
+    var o = { rank: rank, emoji: icon, name: name, desc: desc, power: POWER[rank], cd: 1.2 };
+    for (var k in extra || {}) o[k] = extra[k];
+    return o;
+  }
   var species = {
-    lume: { name: 'Lume', emoji: '🦊', desc: 'Raposa de fogo. Atira chamas de longe.', ranged: '#ff8a2a', power: 0.7, cd: 1.4, starter: true, price: 300 },
-    tuga: { name: 'Tuga', emoji: '🐢', desc: 'Tartaruga guardiã. Morde de perto e cura você.', heal: 0.06, power: 0.6, cd: 1.5, starter: true, price: 300 },
-    coruja: { name: 'Nix', emoji: '🦉', desc: 'Coruja estelar. Rápida e devolve MP.', ranged: '#b99cff', mana: 3, power: 0.5, cd: 1.0, starter: true, price: 300 },
-    coelho: { name: 'Pipoca', emoji: '🐰', desc: 'Coelho veloz que cura um pouco.', heal: 0.04, power: 0.45, cd: 0.8, price: 600 },
-    gato: { name: 'Mingau', emoji: '🐱', desc: 'Gato ágil, arranha muito rápido.', power: 0.6, cd: 0.7, price: 900 },
-    pinguim: { name: 'Gelinho', emoji: '🐧', desc: 'Atira bolas de gelo.', ranged: '#9fe8ff', power: 0.95, cd: 1.3, price: 1800 },
-    panda: { name: 'Bambu', emoji: '🐼', desc: 'Forte e protetor, cura bastante.', heal: 0.09, power: 0.9, cd: 1.5, price: 3500 },
-    unicornio: { name: 'Estrela', emoji: '🦄', desc: 'Lendário. Só sai de baús e ovos.', ranged: '#ff9ce6', heal: 0.05, mana: 3, power: 1.3, cd: 1.1, rare: true, how: 'Baús e ovos (raro)' },
-    fenix: { name: 'Fênix', emoji: '🐦‍🔥', desc: 'Lendária. O pet mais poderoso.', ranged: '#ffb52e', heal: 0.07, power: 1.7, cd: 1.1, rare: true, how: 'Baús e ovos (muito raro)' },
-    lobinho: { name: 'Floco', emoji: '🐺', desc: 'Lobo branco que morde sem parar.', power: 0.75, cd: 0.9, how: 'Derrote 8 lobos', need: function (s) { return (s.kills.lobo || 0) >= 8; } },
-    pedrito: { name: 'Pedrito', emoji: '🗿', desc: 'Mini golem de soco pesado.', power: 1.4, cd: 1.8, how: 'Vença o Golem de Pedra', need: function (s) { return !!s.flags.boss_golem_pedra; } },
-    draguinho: { name: 'Faísca', emoji: '🐲', desc: 'Filhote de dragão. O mais forte.', ranged: '#3fe0cd', power: 1.3, cd: 1.3, how: 'Vença o Dragão Ancestral', need: function (s) { return !!s.flags.boss_dragao; } }
+    fagulha: sp('F', '\uE001', 'Fagulha', 'Espírito de fogo recém-nascido.', { ranged: '#ff8a2a', starter: true, price: 300 }),
+    brotinho: sp('F', '\uE002', 'Brotinho', 'Espírito da floresta que cura um pouco.', { heal: 0.03, starter: true, price: 300 }),
+    morcegaz: sp('D', '\uE003', 'Morcegaz', 'Diabrete das sombras, rápido e devolve MP.', { mana: 2, cd: 0.9, starter: true, price: 800 }),
+    cogumelo: sp('D', '\uE004', 'Fungo Ancião', 'Guardião cogumelo de esporos curativos.', { heal: 0.05, price: 900 }),
+    kitsune: sp('C', '\uE005', 'Kitsune', 'Raposa espiritual de três caudas.', { ranged: '#7ad7ff', price: 2500 }),
+    golem_cristal: sp('C', '\uE006', 'Golem de Cristal', 'Soco pesado de cristal vivo.', { cd: 1.6, power: 1.05, how: 'Vença o Golem de Pedra', need: function (s) { return !!s.flags.boss_golem_pedra; } }),
+    grifo: sp('B', '\uE007', 'Grifo', 'Águia e leão. Ataca do alto.', { cd: 1.0 }),
+    cerbero: sp('B', '\uE008', 'Cérbero', 'Cão de três cabeças que morde sem parar.', { cd: 0.8 }),
+    raiju: sp('A', '\uE009', 'Raiju', 'Tigre do trovão. Atira relâmpagos.', { ranged: '#ffe94d', cd: 0.9 }),
+    leviata: sp('A', '\uE00A', 'Leviatã', 'Serpente marinha que cura e ataca.', { ranged: '#35d0c0', heal: 0.06 }),
+    glacius: sp('S', '\uE00B', 'Glacius', 'Dragão de gelo.', { ranged: '#bdf3ff', heal: 0.04 }),
+    fenix: sp('S', '\uE00C', 'Fênix', 'Ave imortal que renova sua vida.', { ranged: '#ffb52e', heal: 0.09 }),
+    umbra: sp('SS', '\uE00D', 'Umbra', 'Dragão negro nascido do eclipse.', { ranged: '#c95bff', mana: 3 }),
+    serafim: sp('SS', '\uE00E', 'Serafim', 'Guardião alado de seis asas.', { ranged: '#fff3a0', heal: 0.1, mana: 3 }),
+    solaris: sp('SSS', '\uE00F', 'Solaris', 'O Dragão da Aurora, filho do próprio sol.', { ranged: '#ffd23f', heal: 0.1, mana: 4, cd: 0.9 }),
+    nyx: sp('SSS', '\uE010', 'Nyx', 'Rainha da noite estrelada.', { ranged: '#8f7bff', heal: 0.08, mana: 6, cd: 0.8 })
+  };
+  /* pets antigos viram os novos, sem perder experiência */
+  var OLD = { lume: 'fagulha', tuga: 'brotinho', coruja: 'morcegaz', coelho: 'cogumelo', gato: 'kitsune', pinguim: 'golem_cristal', panda: 'cerbero', lobinho: 'grifo', pedrito: 'golem_cristal', draguinho: 'raiju', unicornio: 'leviata' };
+  function migrate() {
+    var s = G.state;
+    if (!s) return;
+    function nv(id) { return species[id] ? id : OLD[id]; }
+    function list(a) { return a.map(nv).filter(function (id, i, all) { return id && all.indexOf(id) === i; }); }
+    s.petsOwned = list(s.petsOwned);
+    s.squad = list(s.squad);
+    s.pet = nv(s.pet) || s.squad[0] || '';
+    Object.keys(s.petXp).forEach(function (id) { if (OLD[id]) { s.petXp[OLD[id]] = Math.max(s.petXp[OLD[id]] || 0, s.petXp[id]); delete s.petXp[id]; } });
+    s.passes = []; // os Game Passes saíram do jogo
+  }
+  var load = G.load;
+  G.load = function () {
+    var ok = load();
+    if (ok) { migrate(); G.prog.recalcStats(); }
+    return ok;
   };
   var MAX = 3, bodies = [];
 
@@ -41,23 +73,26 @@
     s.pet = s.squad[0]; place(); G.save();
     return true;
   }
-  /* sorteia um pet (ovo ou baú); repetido vira ouro */
-  function hatch(tier) {
-    var roll = Math.random(), pool;
-    if (roll < (tier >= 2 ? 0.08 : 0.02)) pool = ['fenix'];
-    else if (roll < (tier >= 2 ? 0.28 : 0.1)) pool = ['unicornio'];
-    else pool = ['lume', 'tuga', 'coruja', 'coelho', 'gato', 'pinguim', 'panda'];
-    var id = pool[Math.floor(Math.random() * pool.length)], sp = species[id];
-    if (owns(id)) { G.state.gold += 200; return sp.emoji + ' ' + sp.name + ' repetido: +200 de ouro'; }
+  /* sorteia um rank pela tabela de chances e depois um pet daquele rank; repetido vira ouro */
+  var EGG = { F: 30, D: 30, C: 25, B: 12, A: 3 };
+  var REFUND = { F: 100, D: 200, C: 500, B: 1000, A: 2500, S: 6000, SS: 15000, SSS: 40000 };
+  function hatch(odds) {
+    var total = 0, k, rank;
+    for (k in odds) total += odds[k];
+    var roll = Math.random() * total;
+    for (k in odds) { rank = k; if ((roll -= odds[k]) < 0) break; }
+    var pool = Object.keys(species).filter(function (id) { return species[id].rank === rank; });
+    var id = pool[Math.floor(Math.random() * pool.length)], p = species[id];
+    if (owns(id)) { G.state.gold += REFUND[rank]; return p.emoji + ' ' + p.name + ' (' + rank + ') repetido: +' + REFUND[rank] + ' de ouro'; }
     G.state.petsOwned.push(id);
     if (G.sound) G.sound.play('pet');
     if (G.state.squad.length < MAX) { G.state.squad.push(id); place(); }
-    return sp.emoji + ' NOVO PET: ' + sp.name + '!';
+    return p.emoji + ' NOVO PET rank ' + rank + ': ' + p.name + '!';
   }
   function egg() {
-    if (G.state.gold < 1200) return null;
-    G.state.gold -= 1200;
-    var t = hatch(1); G.save();
+    if (G.state.gold < 1500) return null;
+    G.state.gold -= 1500;
+    var t = hatch(EGG); G.save();
     return t;
   }
   function adopt(id) {
@@ -95,7 +130,7 @@
     body.timer -= dt;
     if (target && body.timer <= 0) {
       var tx = target.x - body.x, ty = target.y - body.y, td = Math.hypot(tx, ty) || 1;
-      var dmg = s.atk * sp.power * (1 + 0.06 * (level(body.id) - 1)) * (s.passes.indexOf('pet') >= 0 ? 1.5 : 1);
+      var dmg = s.atk * sp.power * (1 + 0.06 * (level(body.id) - 1));
       var hit = false;
       if (sp.ranged && td < 5) {
         G.combat.projectiles.push({ x: body.x, y: body.y, vx: tx / td * 8, vy: ty / td * 8, left: 6, dmg: dmg, color: sp.ranged });
@@ -126,5 +161,5 @@
     });
     unlock();
   });
-  G.pets = { species: species, bodies: bodies, max: MAX, level: level, owns: owns, inSquad: inSquad, toggle: toggle, adopt: adopt, hatch: hatch, egg: egg, update: update, place: place, unlock: unlock };
+  G.pets = { species: species, ranks: RANKS, color: COLOR, eggOdds: EGG, migrate: migrate, bodies: bodies, max: MAX, level: level, owns: owns, inSquad: inSquad, toggle: toggle, adopt: adopt, hatch: hatch, egg: egg, update: update, place: place, unlock: unlock };
 })();

@@ -30,7 +30,7 @@
     update: function () {
       var s = G.state;
       if (!net.online || !s) return;
-      db('presence/' + uid()).set({ name: s.name, level: s.level, vip: s.passes.indexOf('vip') >= 0, atk: s.atk, def: s.def, maxHp: s.maxHp, maxMp: s.maxMp }).catch(function () {});
+      db('presence/' + uid()).set({ name: s.name, level: s.level, vip: false, atk: s.atk, def: s.def, maxHp: s.maxHp, maxMp: s.maxMp }).catch(function () {});
     }
   };
   function connect() {

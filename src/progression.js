@@ -116,10 +116,10 @@
   function recalcStats() {
     var s = G.state;
     if (!s) return;
-    var n = s.level - 1, passes = s.passes || [];
-    s.maxHp = Math.round((100 + 15 * n) * (passes.indexOf('vip') >= 0 ? 1.1 : 1));
+    var n = s.level - 1;
+    s.maxHp = Math.round(100 + 15 * n);
     s.maxMp = 30 + 5 * n;
-    s.atk = Math.round((10 + 2.5 * n) * (passes.indexOf('pet') >= 0 ? 1.1 : 1));
+    s.atk = Math.round(10 + 2.5 * n);
     s.def = Math.round(3 + 1.5 * n);
     if (G.gear) G.gear.apply(s);
     s.hp = s.hp == null ? s.maxHp : Math.min(s.hp, s.maxHp);

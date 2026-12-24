@@ -82,9 +82,9 @@
     }
     var npcs = (o.npcs || []).map(function (n) { var p = free(3, MX, MY); return { id: n, x: p[0], y: p[1] }; });
     var chests = [];
-    for (var n = 0; n < o.chests; n++) {
+    for (var n = 0; n < Math.min(o.chests, id === 'vila' ? 1 : 2); n++) {
       var p = free(8);
-      chests.push({ id: id + '_c' + n, x: p[0], y: p[1], tier: n === 0 ? 2 : n < 3 ? 1 : 0 });
+      chests.push({ id: id + '_c' + n, x: p[0], y: p[1], tier: n === 0 ? 2 : 1 });
     }
     if (o.power) chests[0].power = o.power;
     return { w: W, h: H, tiles: g.map(function (row) { return row.join(''); }), start: { x: MX, y: MY },

@@ -57,8 +57,7 @@
     group('Coleção', [
       ['+50 de cada item', items],
       ['Todos os pets', pets],
-      ['Todos os poderes', function () { G.state.powers = Object.keys(G.data.powers); done('Todos os poderes liberados (veja os níveis mínimos)'); }],
-      ['Todos os Game Passes', function () { G.shop.passes.forEach(function (p) { G.shop.buy(p.id); }); done('Passes ativos'); }]
+      ['Todos os poderes', function () { G.state.powers = Object.keys(G.data.powers); done('Todos os poderes liberados (veja os níveis mínimos)'); }]
     ]);
     group('Batalha', [
       ['Curar tudo', function () { G.state.hp = G.state.maxHp; G.state.mp = G.state.maxMp; done('Curado'); }],

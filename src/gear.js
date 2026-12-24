@@ -50,8 +50,8 @@
 
   /* somado aos atributos base em recalcStats */
   function apply(s) {
-    var g = bag(), at = s.attr, wp = find(WEAPONS, g.weapon), ar = find(ARMORS, g.armor), v = (s.passes || []).indexOf('pet') >= 0 ? 1.1 : 1;
-    s.atk += Math.round((wAtk(wp, g.owned[wp.id]) + 2 * (at.forca || 0)) * v);
+    var g = bag(), at = s.attr, wp = find(WEAPONS, g.weapon), ar = find(ARMORS, g.armor);
+    s.atk += Math.round((wAtk(wp, g.owned[wp.id]) + 2 * (at.forca || 0)));
     s.def += aDef(ar, g.arms[ar.id]) + (at.defesa || 0);
     s.maxHp += aHp(ar, g.arms[ar.id]) + 12 * (at.vida || 0);
     s.maxMp += 5 * (at.energia || 0);
