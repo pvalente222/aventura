@@ -12,18 +12,31 @@
   function boss(id, title, why) { return { title: title, why: why, boss: id, done: function (s) { return !!s.flags['boss_' + id]; }, to: function () { return { map: 'covil_' + id, boss: true }; } }; }
   function fixed(map) { return function () { return map; }; }
 
+  function task(title, why, flag, boss, place) {
+    return { title: title, why: why, done: function (s) { return !!s.flags[flag] || !!(boss && s.flags['boss_' + boss]); }, to: function () { return G.mission.place(place); } };
+  }
   var STEPS = [
     talk('anciao', 'vila', 'Fale com o Ancião Teodoro', 'Ele sabe o que aconteceu com o sol.'),
     train(5, 'golem_pedra', function (s) { return s.level < 3 ? 'campos' : 'floresta'; }),
+    task('A canção dos cristais', 'Leia a inscrição na Caverna dos Ecos e toque os 4 cristais na ordem certa.', 'key_golem_pedra', 'golem_pedra', 'golem'),
     boss('golem_pedra', '1º Fragmento: liberte o Golem', 'Vá à Caverna dos Ecos e entre no portal vermelho.'),
     train(11, 'yeti', function (s) { return s.level < 8 ? 'caverna' : 'pantano'; }),
+    task('Resgate na neve', 'Ache a Nina, no sudeste dos picos, e leve-a viva até o centro.', 'key_yeti', 'yeti', 'yeti'),
     boss('yeti', '2º Fragmento: vença o Yeti', 'Nos Picos Gelados, ao norte da caverna.'),
     train(14, 'dragao', fixed('neve')),
+    task('A forja sob cerco', 'Acenda a forja no Monte Ignar e sobreviva a 3 ondas.', 'key_dragao', 'dragao', 'dragao'),
     boss('dragao', '3º Fragmento: liberte o dragão', 'No Monte Ignar, a leste da caverna.'),
     train(18, 'rei_sombrio', fixed('vulcao')),
+    task('As lembranças da princesa', 'Encontre 4 desenhos da Lia: vila, floresta, pântano e castelo.', 'key_rei_sombrio', 'rei_sombrio', 'rei'),
     boss('rei_sombrio', '4º Fragmento: quebre a coroa do rei', 'No castelo, depois do Monte Ignar.'),
     train(22, 'morvan', fixed('castelo')),
-    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.')
+    task('Os quatro braseiros', 'Acenda os 4 braseiros da torre em menos de 75 segundos.', 'key_morvan', 'morvan', 'torre'),
+    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.'),
+    task('Capítulo 2: a voz no espelho', 'Fale com a Lia na vila.', 'a2_lia', 'nyx', 'lia'),
+    task('As pedras da lua', 'No pântano, toque as 5 pedras da menor para a maior.', 'a2_moon', 'nyx', 'lua'),
+    train(26, 'nyx', fixed('torre')),
+    task('A noite ataca a vila', 'Toque o sino na praça e resista a 4 ondas.', 'key_nyx', 'nyx', 'sino'),
+    boss('nyx', 'Nyx, a Rainha Sem Rosto', 'O portal vermelho está na própria vila.')
   ];
   var SOURCE = { herb: 'floresta', crystal: 'caverna', ember: 'vulcao', scale: 'vulcao' };
 
@@ -41,9 +54,12 @@
   }
   function goal() {
     var s = G.state, l = lacking();
-    if (l) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
+    var pend = STEPS[current()];
+    if (l && (!pend || pend.to(s).train)) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
+    var live = G.mission && G.mission.status();
+    if (live) return { text: live, to: null };
     var i = current(), st = STEPS[i];
-    if (!st) return { text: 'Alvorim amanheceu! Faça caçadas, melhore armas e junte todos os pets.', to: null };
+    if (!st) return { text: 'Do outro lado do mar, o sino chama... Capítulo 3 em breve!', to: null };
     var to = st.to(s), text = st.title;
     if (to.train) text += s.mapId === to.map ? ' (você está no lugar certo)' : ' em ' + G.data.lore.areas[to.map].name;
     return { text: text, to: to };
@@ -95,13 +111,14 @@
     var map = G.data.maps[s.mapId], end = null;
     if (s.mapId !== to.map) end = portalTo(s.mapId, to.map);
     else if (to.boss) end = map.bossAt;
+    else if (to.at) end = to.at;
     else if (to.npc) end = map.npcs.filter(function (n) { return n.id === to.npc; })[0];
     if (!end) return null;
     cache.value = { path: walk(map, Math.floor(s.x), Math.floor(s.y), end.x, end.y).slice(1), end: [end.x + 0.5, end.y + 0.5] };
     return cache.value;
   }
   function fragments() {
-    return STEPS.filter(function (x) { return x.boss && G.state.flags['boss_' + x.boss]; }).length;
+    return STEPS.filter(function (x) { return x.boss && x.boss !== 'nyx' && G.state.flags['boss_' + x.boss]; }).length;
   }
 
   function el(tag, cls, text, parent) {

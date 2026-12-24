@@ -208,8 +208,10 @@
       input.autocomplete = 'off';
       function send() {
         var v = input.value;
-        if (/^\s*adm-/i.test(v)) { G.admin.unlock(v).then(function (m) { redraw(); say(m); }); return; }
-        var m = redeem(v).msg; redraw(); say(m);
+        var r = redeem(v);
+        if (r.ok || !/^\s*[a-z-]{8,}\s*$/i.test(v)) { redraw(); say(r.msg); return; }
+        /* não é código de presente: confere se é o código de ADM (só a impressão digital fica no jogo) */
+        G.admin.unlock(v).then(function (m) { redraw(); say(/^Código inválido/.test(m) ? r.msg : m); });
       }
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
       button('Resgatar', false, send, form);

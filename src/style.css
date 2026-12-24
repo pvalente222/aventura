@@ -270,3 +270,18 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .days span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#0006;font-weight:900;border:2px solid #ffffff22}
 .days .done{background:#1f9a52}.days .now{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
 .status:empty{display:none}.status{text-align:center;font-weight:800;color:var(--gold)}
+
+.evbanner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); width: min(360px, 90vw); z-index: 40; text-align: center; border: 2px solid #ff4d6e; box-shadow: 0 0 30px rgba(255,77,110,.55); }
+.evbanner .row { justify-content: center; }
+.evbar { position: absolute; left: 50%; bottom: calc(190px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(420px, 86vw); text-align: center; font-weight: 800; font-size: 13px; color: #fff; text-shadow: 0 1px 3px #000; z-index: 5; pointer-events: none; }
+.evbar .prog { height: 12px; margin-top: 3px; }
+.evbar .prog i { background: linear-gradient(90deg, #ff3d6a, #a86bff); }
+@media (orientation: landscape) and (max-height: 600px) { .evbar { bottom: 8px; width: 40vw; } }
+
+.sunrise { position: absolute; left: 50%; top: 4%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,250,220,.95) 0, rgba(255,205,110,.6) 6%, rgba(255,150,90,.22) 20%, transparent 45%); animation: sunrise 24s ease-out both; }
+@keyframes sunrise { from { opacity: 0; transform: translateY(35vh) scale(.5); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.mini { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); width: min(340px, 90vw); z-index: 40; text-align: center; }
+.mini .btn { margin: 4px; min-width: 110px; }
+.mini.bite { border: 3px solid #ffd23f; box-shadow: 0 0 40px #ffd23f; }

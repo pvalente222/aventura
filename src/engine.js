@@ -77,6 +77,7 @@
       return;
     }
     if (p.requiresFlag && !s.flags[p.requiresFlag]) {
+      if (/^key_/.test(p.requiresFlag)) { toast('O portal está selado. Abra a Jornada no menu para saber como abrir.'); return; }
       var boss = String(p.requiresFlag).replace(/^boss_/, '');
       var mon = G.data.monsters && G.data.monsters[boss];
       toast(mon ? 'Caminho bloqueado. Derrote ' + mon.name + ' primeiro.' : 'Caminho bloqueado.');
@@ -137,6 +138,7 @@
     (map.chests || []).forEach(function (c) {
       if (!s.flags[chestFlag(c)]) consider(c, function () { openChest(c); });
     });
+    if (G.mission) G.mission.objects().forEach(function (o) { consider(o, o.use); });
     if (!best) return false;
     clearInput();
     best();
@@ -251,6 +253,8 @@
     G.combat.update(dt);
     G.pets.update(dt);
     G.loot.update(dt);
+    if (G.event) G.event.step(dt);
+    if (G.mission) G.mission.step(dt);
     if (pendingDeath || G.state.hp <= 0) { die(); return; }
     if (pendingEnding) { ending(); return; }
     checkPortal();

@@ -15,6 +15,12 @@
     "clanChat": { "$clan": { ".read": "auth != null && root.child('members').child($clan).child(auth.uid).exists()",
       "$id": { ".write": "auth != null && !data.exists() && root.child('members').child($clan).child(auth.uid).exists()",
         ".validate": "newData.child('uid').val() === auth.uid && newData.child('name').val().length <= 20 && newData.child('text').val().length <= 200" } } },
+    "adminKeys": { "$uid": { ".write": "auth.uid === $uid && newData.val() === 'TROQUE-PELO-CODIGO'" } },
+    "events": { ".read": "auth != null",
+      "boss": { ".write": "auth != null && root.child('adminKeys').child(auth.uid).exists()" },
+      "notice": { ".write": "auth != null && root.child('adminKeys').child(auth.uid).exists()" },
+      "players": { "$ev": { "$uid": { ".write": "auth.uid === $uid", "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "d": { ".validate": "newData.isNumber() && newData.val() >= 0" }, "hero": { ".validate": "newData.isString() && newData.val().length <= 500" } } } } },
     "duel": { "$to": { ".read": "auth.uid === $to", ".write": "auth.uid === $to",
       "$id": { ".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid", ".validate": "newData.child('json').isString() && newData.child('json').val().length < 2000" } } }
   }

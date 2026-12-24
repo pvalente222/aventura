@@ -353,6 +353,17 @@
       eyes(b, 0.14, 1.75, 0.37, 0.09, '#5affb0', 1);
       for (var i = 0; i < 6; i++) { var a = t * 2 + i * 1.047; P(b, 'rock', Math.sin(a) * 1.3, 0.9 + Math.sin(t * 3 + i) * 0.4, Math.cos(a) * 1.3, 0.22, 0.34, 0.22, '#3fffb0', { e: 0.9, a: 0.9 }); }
     },
+    colosso: function (b, t, w) {
+      var m = mul(b, trs(0, 0, 0, 0, 0, 0, 1.9));
+      DRAW.golem_pedra(m, t, w);
+      P(m, 'rock', 0, 1.75, 0, 0.3, 0.5, 0.3, '#ff3d6a', { e: 1 });
+      for (var i = 0; i < 8; i++) { var a = t * 1.3 + i * 0.785; P(b, 'rock', Math.sin(a) * 2, 1.4 + Math.sin(t * 2 + i) * 0.5, Math.cos(a) * 2, 0.3, 0.5, 0.3, i % 2 ? '#ff3d6a' : '#a86bff', { e: 0.9 }); }
+    },
+    nyx: function (b, t, w) {
+      human(mul(b, trs(0, 0, 0, 0, 0, 0, 1.75)), { body: 'f', outfit: 2, skin: '#d9d2ff', cloth: '#2a1456', hair: '#c9c2ff', style: 1, crown: '#c9e8ff' }, w, 0);
+      for (var i = 0; i < 7; i++) { var a = -t * 1.6 + i * 0.9; P(b, 'rock', Math.sin(a) * 1.4, 1.1 + Math.sin(t * 2 + i) * 0.5, Math.cos(a) * 1.4, 0.2, 0.36, 0.2, '#bfe4ff', { e: 1, a: 0.9 }); }
+      P(b, 'ball', 0, 2.55, -0.3, 1.1, 1.1, 0.1, '#e8f6ff', { e: 1, a: 0.35 });
+    },
     /* pets */
     coelho: function (b, t) { var y = Math.abs(Math.sin(t * 5)) * 0.14, h = J(b, 0, y, 0); P(h, 'ball', 0, 0.26, -0.05, 0.42, 0.38, 0.5, '#fff4f0'); P(h, 'ball', 0, 0.54, 0.18, 0.34, 0.32, 0.32, '#fff4f0'); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.09, 0.86, 0.14, 0.11, 0.42, 0.08, '#ffc0d0', { rz: -k * 0.2 }); }); eyes(h, 0.08, 0.57, 0.33, 0.06, '#c0305a'); P(h, 'ball', 0, 0.3, -0.32, 0.18, 0.18, 0.18, '#fff'); },
     fagulha: function (b, t) {
@@ -691,31 +702,83 @@
     drawParts(dt, H);
   }
 
+  /* a vila vive no escuro até Morvan cair; depois amanhece de verdade */
+  function mixHex(a, b, k) {
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), o = 0;
+    [16, 8, 0].forEach(function (d) { o |= Math.round((x >> d & 255) * (1 - k) + (y >> d & 255) * k) << d; });
+    return '#' + (o + 16777216).toString(16).slice(1);
+  }
+  function village(k) {
+    k = Math.round(k * 40) / 40;
+    var night = { sky: '#1d1840', fog: '#332c5c', sun: [0.36, 0.3, 0.42], amb: [0.56, 0.5, 0.74] };
+    var day = { sky: '#ffd29a', fog: '#f4c4a0', sun: [0.88, 0.68, 0.42], amb: [0.72, 0.66, 0.68] };
+    function v(a, b) { return a.map(function (n, i) { return n * (1 - k) + b[i] * k; }); }
+    return { g: THEME.vila.g, path: THEME.vila.path, mote: THEME.vila.mote, sky: mixHex(night.sky, day.sky, k), fog: mixHex(night.fog, day.fog, k), sun: v(night.sun, day.sun), amb: v(night.amb, day.amb) };
+  }
+  function danger(z) {
+    var k = Math.min(1, z.t / z.wait);
+    put(mesh.cyl, trs(z.x, 0.03, z.y, 0, 0, 0, z.r * 2, 0.01, z.r * 2), color('#ff2d4a'), { e: 1, a: 0.25 });
+    put(mesh.cyl, trs(z.x, 0.04, z.y, 0, 0, 0, z.r * 2 * k, 0.01, z.r * 2 * k), color('#ff7a2a'), { e: 1, a: 0.45 });
+  }
+  function frustumProps(b, on) {
+    P(b, 'rock', 0, 0.2, 0, 0.9, 0.4, 0.9, '#5a5470');
+    if (on) [[-0.2, 0.55, 0], [0.18, 0.65, 0.1], [0.05, 0.5, -0.2]].forEach(function (c) { P(b, 'rock', c[0], c[1], c[2], 0.22, 0.6, 0.22, '#59e0ff', { e: 0.9 }); });
+  }
+  function actor(a) {
+    var x = a.x, z = a.y, yaw = a.yaw || 0;
+    if (a.gem) {
+      var big = a.big ? 1.8 : 1, gy = (a.big ? 1.7 : 1.5) + Math.sin(clock * 2) * 0.12;
+      put(mesh.rock, trs(x, gy, z, clock * 1.5, 0, 0, 0.3 * big, 0.45 * big, 0.3 * big), color('#ffd23f'), { e: 1 });
+      put(mesh.ball, trs(x, gy, z, 0, 0, 0, 1.1 * big), color('#ffb300'), { e: 1, a: 0.22 });
+      if (a.big) for (var i = 0; i < 5; i++) { var an = clock * 2 + i * 1.257; put(mesh.rock, trs(x + Math.sin(an) * 1.1, gy + Math.sin(clock * 3 + i) * 0.2, z + Math.cos(an) * 1.1, clock * 3, 0, 0, 0.18, 0.28, 0.18), color('#ffe36b'), { e: 1 }); }
+      return;
+    }
+    shadow(x, z, a.monster ? 0.7 : 0.32);
+    if (a.monster) {
+      var base = a.kneel ? trs(x, -0.12, z, yaw, 0.22, 0, 0.92) : trs(x, 0, z, yaw, 0, 0, a.small ? 0.8 : 1);
+      (DRAW[a.monster] || DRAW.slime)(base, clock * (a.kneel ? 0.25 : 1), 0);
+      return;
+    }
+    var hop = a.cheer ? Math.abs(Math.sin(clock * 6 + x * 3)) * 0.18 : Math.sin(clock * 2 + x) * 0.012;
+    var h = a.sword ? look(a.look) : a.look;
+    human(trs(x, hop, z, yaw, 0, 0, a.small ? 0.78 : 1), h, a.cheer ? clock * 6 : 0, a.cheer ? 0.4 : 0);
+    if (a.mirror) {
+      P(trs(x, 0, z), 'box', 0, 0.85, 0.4, 1.15, 1.75, 0.04, '#9fe8ff', { a: 0.25, e: 0.8 });
+      [-0.62, 0.62].forEach(function (k) { P(trs(x, 0, z), 'box', k, 0.85, 0.4, 0.1, 1.85, 0.1, '#e8b83a', { e: 0.3 }); });
+      [0, 1.78].forEach(function (y) { P(trs(x, 0, z), 'box', 0, y, 0.4, 1.34, 0.11, 0.11, '#e8b83a', { e: 0.3 }); });
+    }
+    label(a.name, x, a.small ? 1.5 : 1.85, z, '#ffe9a8', 12);
+  }
+
   function frame() {
-    var s = G.state, map = s && G.data.maps[s.mapId];
+    var s = G.state, cine = s && G.cut && G.cut.cam(), stage = (cine && cine.stage) || {};
+    var view = s && (stage.map || s.mapId), away = s && view !== s.mapId, map = s && G.data.maps[view];
     if (!map || (!ok && !setup())) return;
     clock = performance.now() / 1000;
     var dt = lastT ? Math.min(0.05, clock - lastT) : 0.016;
     lastT = clock;
-    if (worldId !== s.mapId) { build(s.mapId); parts.length = 0; texts.length = 0; }
-    var th = THEME[map.theme || s.mapId] || THEME.vila;
+    if (worldId !== view) { build(view); parts.length = 0; texts.length = 0; }
+    var th = THEME[map.theme || view] || THEME.vila;
+    var dawn = stage.dawn ? stage.dawn[0] + (stage.dawn[1] - stage.dawn[0]) * cine.k : s.flags.boss_morvan ? 1 : 0;
+    if (view === 'vila') th = village(!cine && G.mission && G.mission.night() ? 0 : dawn);
     var asp = cv.clientWidth / Math.max(1, cv.clientHeight);
     var dist = Math.max(11.5, Math.min(17, 4.6 / (Math.tan(0.36) * asp)));
     shake = Math.max(0, shake - dt * 3);
     var jx = Math.sin(clock * 70) * shake * 0.15;
     var at = [s.x + jx, 0.4, s.y + (asp < 1 ? 1 : 0.2)];
-    var eye = [at[0], at[1] + dist * 0.79, at[2] + dist * 0.62], cine = G.cut && G.cut.cam();
+    var eye = [at[0], at[1] + dist * 0.79, at[2] + dist * 0.62];
     if (cine) {
       var cd = cine.dist * (asp < 1 ? 1.25 : 1);
       at = [cine.x, cine.y, cine.z];
-      eye = [at[0] + Math.sin(cine.yaw) * cd * 0.8, at[1] + cd * 0.55, at[2] + Math.cos(cine.yaw) * cd * 0.8];
+      eye = [at[0] + Math.sin(cine.yaw) * cd * 0.8, at[1] + cd * cine.h, at[2] + Math.cos(cine.yaw) * cd * 0.8];
     }
     var H = begin(th, eye, at, 0.72);
     gl.uniform3fv(loc.hero, [s.x, 0.7, s.y]);
     put(world, trs(0, 0, 0), [1, 1, 1]);
 
     decor.forEach(function (q) {
-      if (Math.abs(q.x - s.x) > 14 || Math.abs(q.z - s.y) > 14) return;
+      if (Math.abs(q.x - (cine ? cine.x : s.x)) > 16 || Math.abs(q.z - (cine ? cine.z : s.y)) > 16) return;
+      if (q.torch && view === 'vila' && dawn > 0.7) return;
       if (q.torch) {
         put(mesh.ball, trs(q.x, q.y, q.z, 0, 0, 0, 0.24, 0.28, 0.24), color(q.c), { e: 1 });
         put(mesh.ball, trs(q.x, q.y, q.z, 0, 0, 0, 0.6 + Math.sin(clock * 7 + q.x) * 0.05), color(q.c), { e: 1, a: 0.18 });
@@ -735,6 +798,7 @@
     }
     /* portais */
     (map.portals || []).forEach(function (p, i) {
+      if (p.secret && !s.flags[p.requiresFlag]) return;
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);
       var c = locked ? '#777788' : p.lair ? '#ff4d6e' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
       if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 16) return;
@@ -759,7 +823,7 @@
     (map.chests || []).forEach(function (c) { chest(c.x + 0.5, c.y + 0.5, c.tier, s.flags['chest_' + s.mapId + '_' + c.id], 1, 0); });
     G.loot.drops.forEach(function (d) { chest(d.x, d.y, d.tier, false, 0.75, Math.abs(Math.sin(d.age * 4)) * 0.25); });
     /* NPCs */
-    (map.npcs || []).forEach(function (n) {
+    (stage.actors ? [] : map.npcs || []).forEach(function (n) {
       var x = n.x + 0.5, z = n.y + 0.5, info = G.data.lore.npcs[n.id];
       if (!info || Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 14) return;
       shadow(x, z, 0.32);
@@ -768,9 +832,47 @@
       put(mesh.cone, trs(x, 2.15 + Math.sin(clock * 4) * 0.08, z, clock * 2, Math.PI, 0, 0.2, 0.26, 0.2), color('#ffd23f'), { e: 1 });
       if (Math.hypot(x - s.x, z - s.y) <= 1.4) label('✋ Falar', x, 0.1, z + 0.8, '#fff');
     });
+    /* objetos das missões */
+    if (G.mission && !away && !stage.actors) {
+      G.mission.objects().forEach(function (o) {
+        var x = o.x + 0.5, z = o.y + 0.5;
+        if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 14) return;
+        var b = trs(x, 0, z), bob = Math.sin(clock * 3 + x) * 0.08;
+        shadow(x, z, 0.35);
+        if (o.type === 'person') human(trs(x, 0, z, Math.atan2(s.x - x, s.y - z)), o.look, 0, 0);
+        else if (o.type === 'crystal') { P(b, 'rock', 0, 0.75 + bob, 0, 0.5, 1.2, 0.5, o.color, { e: o.on ? 1 : 0.35 }); if (o.on) P(b, 'ball', 0, 0.75, 0, 1.4, 1.4, 1.4, o.color, { e: 1, a: 0.18 }); }
+        else if (o.type === 'stone') { P(b, 'box', 0, 0.55, 0, 0.8, 1.1, 0.22, '#8d879a'); P(b, 'box', 0, 0.7, 0.13, 0.5, 0.08, 0.02, '#ffe36b', { e: 1 }); P(b, 'box', 0, 0.5, 0.13, 0.4, 0.08, 0.02, '#ffe36b', { e: 1 }); }
+        else if (o.type === 'anvil') { P(b, 'box', 0, 0.2, 0, 0.5, 0.4, 0.4, '#3a3444'); P(b, 'box', 0.05, 0.52, 0, 0.95, 0.24, 0.46, '#59606e'); P(b, 'ball', 0, 0.75, 0, 0.24, 0.2, 0.24, '#ff8a2a', { e: 1 }); }
+        else if (o.type === 'paper') { P(b, 'box', 0, 0.6 + bob, 0, 0.5, 0.62, 0.03, '#fff6dc', { e: 0.8 }); P(b, 'ball', 0, 0.68 + bob, 0.03, 0.18, 0.18, 0.02, '#ffb300', { e: 1 }); P(b, 'ball', 0, 0.6, 0, 1.2, 1.2, 1.2, '#ffe36b', { e: 1, a: 0.14 }); }
+        else if (o.type === 'brazier') { P(b, 'cyl', 0, 0.3, 0, 0.2, 0.6, 0.2, '#4a3728'); P(b, 'cyl', 0, 0.66, 0, 0.7, 0.18, 0.7, '#59606e'); if (o.on) { P(b, 'cone', 0, 1.05, 0, 0.5, 0.7 + Math.sin(clock * 11 + x) * 0.12, 0.5, '#ffb300', { e: 1 }); P(b, 'ball', 0, 1, 0, 1.3, 1.3, 1.3, '#ff8a2a', { e: 1, a: 0.18 }); } }
+        else if (o.type === 'moon') { var k = 0.3 + o.size * 0.14; P(b, 'ball', 0, k / 2, 0, k, k, k, o.on ? '#e8f6ff' : '#7d86a8', { e: o.on ? 1 : 0.2 }); }
+        else if (o.type === 'bell') { P(b, 'cone', 0, 0.9, 0, 0.7, 0.8, 0.7, '#dfe8f5', { e: 0.5 }); P(b, 'ball', 0, 0.45 + bob, 0, 0.18, 0.18, 0.18, '#ffd23f', { e: 1 }); }
+        else if (o.type === 'rod') { P(b, 'cyl', 0, 0.7, 0, 0.06, 1.4, 0.06, '#8a5a32', { rz: 0.5 }); P(b, 'ball', -0.55, 0.25 + bob, 0, 0.16, 0.16, 0.16, '#ff5066', { e: 0.6 }); }
+        else if (o.type === 'vein') { frustumProps(b, o.on); }
+        if (Math.hypot(x - s.x, z - s.y) <= 2.6) label((o.type === 'person' ? '' : '✋ ') + o.label, x, 1.7, z, '#fff3b0', 12);
+        else if (o.type === 'person') label(o.label, x, 1.8, z, '#ffe9a8', 12);
+      });
+      var es = G.mission.escort();
+      if (es) {
+        shadow(es.x, es.y, 0.32);
+        human(trs(es.x, 0, es.y, es.yaw), es.look, es.w, 0);
+        label('Nina ' + Math.ceil(es.hp) + '%', es.x, 1.8, es.y, es.hp > 40 ? '#9dffb0' : '#ff9a9a', 13);
+        put(mesh.cone, trs(es.goal.x + 0.5, 0.5, es.goal.y + 0.5, 0, 0, 0, 0.8, 1 + Math.sin(clock * 9) * 0.15, 0.8), color('#ff8a2a'), { e: 1 });
+      }
+    }
+    if (G.mission && !cine) G.mission.zones().forEach(danger);
+    /* avisos de ataque e outros heróis do evento */
+    if (G.event) {
+      G.event.zones().forEach(danger);
+      G.event.others().forEach(function (o) {
+        shadow(o.x, o.y, 0.34);
+        human(trs(o.x, 0, o.y, o.yaw), o.hero, o.w, 0);
+        label(o.name, o.x, 1.85, o.y, '#9fe8ff');
+      });
+    }
     /* inimigos */
     var C = G.combat;
-    C.enemies.forEach(function (e) {
+    (away ? [] : C.enemies).forEach(function (e) {
       if (Math.abs(e.x - s.x) > 13 || Math.abs(e.y - s.y) > 15) return;
       var a = anim(e, e.x, e.y, dt), near = Math.hypot(e.x - s.x, e.y - s.y) < 5;
       if (near) a.yaw = Math.atan2(s.x - e.x, s.y - e.y);
@@ -779,7 +881,7 @@
       flash = e.flash > 0 ? 1 : 0;
       (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw, 0, 0, e.elite ? 1.35 : 1), clock + e.homeX, a.w);
       flash = 0;
-      var top = e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
+      var top = e.id === 'colosso' ? 4.2 : e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
       if (e.boss || e.hp < e.maxHp) hpbar(e.x, top, e.y, e.hp / e.maxHp, e.boss ? 80 : 34);
       if (e.boss || e.elite) label(e.name, e.x, top + 0.3, e.y, e.elite ? '#ffd23f' : '#ff9a9a', 12);
     });
@@ -790,11 +892,15 @@
     if (moved > 0.002 && moved < 1) { heroAnim.w += moved * 4.5; if (Math.random() < dt * 9) spark(s.x, 0.05, s.y, '#d8c9a8', 1, 0.3, 0.16, 0.2, 0.5); } else heroAnim.w *= 0.75;
     heroAnim.x = s.x; heroAnim.z = s.y;
     heroAnim.atk = Math.max(0, heroAnim.atk - dt * 4);
-    shadow(s.x, s.y, 0.34);
-    human(trs(s.x, 0, s.y, heroAnim.yaw), look(s.hero), heroAnim.w, heroAnim.atk);
-    label(s.name, s.x, 1.85, s.y, '#fff');
+    var acting = away || (stage.actors || []).some(function (a) { return a.sword; });
+    if (!acting) {
+      shadow(s.x, s.y, 0.34);
+      human(trs(s.x, 0, s.y, heroAnim.yaw), look(s.hero), heroAnim.w, heroAnim.atk);
+      label(s.name, s.x, 1.85, s.y, '#fff');
+    }
+    (stage.actors || []).forEach(actor);
     /* squad de pets */
-    ((G.pets && G.pets.bodies) || []).forEach(function (pet, i) {
+    ((!stage.actors && G.pets && G.pets.bodies) || []).forEach(function (pet, i) {
       if (!DRAW[pet.id]) return;
       var pa = anim(pet, pet.x, pet.y, dt);
       shadow(pet.x, pet.y, 0.26);
@@ -850,7 +956,7 @@
     ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(mini, ox, oy, w, h); ctx.globalAlpha = 1;
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, w, h);
     function dot(x, y, c, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox + x * k * sc, oy + y * k * sc, r, 0, 6.3); ctx.fill(); }
-    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, p.lair ? '#ff4d6e' : '#c58bff', p.lair ? 4.5 : 3); });
+    map.portals.forEach(function (p) { if (p.secret && !s.flags[p.requiresFlag]) return; dot(p.x + 0.5, p.y + 0.5, p.lair ? '#ff4d6e' : '#c58bff', p.lair ? 4.5 : 3); });
     map.chests.forEach(function (c) { if (!s.flags['chest_' + s.mapId + '_' + c.id]) dot(c.x + 0.5, c.y + 0.5, '#ffe36b', 2.5); });
     map.npcs.forEach(function (n) { dot(n.x + 0.5, n.y + 0.5, '#6fe8ff', 2.5); });
     G.combat.enemies.forEach(function (e) { if (e.boss) dot(e.x, e.y, '#ff4d5e', 4); });

@@ -96,7 +96,7 @@
   function has(id) { return (G.state.inventory && G.state.inventory[id]) || 0; }
 
   function xpForNext(level) {
-    return Math.round((30 + 12 * Math.pow(level, 1.6)) / 5) * 5;
+    return Math.round((30 + 12 * Math.pow(level, 1.6)) * (level < 3 ? 1.5 : 3) / 5) * 5;
   }
 
   function missing(level) {

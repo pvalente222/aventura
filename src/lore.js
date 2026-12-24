@@ -75,6 +75,7 @@
       yeti: ['O Yeti solta o espelho e adormece em paz. Você recupera o segundo Fragmento.', 'No espelho aparece um rosto: "Sou a Lia! Ele acorrentou o dragão. Depressa!"', 'A leste da caverna, o caminho do Monte Ignar está livre.'],
       dragao: ['A corrente se parte, e Ignar ruge livre pela primeira vez em um ano.', '"A luz é sua, Portador do Sino." Você recupera o terceiro Fragmento.', 'O dragão sopra o portão do castelo, que se abre. O rei espera lá dentro.'],
       rei_sombrio: ['A coroa de sombras cai no chão. O quarto Fragmento brilha dentro dela.', '"Morvan me disse que minha filha tinha morrido..." Aldemar chora. "Ela está viva?"', '"Vá à Torre do Eclipse, a leste. Traga a minha Lia para casa."'],
+      nyx: ['Nyx se desfaz em poeira prateada.', 'A lua volta a ficar inteira.', 'O sino toca sozinho, chamando do outro lado do mar. Capítulo 3 em breve.'],
       morvan: ['O manto verde vira fumaça, e o quinto Fragmento salta das mãos de Morvan.', 'Os cinco pedaços giram e se unem. A Brasa da Aurora acende, e o espelho se quebra.', 'Lia corre para casa. O céu fica roxo, depois rosa, depois dourado.', 'Na vila, alguém apaga a primeira lanterna. Alvorim amanheceu, graças a você. Fim... e há muito ainda para explorar!']
     }
   };

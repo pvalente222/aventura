@@ -8,7 +8,8 @@
     yeti: { n: 2, title: 'O Yeti Ancião', pre: [['Narrador', 'O vento para de repente. Abraçado a um espelho, algo enorme abre os olhos.'], ['boss', 'GRRRAAA! O brilho é meu. Vá embora, pequenino!'], ['Lia', 'Aqui, no espelho! Não desista, por favor!'], ['hero', 'Eu não vou desistir, Lia.']] },
     dragao: { n: 3, title: 'Ignar, o Dragão Acorrentado', pre: [['Narrador', 'A cratera treme. Uma sombra enorme abre as asas, presa por uma corrente verde.'], ['boss', 'Fuja! A corrente me obriga a queimar quem chega perto!'], ['hero', 'Então é a corrente que eu vou quebrar.']] },
     rei_sombrio: { n: 4, title: 'O Rei Sombrio', pre: [['Narrador', 'No trono frio, o rei Aldemar ergue os olhos sem brilho. A coroa pulsa como um coração.'], ['boss', 'Sem a minha filha, não haverá manhã para ninguém.'], ['hero', 'Sua filha está viva, majestade. Acorde!']] },
-    morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] }
+    morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] },
+    nyx: { n: 6, title: 'Nyx, a Rainha Sem Rosto', pre: [['Narrador', 'Sob uma lua partida ao meio, uma figura sem rosto se levanta do trono.'], ['boss', 'Vocês acenderam um sol. Que graça. Toda chama um dia se apaga.'], ['Lia', 'O sino! Ela tem medo do sino!'], ['hero', 'Então escute bem, Nyx. Esta noite acaba agora.']] }
   };
   var AREA = {
     campos: 'Os Campos Dourados. Sem sol, o trigo quase não cresce. Bom lugar para treinar.',
@@ -35,12 +36,14 @@
     if (!cur) return null;
     var c = cur.shot, k = ease(Math.min(1, (performance.now() - cur.t0) / (c.time || 4500)));
     function mix(a, b) { return a + (b - a) * k; }
-    return { x: mix(c.from.x, c.to.x), z: mix(c.from.z, c.to.z), y: mix(c.from.y || 0.8, c.to.y || 0.8), dist: mix(c.from.d, c.to.d), yaw: mix(c.from.a || 0, c.to.a || 0) + Math.sin((performance.now() - cur.t0) / 2600) * 0.06 };
+    return { x: mix(c.from.x, c.to.x), z: mix(c.from.z, c.to.z), y: mix(c.from.y || 0.8, c.to.y || 0.8), dist: mix(c.from.d, c.to.d), yaw: mix(c.from.a || 0, c.to.a || 0) + Math.sin((performance.now() - cur.t0) / 2600) * 0.06,
+      h: mix(c.from.h || 0.55, c.to.h || 0.55), stage: cur.stage, k: k };
   }
 
   function show() {
     var s = cur.shots[cur.i], mine = cur;
-    cur.shot = s.cam; cur.t0 = performance.now();
+    cur.shot = s.cam; cur.t0 = performance.now(); cur.stage = s.stage || null;
+    if (s.sunrise && !cur.layer.querySelector('.sunrise')) cur.layer.insertBefore(el('div', 'sunrise'), cur.layer.firstChild);
     cur.name.textContent = s.name;
     cur.face.textContent = s.face || (s.kind === 'hero' ? '🧝' : s.name === 'Lia' ? '👧' : '📜');
     cur.card.textContent = '';
@@ -133,25 +136,91 @@
   }
   function arrive(id, done) {
     var m = G.data.maps[id], boss = m.lair, b = m.bossAt, s = G.state, name = bossName(boss);
-    var faces = { golem_pedra: '🗿', yeti: '👾', dragao: '🐲', rei_sombrio: '👑', morvan: '💀' };
+    var faces = { golem_pedra: '🗿', yeti: '👾', dragao: '🐲', rei_sombrio: '👑', morvan: '💀', nyx: '🌙' };
     var shots = BOSS[boss].pre.map(function (l, i) {
       if (l[0] === 'hero') return shot(s.name, l[1], heroVoice(), at(s.x, s.y, 7, -0.6, 1), at(s.x, s.y, 4.8, -0.2, 1), { kind: 'hero' });
       if (l[0] === 'boss') return shot(name, l[1], boss,
         at(b.x, b.y, 9, 0.5, 1.4), at(b.x, b.y, 6, 0, 1.4), { kind: 'boss', face: faces[boss], sound: 'boss', burst: { x: b.x, z: b.y, c: '#ff4d6e' } });
-      return shot(l[0], l[1], l[0] === 'Lia' ? 'lia' : 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
+      if (l[0] === 'Lia') {
+        var lx = b.x + 2.6, ly = b.y + 1.5;
+        return shot('Lia', l[1], 'lia', at(lx, ly, 6, -0.3, 1), at(lx, ly, 4, 0, 1), { stage: { actors: [person('lia', lx, ly, { mirror: true })] } });
+      }
+      return shot(l[0], l[1], 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });
-    shots[0].card = [BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
+    shots[0].card = [boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
     play(shots, done);
   }
+  /* ---------- derrota dos chefes: quem fala aparece em cena ---------- */
+  function person(id, x, y, extra) {
+    var a = { look: G.data.lore.npcs[id].look, x: x, y: y, name: id === 'lia' ? 'Lia' : G.data.lore.npcs[id].name };
+    for (var k in extra || {}) a[k] = extra[k];
+    return a;
+  }
   function defeat(id, done) {
-    var s = G.state, p = lastBoss && lastBoss.id === id ? lastBoss : { x: s.x, y: s.y };
-    var lines = G.data.lore.bossScenes[id];
-    var shots = [shot('Vitória!', bossName(id) + ' foi derrotado!', 'narrador', at(p.x, p.y, 5, 0, 1), at(p.x, p.y, 11, 1.6, 1),
-      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: ['Fragmento recuperado', BOSS[id].n + ' de 5'], frags: BOSS[id].n })];
-    lines.forEach(function (t, i) {
-      var f = i % 2 ? at(s.x, s.y, 6, -0.5, 1) : at(p.x, p.y, 10, 1.6 + i), to = i % 2 ? at(s.x, s.y, 8, 0.5, 1) : at(p.x, p.y, 13, 2.4 + i);
-      shots.push(shot('Narrador', t, 'narrador', f, to, { time: 7000, burst: { x: f.x, z: f.z, c: i % 2 ? '#7ad7ff' : '#ffd166' } }));
-    });
+    var s = G.state, p = lastBoss && lastBoss.id === id ? lastBoss : { x: s.x, y: s.y }, n = BOSS[id].n;
+    var boss = bossName(id), hero = { look: s.hero, x: p.x - 0.2, y: p.y + 2.6, yaw: Math.PI, sword: true, name: s.name };
+    var down = { monster: id, x: p.x, y: p.y, kneel: true };
+    var gem = { gem: true, x: p.x, y: p.y + 1.1 };
+    function near(d, a) { return [at(p.x, p.y + 0.4, d, a || 0, 1), at(p.x, p.y + 0.4, d * 0.8, (a || 0) * 0.3, 1)]; }
+    function say(who, voice, text, cams, actors, extra) {
+      var o = { time: 7000, stage: { actors: actors } };
+      for (var k in extra || {}) o[k] = extra[k];
+      return shot(who, text, voice, cams[0], cams[1], o);
+    }
+    function narr(text, cams, actors, extra) { return say('Narrador', 'narrador', text, cams, actors, extra); }
+    function talkBoss(text, a) { return say(boss, id, text, near(6, a || 0.4), [down, hero], { kind: 'boss', face: '🏆' }); }
+    var shots = [shot('Vitória!', boss + ' foi derrotado!', 'narrador', at(p.x, p.y, 6, -0.5, 1), at(p.x, p.y, 9, 0.6, 1),
+      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
+    var lia = person('lia', p.x + 2.2, p.y + 0.4, { mirror: true });
+    var liaCam = [at(p.x + 2.2, p.y + 0.4, 6, -0.3, 1), at(p.x + 2.2, p.y + 0.4, 4, 0, 1)];
+    if (id === 'golem_pedra') shots.push(
+      narr('O feitiço se quebra. Os olhos de Baruk voltam a ser azuis.', near(7, -0.4), [down, hero]),
+      talkBoss('Obrigado, pequeno. Leve a luz que escondi no meu peito.'),
+      narr('Você recupera o primeiro Fragmento. Ao norte, uma nevasca se abre: o Yeti guarda o segundo.', near(10, 0.8), [down, hero, gem]));
+    else if (id === 'yeti') shots.push(
+      narr('O Yeti solta o espelho e adormece em paz.', near(7, -0.4), [down, hero]),
+      say('Lia', 'lia', 'Sou a Lia! Ele acorrentou o dragão. Depressa, por favor!', liaCam, [down, hero, lia]),
+      narr('Segundo Fragmento recuperado. O caminho do Monte Ignar está livre.', near(10, 0.8), [down, hero, gem, lia]));
+    else if (id === 'dragao') shots.push(
+      narr('A corrente se parte. Ignar está livre pela primeira vez em um ano.', near(8, -0.5), [down, hero]),
+      talkBoss('A luz é sua, Portador do Sino. O portão do castelo eu mesmo abro.'),
+      narr('Terceiro Fragmento recuperado. O rei espera lá dentro.', near(11, 0.8), [down, hero, gem]));
+    else if (id === 'rei_sombrio') shots.push(
+      narr('A coroa de sombras cai no chão. O feitiço sobre Aldemar acabou.', near(7, -0.4), [down, hero]),
+      talkBoss('Morvan me disse que minha filha tinha morrido... Ela está viva?'),
+      say(s.name, heroVoice(), 'Está viva. E eu vou trazê-la de volta.', [at(hero.x, hero.y, 6, 0.9, 1), at(hero.x, hero.y, 4.5, 0.6, 1)], [down, hero], { kind: 'hero' }),
+      talkBoss('Então vá à Torre do Eclipse. Traga a minha Lia para casa.', -0.4));
+    else if (id === 'nyx') shots.push(
+      talkBoss('Impossível... um sino... uma criança... e você.'),
+      narr('Nyx se desfaz em poeira prateada, e a lua volta a ficar inteira.', near(9, -0.6), [hero, { gem: true, big: true, x: p.x, y: p.y }]),
+      say('Lia', 'lia', 'Acabou. Mas escute... o sino está tocando sozinho.', [at(p.x + 1.3, p.y + 1.6, 6, -0.3, 1), at(p.x + 1.3, p.y + 1.6, 4, 0, 1)], [hero, person('lia', p.x + 1.3, p.y + 1.6)]),
+      narr('Do outro lado do mar, uma voz responde: "Portador do Sino... a segunda aurora precisa de você."', near(12, 0.8), [hero], { card: ['Continua...', 'Capítulo 3: Além do Mar'] }));
+    else {
+      var free = person('lia', p.x + 1.3, p.y + 1.6), brasa = { gem: true, big: true, x: p.x, y: p.y };
+      var vx = 25.5, vy = 18, village = [
+        person('lia', vx, vy), person('anciao', vx - 1.6, vy - 0.5), person('crianca', vx + 1.1, vy + 0.3, { cheer: true, small: true }),
+        { monster: 'rei_sombrio', x: vx + 2.3, y: vy - 0.6, small: true }, person('ferreira', vx - 3, vy + 0.6, { cheer: true }),
+        person('pipa', vx + 3.6, vy + 0.8, { cheer: true }), person('mercador', vx - 2.2, vy - 2, { cheer: true }), person('guarda', vx + 1.8, vy - 2.2, { cheer: true }),
+        { look: s.hero, x: vx - 0.9, y: vy + 0.9, sword: true, name: s.name }];
+      var town = function (actors, a, b) { return { map: 'vila', actors: actors, dawn: [a, b] }; };
+      var line = function (who, voice, text, from, to, stage, extra) {
+        var o = { time: 7500, stage: stage, sunrise: stage.map === 'vila' };
+        for (var k in extra || {}) o[k] = extra[k];
+        return shot(who, text, voice, from, to, o);
+      };
+      var close = function (x, y, d) { return [at(x, y, d + 1.5, 0.3, 1), at(x, y, d, 0, 1)]; };
+      var c1 = close(free.x, free.y, 4), c2 = close(vx - 1.6, vy, 5), c3 = close(vx + 1.1, vy, 4.5), c4 = close(vx + 2.3, vy, 5.5);
+      shots.push(
+        line(boss, id, 'Não... a noite era minha!', near(7, 0.5)[0], near(7, 0.5)[1], { actors: [down, hero] }, { kind: 'boss' }),
+        line('Narrador', 'narrador', 'Os cinco Fragmentos giram e se unem. A Brasa da Aurora acende outra vez.', at(p.x, p.y, 7, -0.8, 1.4), at(p.x, p.y, 10, 0.8, 1.4), { actors: [hero, brasa] }, { burst: { x: p.x, z: p.y, c: '#ffd166' }, sound: 'mission' }),
+        line('Narrador', 'narrador', 'O espelho se parte em mil pedaços de luz. Lia está de volta.', at(free.x, free.y, 8, -0.4, 1), at(free.x, free.y, 5, 0, 1), { actors: [free, hero, brasa] }, { burst: { x: free.x, z: free.y, c: '#9ff3ff' } }),
+        line('Lia', 'lia', 'Você conseguiu. Obrigada por não desistir. Vamos para casa?', c1[0], c1[1], { actors: [free, hero, brasa] }),
+        line('Narrador', 'narrador', 'Sobre a Vila das Lanternas, o céu fica roxo, depois rosa, depois dourado.', { x: vx, z: vy - 2, d: 20, a: -0.5, h: 0.5 }, { x: vx, z: vy - 1, d: 13, a: 0.2, h: 0.3 }, town(village, 0, 0.6), { time: 9000 }),
+        line('Ancião Teodoro', 'anciao', 'Olhem! Depois de um ano inteiro... é o sol!', c2[0], c2[1], town(village, 0.6, 0.85)),
+        line('Tico', 'crianca', 'Lia! Você voltou! Eu guardei o seu lugar.', c3[0], c3[1], town(village, 0.85, 0.95)),
+        line('Rei Aldemar', 'rei_sombrio', 'Minha filha... Perdoe-me por ter deixado de acreditar.', c4[0], c4[1], town(village, 0.95, 1)),
+        line('Narrador', 'narrador', 'Alguém apaga a primeira lanterna. Alvorim amanheceu, graças a você.', at(vx, vy, 9, 0, 1), { x: vx, z: vy - 2, d: 22, a: 0.6, h: 0.45 }, town(village, 1, 1), { time: 9000, card: ['Fim do primeiro capítulo', 'A Última Aurora'] }));
+    }
     play(shots, done);
   }
   function area(id, done) {
@@ -164,6 +233,7 @@
     setTimeout(function () {
       var s = G.state, m = G.data.maps[id];
       if (!s || !m || s.mapId !== id || cur || !document.querySelector('.stage') || document.querySelector('.layer, .dialog')) return;
+      if (id === 'evento') return;
       var flag = m.lair ? 'cut_boss_' + m.lair : 'cut_area_' + id;
       if (s.flags[flag] || (m.lair ? s.flags['boss_' + m.lair] : !AREA[id])) return;
       s.flags[flag] = true;

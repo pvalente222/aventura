@@ -1,7 +1,7 @@
 /* admin.js: poderes de ADM. O código não fica no jogo, só a impressão digital (PBKDF2). */
 (function () {
   'use strict';
-  var G = window.G, HASH = 'bcbc65fb14f1ae69928e04b6a201e1fd13f33c60d6b3ef4b738553bb71b4fb37';
+  var G = window.G, HASH = 'ecd70e4fa4257bd5090ce04c84ec4c121fc750e2be1787393a6b269e53161a29';
   var god = false;
 
   function el(tag, cls, text, parent) {
@@ -35,16 +35,31 @@
   }
   function panel(c) {
     c.textContent = '';
-    function group(title, list) {
+    function group(title, list, note) {
       var card = el('div', 'card', null, c);
       el('h3', null, title, card);
+      if (note) el('p', null, note, card);
       var row = el('div', 'row', null, card);
       list.forEach(function (a) {
         var b = el('button', 'btn', a[0], row);
         b.type = 'button';
-        b.onclick = function () { a[1](); panel(c); };
+        b.onclick = function () { a[1](); setTimeout(function () { if (c.isConnected) panel(c); }, 300); };
       });
+      return card;
     }
+    var ev = G.event.info(), logged = !!G.cloud.user;
+    if (ev) group('🔥 Evento em andamento', [['⚔️ Entrar', G.event.join], ['Encerrar evento', G.event.stop]], 'Vida do Colosso: ' + Math.ceil(ev.left) + ' de ' + ev.hp);
+    else group('🔥 Evento global: Colosso do Eclipse', [
+      ['Forte (1 a 3 jogadores)', function () { G.event.start(15000, 15); }],
+      ['Muito forte (4 a 10)', function () { G.event.start(60000, 20); }],
+      ['Impossível (10+)', function () { G.event.start(200000, 30); }],
+      ['Testar sozinho', function () { G.event.start(6000, 10, true); }]
+    ], logged ? 'Chama todos que estiverem no jogo para a arena.' : 'Entre com o Google para chamar todos. Sem login, só o teste sozinho funciona.');
+    var note = group('📣 Aviso para todos', [], null), input = el('input', null, null, note);
+    input.maxLength = 120; input.placeholder = 'Mensagem';
+    var send = el('button', 'btn', 'Enviar', note);
+    send.type = 'button';
+    send.onclick = function () { if (input.value.trim()) { G.event.notice(input.value.trim()); input.value = ''; } };
     group('Ouro e XP', [
       ['+1.000 🪙', function () { G.state.gold += 1000; done('+1.000 de ouro'); }],
       ['+100.000 🪙', function () { G.state.gold += 100000; done('+100.000 de ouro'); }],
@@ -63,12 +78,19 @@
       ['Curar tudo', function () { G.state.hp = G.state.maxHp; G.state.mp = G.state.maxMp; done('Curado'); }],
       [god ? 'Modo imortal: LIGADO' : 'Modo imortal: desligado', function () { god = !god; }]
     ]);
-    group('Teleporte', Object.keys(G.data.maps).filter(function (m) { return m !== 'arena'; }).map(function (m) {
+    group('Teleporte', Object.keys(G.data.maps).filter(function (m) { return m !== 'arena' && m !== 'evento'; }).map(function (m) {
       return [G.data.lore.areas[m].name, function () { G.engine.changeMap(m); G.ui.closePanel(); }];
     }));
   }
+  /* prova ao servidor que este aparelho sabe o código (as regras do Firebase conferem) */
+  function register() {
+    var code = null;
+    try { code = localStorage.getItem('aventura.adm'); } catch (e) { /* sem armazenamento */ }
+    if (code && G.cloud.user) G.cloud.db.ref('adminKeys/' + G.cloud.user.uid).set(code).catch(function () {});
+  }
+  G.cloud.onUser(function () { if (G.state && G.state.admin) register(); });
   function show() {
-    if (G.state && G.state.admin) G.ui.addPanel('adm', '🛠️ ADM', panel);
+    if (G.state && G.state.admin) { G.ui.addPanel('adm', '🛠️ ADM', panel); register(); }
   }
   setInterval(function () {
     var s = G.state;
@@ -84,6 +106,7 @@
       var bytes = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('aurora-adm'), iterations: 200000 }, key, 256);
       var hex = Array.from(new Uint8Array(bytes)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
       if (hex !== HASH) return 'Código inválido.';
+      try { localStorage.setItem('aventura.adm', String(code).trim().toUpperCase()); } catch (e) { /* sem armazenamento */ }
       G.state.admin = true;
       G.save();
       show();

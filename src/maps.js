@@ -125,7 +125,7 @@
 
   /* ---------- covis: cada chefe tem uma área própria, sempre alcançável ---------- */
   var LAIRS = { golem_pedra: ['caverna', 'Salão do Golem', '#'], yeti: ['neve', 'Cume do Yeti', 'T'],
-    dragao: ['vulcao', 'Cratera do Dragão', 'R'], rei_sombrio: ['castelo', 'Sala do Trono', '#'], morvan: ['torre', 'Topo do Eclipse', '#'] };
+    dragao: ['vulcao', 'Cratera do Dragão', 'R'], rei_sombrio: ['castelo', 'Sala do Trono', '#'], morvan: ['torre', 'Topo do Eclipse', '#'], nyx: ['vila', 'Trono da Lua Partida', '#'] };
 
   /* piso alcançável mais longe do centro: é onde fica a entrada do covil */
   function entrance(map) {
@@ -158,14 +158,28 @@
       if (boss === 'dragao') g[c[1]][c[0] + 1] = g[c[1] + 1][c[0]] = 'L';
     });
     var e = entrance(parent);
-    parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss });
-    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: L[0], lair: boss,
+    parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss, requiresFlag: 'key_' + boss, secret: boss === 'nyx' });
+    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: boss === 'nyx' ? 'torre' : L[0], lair: boss,
       bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }, { x: 13, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }],
       npcs: [], chests: [], houses: [], lamps: [[9, 5], [16, 5], [4, 10], [21, 10], [8, 16], [17, 16]] };
     G.data.lore.areas[id] = { name: L[1] };
     G.data.levels[L[0]].spawns = G.data.levels[L[0]].spawns.filter(function (s) { return s.monster !== boss; });
     G.data.levels[id] = { spawns: [{ monster: boss, count: 1 }] };
   });
+
+  /* arena do evento global (sala separada) */
+  (function () {
+    var w = 26, h = 22, g = [], x, y;
+    for (y = 0; y < h; y++) {
+      g.push([]);
+      for (x = 0; x < w; x++) g[y].push(Math.hypot((x - 12.5) / 12, (y - 10.5) / 10.2) < 1 ? '.' : '#');
+    }
+    M.evento = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 16 }, theme: 'torre', lair: 'colosso',
+      bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 19, to: 'vila', tx: 25, ty: 18 }, { x: 13, y: 19, to: 'vila', tx: 25, ty: 18 }],
+      npcs: [], chests: [], houses: [], lamps: [[6, 6], [19, 6], [4, 12], [21, 12], [8, 17], [17, 17]] };
+    G.data.lore.areas.evento = { name: 'Arena do Colosso' };
+    G.data.levels.evento = { spawns: [] };
+  })();
 
   function p(name, emoji, desc, mp, cd, lv, type, power, range, color) {
     return { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cd, minLevel: lv, type: type, power: power, range: range, color: color };

@@ -31,8 +31,15 @@
     cavaleiro_sombrio: m('Cavaleiro Sombrio', 300, 56, 25, 220, 70, 1.5, [d('scale', 0.2), d('superpotion', 0.15)]),
     rei_sombrio: m('Rei Sombrio', 1300, 68, 26, 3000, 1500, 1.5, [d('elixir', 1)], true),
     sombra: m('Sombra do Eclipse', 360, 66, 28, 300, 95, 2.0, [d('elixir', 0.08), d('ether', 0.2)]),
-    morvan: m('Morvan, o Manto Verde', 2200, 80, 30, 6000, 3000, 1.7, [d('elixir', 1), d('elixir', 1)], true)
+    morvan: m('Morvan, o Manto Verde', 2200, 80, 30, 6000, 3000, 1.7, [d('elixir', 1), d('elixir', 1)], true),
+    nyx: m('Nyx, a Rainha Sem Rosto', 3600, 100, 36, 12000, 8000, 1.8, [d('elixir', 1), d('elixir', 1)], true)
   };
+  /* dificuldade: monstros mais resistentes e chefes bem mais demorados */
+  Object.keys(G.data.monsters).forEach(function (id) {
+    var x = G.data.monsters[id];
+    x.hp = Math.round(x.hp * (x.boss ? 3 : 1.7));
+    x.atk = Math.round(x.atk * 1.2);
+  });
   function a(list) { return { spawns: list.map(function (s) { return { monster: s[0], count: s[1] }; }) }; }
   G.data.levels = {
     vila: a([]), arena: a([]),

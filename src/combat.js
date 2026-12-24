@@ -132,6 +132,7 @@
     if (e.hp <= 0) return;
     var crit = Math.random() < num(G.state && G.state.crit, 0);
     var dmg = Math.max(1, Math.round((raw * (crit ? 1.8 : 1) - num(e.def.def, 0)) * (0.9 + Math.random() * 0.2)));
+    if (e.onHit) { e.flash = 0.15; text(e.x, e.y - 0.4, crit ? dmg + '!' : dmg, '#ffe066', crit ? 19 : undefined); e.onHit(dmg); return; }
     e.hp -= dmg;
     e.flash = 0.15;
     e.aggro = AGGRO_HIT_TIME;
@@ -167,7 +168,7 @@
     if (d.boss) {
       s.flags = s.flags || {};
       s.flags['boss_' + e.id] = true;
-    } else {
+    } else if (!e.temp) {
       respawns.push({ id: e.id, t: RESPAWN });
     }
 
@@ -347,7 +348,26 @@
     for (var n = 0; n < list.length && !dead; n++) updateEnemy(list[n], dt);
   }
 
+  function spawnCustom(id, def, x, y) {
+    var e = { id: id, def: def, boss: !!def.boss, name: def.name, x: x, y: y, homeX: x, homeY: y,
+      hp: def.hp, maxHp: def.hp, r: def.boss ? 0.6 : 0.32, hitCd: 1, flash: 0, aggro: 9999, wx: 0, wy: 0, wt: 0 };
+    enemies.push(e);
+    return e;
+  }
+  function remove(e) { var i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); }
+  /* golpe em área: tira uma fração da vida máxima */
+  function strike(frac) {
+    var s = G.state;
+    if (!s || dead || s.hp <= 0) return;
+    var dmg = Math.round(s.maxHp * frac);
+    s.hp = Math.max(0, s.hp - dmg);
+    text(s.x, s.y - 0.4, '-' + dmg, '#ff6b6b', 17);
+    emit('stats');
+    if (s.hp <= 0) { dead = true; projectiles.length = 0; emit('death'); }
+  }
+
   G.combat = {
+    spawnCustom: spawnCustom, remove: remove, strike: strike, ring: ring,
     reset: reset, update: update, attack: attack, cast: cast,
     enemies: enemies, cooldowns: cooldowns, projectiles: projectiles, effects: effects, damage: damageEnemy
   };

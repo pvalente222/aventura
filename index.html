@@ -284,10 +284,25 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .days span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#0006;font-weight:900;border:2px solid #ffffff22}
 .days .done{background:#1f9a52}.days .now{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
 .status:empty{display:none}.status{text-align:center;font-weight:800;color:var(--gold)}
+
+.evbanner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); width: min(360px, 90vw); z-index: 40; text-align: center; border: 2px solid #ff4d6e; box-shadow: 0 0 30px rgba(255,77,110,.55); }
+.evbanner .row { justify-content: center; }
+.evbar { position: absolute; left: 50%; bottom: calc(190px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(420px, 86vw); text-align: center; font-weight: 800; font-size: 13px; color: #fff; text-shadow: 0 1px 3px #000; z-index: 5; pointer-events: none; }
+.evbar .prog { height: 12px; margin-top: 3px; }
+.evbar .prog i { background: linear-gradient(90deg, #ff3d6a, #a86bff); }
+@media (orientation: landscape) and (max-height: 600px) { .evbar { bottom: 8px; width: 40vw; } }
+
+.sunrise { position: absolute; left: 50%; top: 4%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,250,220,.95) 0, rgba(255,205,110,.6) 6%, rgba(255,150,90,.22) 20%, transparent 45%); animation: sunrise 24s ease-out both; }
+@keyframes sunrise { from { opacity: 0; transform: translateY(35vh) scale(.5); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.mini { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); width: min(340px, 90vw); z-index: 40; text-align: center; }
+.mini .btn { margin: 4px; min-width: 110px; }
+.mini.bite { border: 3px solid #ffd23f; box-shadow: 0 0 40px #ffd23f; }
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '1263d24c6f59';</script>
+<script>window.APP_VERSION = 'e06a781be896';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -821,6 +836,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       yeti: ['O Yeti solta o espelho e adormece em paz. Você recupera o segundo Fragmento.', 'No espelho aparece um rosto: "Sou a Lia! Ele acorrentou o dragão. Depressa!"', 'A leste da caverna, o caminho do Monte Ignar está livre.'],
       dragao: ['A corrente se parte, e Ignar ruge livre pela primeira vez em um ano.', '"A luz é sua, Portador do Sino." Você recupera o terceiro Fragmento.', 'O dragão sopra o portão do castelo, que se abre. O rei espera lá dentro.'],
       rei_sombrio: ['A coroa de sombras cai no chão. O quarto Fragmento brilha dentro dela.', '"Morvan me disse que minha filha tinha morrido..." Aldemar chora. "Ela está viva?"', '"Vá à Torre do Eclipse, a leste. Traga a minha Lia para casa."'],
+      nyx: ['Nyx se desfaz em poeira prateada.', 'A lua volta a ficar inteira.', 'O sino toca sozinho, chamando do outro lado do mar. Capítulo 3 em breve.'],
       morvan: ['O manto verde vira fumaça, e o quinto Fragmento salta das mãos de Morvan.', 'Os cinco pedaços giram e se unem. A Brasa da Aurora acende, e o espelho se quebra.', 'Lia corre para casa. O céu fica roxo, depois rosa, depois dourado.', 'Na vila, alguém apaga a primeira lanterna. Alvorim amanheceu, graças a você. Fim... e há muito ainda para explorar!']
     }
   };
@@ -926,7 +942,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function has(id) { return (G.state.inventory && G.state.inventory[id]) || 0; }
 
   function xpForNext(level) {
-    return Math.round((30 + 12 * Math.pow(level, 1.6)) / 5) * 5;
+    return Math.round((30 + 12 * Math.pow(level, 1.6)) * (level < 3 ? 1.5 : 3) / 5) * 5;
   }
 
   function missing(level) {
@@ -1294,18 +1310,31 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function boss(id, title, why) { return { title: title, why: why, boss: id, done: function (s) { return !!s.flags['boss_' + id]; }, to: function () { return { map: 'covil_' + id, boss: true }; } }; }
   function fixed(map) { return function () { return map; }; }
 
+  function task(title, why, flag, boss, place) {
+    return { title: title, why: why, done: function (s) { return !!s.flags[flag] || !!(boss && s.flags['boss_' + boss]); }, to: function () { return G.mission.place(place); } };
+  }
   var STEPS = [
     talk('anciao', 'vila', 'Fale com o Ancião Teodoro', 'Ele sabe o que aconteceu com o sol.'),
     train(5, 'golem_pedra', function (s) { return s.level < 3 ? 'campos' : 'floresta'; }),
+    task('A canção dos cristais', 'Leia a inscrição na Caverna dos Ecos e toque os 4 cristais na ordem certa.', 'key_golem_pedra', 'golem_pedra', 'golem'),
     boss('golem_pedra', '1º Fragmento: liberte o Golem', 'Vá à Caverna dos Ecos e entre no portal vermelho.'),
     train(11, 'yeti', function (s) { return s.level < 8 ? 'caverna' : 'pantano'; }),
+    task('Resgate na neve', 'Ache a Nina, no sudeste dos picos, e leve-a viva até o centro.', 'key_yeti', 'yeti', 'yeti'),
     boss('yeti', '2º Fragmento: vença o Yeti', 'Nos Picos Gelados, ao norte da caverna.'),
     train(14, 'dragao', fixed('neve')),
+    task('A forja sob cerco', 'Acenda a forja no Monte Ignar e sobreviva a 3 ondas.', 'key_dragao', 'dragao', 'dragao'),
     boss('dragao', '3º Fragmento: liberte o dragão', 'No Monte Ignar, a leste da caverna.'),
     train(18, 'rei_sombrio', fixed('vulcao')),
+    task('As lembranças da princesa', 'Encontre 4 desenhos da Lia: vila, floresta, pântano e castelo.', 'key_rei_sombrio', 'rei_sombrio', 'rei'),
     boss('rei_sombrio', '4º Fragmento: quebre a coroa do rei', 'No castelo, depois do Monte Ignar.'),
     train(22, 'morvan', fixed('castelo')),
-    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.')
+    task('Os quatro braseiros', 'Acenda os 4 braseiros da torre em menos de 75 segundos.', 'key_morvan', 'morvan', 'torre'),
+    boss('morvan', '5º Fragmento: derrote Morvan', 'Na Torre do Eclipse, a leste do castelo.'),
+    task('Capítulo 2: a voz no espelho', 'Fale com a Lia na vila.', 'a2_lia', 'nyx', 'lia'),
+    task('As pedras da lua', 'No pântano, toque as 5 pedras da menor para a maior.', 'a2_moon', 'nyx', 'lua'),
+    train(26, 'nyx', fixed('torre')),
+    task('A noite ataca a vila', 'Toque o sino na praça e resista a 4 ondas.', 'key_nyx', 'nyx', 'sino'),
+    boss('nyx', 'Nyx, a Rainha Sem Rosto', 'O portal vermelho está na própria vila.')
   ];
   var SOURCE = { herb: 'floresta', crystal: 'caverna', ember: 'vulcao', scale: 'vulcao' };
 
@@ -1323,9 +1352,12 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
   function goal() {
     var s = G.state, l = lacking();
-    if (l) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
+    var pend = STEPS[current()];
+    if (l && (!pend || pend.to(s).train)) return { text: 'Para subir de nível, junte ' + G.data.progression.items[l.id].name + ' ' + l.have + '/' + l.need + ' (' + G.data.lore.areas[SOURCE[l.id]].name + ')', to: { map: SOURCE[l.id], train: true } };
+    var live = G.mission && G.mission.status();
+    if (live) return { text: live, to: null };
     var i = current(), st = STEPS[i];
-    if (!st) return { text: 'Alvorim amanheceu! Faça caçadas, melhore armas e junte todos os pets.', to: null };
+    if (!st) return { text: 'Do outro lado do mar, o sino chama... Capítulo 3 em breve!', to: null };
     var to = st.to(s), text = st.title;
     if (to.train) text += s.mapId === to.map ? ' (você está no lugar certo)' : ' em ' + G.data.lore.areas[to.map].name;
     return { text: text, to: to };
@@ -1377,13 +1409,14 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var map = G.data.maps[s.mapId], end = null;
     if (s.mapId !== to.map) end = portalTo(s.mapId, to.map);
     else if (to.boss) end = map.bossAt;
+    else if (to.at) end = to.at;
     else if (to.npc) end = map.npcs.filter(function (n) { return n.id === to.npc; })[0];
     if (!end) return null;
     cache.value = { path: walk(map, Math.floor(s.x), Math.floor(s.y), end.x, end.y).slice(1), end: [end.x + 0.5, end.y + 0.5] };
     return cache.value;
   }
   function fragments() {
-    return STEPS.filter(function (x) { return x.boss && G.state.flags['boss_' + x.boss]; }).length;
+    return STEPS.filter(function (x) { return x.boss && x.boss !== 'nyx' && G.state.flags['boss_' + x.boss]; }).length;
   }
 
   function el(tag, cls, text, parent) {
@@ -1455,8 +1488,15 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     cavaleiro_sombrio: m('Cavaleiro Sombrio', 300, 56, 25, 220, 70, 1.5, [d('scale', 0.2), d('superpotion', 0.15)]),
     rei_sombrio: m('Rei Sombrio', 1300, 68, 26, 3000, 1500, 1.5, [d('elixir', 1)], true),
     sombra: m('Sombra do Eclipse', 360, 66, 28, 300, 95, 2.0, [d('elixir', 0.08), d('ether', 0.2)]),
-    morvan: m('Morvan, o Manto Verde', 2200, 80, 30, 6000, 3000, 1.7, [d('elixir', 1), d('elixir', 1)], true)
+    morvan: m('Morvan, o Manto Verde', 2200, 80, 30, 6000, 3000, 1.7, [d('elixir', 1), d('elixir', 1)], true),
+    nyx: m('Nyx, a Rainha Sem Rosto', 3600, 100, 36, 12000, 8000, 1.8, [d('elixir', 1), d('elixir', 1)], true)
   };
+  /* dificuldade: monstros mais resistentes e chefes bem mais demorados */
+  Object.keys(G.data.monsters).forEach(function (id) {
+    var x = G.data.monsters[id];
+    x.hp = Math.round(x.hp * (x.boss ? 3 : 1.7));
+    x.atk = Math.round(x.atk * 1.2);
+  });
   function a(list) { return { spawns: list.map(function (s) { return { monster: s[0], count: s[1] }; }) }; }
   G.data.levels = {
     vila: a([]), arena: a([]),
@@ -1601,7 +1641,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 
   /* ---------- covis: cada chefe tem uma área própria, sempre alcançável ---------- */
   var LAIRS = { golem_pedra: ['caverna', 'Salão do Golem', '#'], yeti: ['neve', 'Cume do Yeti', 'T'],
-    dragao: ['vulcao', 'Cratera do Dragão', 'R'], rei_sombrio: ['castelo', 'Sala do Trono', '#'], morvan: ['torre', 'Topo do Eclipse', '#'] };
+    dragao: ['vulcao', 'Cratera do Dragão', 'R'], rei_sombrio: ['castelo', 'Sala do Trono', '#'], morvan: ['torre', 'Topo do Eclipse', '#'], nyx: ['vila', 'Trono da Lua Partida', '#'] };
 
   /* piso alcançável mais longe do centro: é onde fica a entrada do covil */
   function entrance(map) {
@@ -1634,14 +1674,28 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       if (boss === 'dragao') g[c[1]][c[0] + 1] = g[c[1] + 1][c[0]] = 'L';
     });
     var e = entrance(parent);
-    parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss });
-    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: L[0], lair: boss,
+    parent.portals.push({ x: e.at[0], y: e.at[1], to: id, tx: 12, ty: 15, lair: boss, requiresFlag: 'key_' + boss, secret: boss === 'nyx' });
+    M[id] = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 15 }, theme: boss === 'nyx' ? 'torre' : L[0], lair: boss,
       bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }, { x: 13, y: 18, to: L[0], tx: e.back[0], ty: e.back[1] }],
       npcs: [], chests: [], houses: [], lamps: [[9, 5], [16, 5], [4, 10], [21, 10], [8, 16], [17, 16]] };
     G.data.lore.areas[id] = { name: L[1] };
     G.data.levels[L[0]].spawns = G.data.levels[L[0]].spawns.filter(function (s) { return s.monster !== boss; });
     G.data.levels[id] = { spawns: [{ monster: boss, count: 1 }] };
   });
+
+  /* arena do evento global (sala separada) */
+  (function () {
+    var w = 26, h = 22, g = [], x, y;
+    for (y = 0; y < h; y++) {
+      g.push([]);
+      for (x = 0; x < w; x++) g[y].push(Math.hypot((x - 12.5) / 12, (y - 10.5) / 10.2) < 1 ? '.' : '#');
+    }
+    M.evento = { w: w, h: h, tiles: g.map(function (r) { return r.join(''); }), start: { x: 12, y: 16 }, theme: 'torre', lair: 'colosso',
+      bossAt: { x: 13, y: 7 }, portals: [{ x: 12, y: 19, to: 'vila', tx: 25, ty: 18 }, { x: 13, y: 19, to: 'vila', tx: 25, ty: 18 }],
+      npcs: [], chests: [], houses: [], lamps: [[6, 6], [19, 6], [4, 12], [21, 12], [8, 17], [17, 17]] };
+    G.data.lore.areas.evento = { name: 'Arena do Colosso' };
+    G.data.levels.evento = { spawns: [] };
+  })();
 
   function p(name, emoji, desc, mp, cd, lv, type, power, range, color) {
     return { name: name, emoji: emoji, desc: desc, mp: mp, cooldown: cd, minLevel: lv, type: type, power: power, range: range, color: color };
@@ -1867,8 +1921,10 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       input.autocomplete = 'off';
       function send() {
         var v = input.value;
-        if (/^\s*adm-/i.test(v)) { G.admin.unlock(v).then(function (m) { redraw(); say(m); }); return; }
-        var m = redeem(v).msg; redraw(); say(m);
+        var r = redeem(v);
+        if (r.ok || !/^\s*[a-z-]{8,}\s*$/i.test(v)) { redraw(); say(r.msg); return; }
+        /* não é código de presente: confere se é o código de ADM (só a impressão digital fica no jogo) */
+        G.admin.unlock(v).then(function (m) { redraw(); say(/^Código inválido/.test(m) ? r.msg : m); });
       }
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
       button('Resgatar', false, send, form);
@@ -2263,6 +2319,17 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       eyes(b, 0.14, 1.75, 0.37, 0.09, '#5affb0', 1);
       for (var i = 0; i < 6; i++) { var a = t * 2 + i * 1.047; P(b, 'rock', Math.sin(a) * 1.3, 0.9 + Math.sin(t * 3 + i) * 0.4, Math.cos(a) * 1.3, 0.22, 0.34, 0.22, '#3fffb0', { e: 0.9, a: 0.9 }); }
     },
+    colosso: function (b, t, w) {
+      var m = mul(b, trs(0, 0, 0, 0, 0, 0, 1.9));
+      DRAW.golem_pedra(m, t, w);
+      P(m, 'rock', 0, 1.75, 0, 0.3, 0.5, 0.3, '#ff3d6a', { e: 1 });
+      for (var i = 0; i < 8; i++) { var a = t * 1.3 + i * 0.785; P(b, 'rock', Math.sin(a) * 2, 1.4 + Math.sin(t * 2 + i) * 0.5, Math.cos(a) * 2, 0.3, 0.5, 0.3, i % 2 ? '#ff3d6a' : '#a86bff', { e: 0.9 }); }
+    },
+    nyx: function (b, t, w) {
+      human(mul(b, trs(0, 0, 0, 0, 0, 0, 1.75)), { body: 'f', outfit: 2, skin: '#d9d2ff', cloth: '#2a1456', hair: '#c9c2ff', style: 1, crown: '#c9e8ff' }, w, 0);
+      for (var i = 0; i < 7; i++) { var a = -t * 1.6 + i * 0.9; P(b, 'rock', Math.sin(a) * 1.4, 1.1 + Math.sin(t * 2 + i) * 0.5, Math.cos(a) * 1.4, 0.2, 0.36, 0.2, '#bfe4ff', { e: 1, a: 0.9 }); }
+      P(b, 'ball', 0, 2.55, -0.3, 1.1, 1.1, 0.1, '#e8f6ff', { e: 1, a: 0.35 });
+    },
     /* pets */
     coelho: function (b, t) { var y = Math.abs(Math.sin(t * 5)) * 0.14, h = J(b, 0, y, 0); P(h, 'ball', 0, 0.26, -0.05, 0.42, 0.38, 0.5, '#fff4f0'); P(h, 'ball', 0, 0.54, 0.18, 0.34, 0.32, 0.32, '#fff4f0'); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.09, 0.86, 0.14, 0.11, 0.42, 0.08, '#ffc0d0', { rz: -k * 0.2 }); }); eyes(h, 0.08, 0.57, 0.33, 0.06, '#c0305a'); P(h, 'ball', 0, 0.3, -0.32, 0.18, 0.18, 0.18, '#fff'); },
     fagulha: function (b, t) {
@@ -2601,31 +2668,83 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     drawParts(dt, H);
   }
 
+  /* a vila vive no escuro até Morvan cair; depois amanhece de verdade */
+  function mixHex(a, b, k) {
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), o = 0;
+    [16, 8, 0].forEach(function (d) { o |= Math.round((x >> d & 255) * (1 - k) + (y >> d & 255) * k) << d; });
+    return '#' + (o + 16777216).toString(16).slice(1);
+  }
+  function village(k) {
+    k = Math.round(k * 40) / 40;
+    var night = { sky: '#1d1840', fog: '#332c5c', sun: [0.36, 0.3, 0.42], amb: [0.56, 0.5, 0.74] };
+    var day = { sky: '#ffd29a', fog: '#f4c4a0', sun: [0.88, 0.68, 0.42], amb: [0.72, 0.66, 0.68] };
+    function v(a, b) { return a.map(function (n, i) { return n * (1 - k) + b[i] * k; }); }
+    return { g: THEME.vila.g, path: THEME.vila.path, mote: THEME.vila.mote, sky: mixHex(night.sky, day.sky, k), fog: mixHex(night.fog, day.fog, k), sun: v(night.sun, day.sun), amb: v(night.amb, day.amb) };
+  }
+  function danger(z) {
+    var k = Math.min(1, z.t / z.wait);
+    put(mesh.cyl, trs(z.x, 0.03, z.y, 0, 0, 0, z.r * 2, 0.01, z.r * 2), color('#ff2d4a'), { e: 1, a: 0.25 });
+    put(mesh.cyl, trs(z.x, 0.04, z.y, 0, 0, 0, z.r * 2 * k, 0.01, z.r * 2 * k), color('#ff7a2a'), { e: 1, a: 0.45 });
+  }
+  function frustumProps(b, on) {
+    P(b, 'rock', 0, 0.2, 0, 0.9, 0.4, 0.9, '#5a5470');
+    if (on) [[-0.2, 0.55, 0], [0.18, 0.65, 0.1], [0.05, 0.5, -0.2]].forEach(function (c) { P(b, 'rock', c[0], c[1], c[2], 0.22, 0.6, 0.22, '#59e0ff', { e: 0.9 }); });
+  }
+  function actor(a) {
+    var x = a.x, z = a.y, yaw = a.yaw || 0;
+    if (a.gem) {
+      var big = a.big ? 1.8 : 1, gy = (a.big ? 1.7 : 1.5) + Math.sin(clock * 2) * 0.12;
+      put(mesh.rock, trs(x, gy, z, clock * 1.5, 0, 0, 0.3 * big, 0.45 * big, 0.3 * big), color('#ffd23f'), { e: 1 });
+      put(mesh.ball, trs(x, gy, z, 0, 0, 0, 1.1 * big), color('#ffb300'), { e: 1, a: 0.22 });
+      if (a.big) for (var i = 0; i < 5; i++) { var an = clock * 2 + i * 1.257; put(mesh.rock, trs(x + Math.sin(an) * 1.1, gy + Math.sin(clock * 3 + i) * 0.2, z + Math.cos(an) * 1.1, clock * 3, 0, 0, 0.18, 0.28, 0.18), color('#ffe36b'), { e: 1 }); }
+      return;
+    }
+    shadow(x, z, a.monster ? 0.7 : 0.32);
+    if (a.monster) {
+      var base = a.kneel ? trs(x, -0.12, z, yaw, 0.22, 0, 0.92) : trs(x, 0, z, yaw, 0, 0, a.small ? 0.8 : 1);
+      (DRAW[a.monster] || DRAW.slime)(base, clock * (a.kneel ? 0.25 : 1), 0);
+      return;
+    }
+    var hop = a.cheer ? Math.abs(Math.sin(clock * 6 + x * 3)) * 0.18 : Math.sin(clock * 2 + x) * 0.012;
+    var h = a.sword ? look(a.look) : a.look;
+    human(trs(x, hop, z, yaw, 0, 0, a.small ? 0.78 : 1), h, a.cheer ? clock * 6 : 0, a.cheer ? 0.4 : 0);
+    if (a.mirror) {
+      P(trs(x, 0, z), 'box', 0, 0.85, 0.4, 1.15, 1.75, 0.04, '#9fe8ff', { a: 0.25, e: 0.8 });
+      [-0.62, 0.62].forEach(function (k) { P(trs(x, 0, z), 'box', k, 0.85, 0.4, 0.1, 1.85, 0.1, '#e8b83a', { e: 0.3 }); });
+      [0, 1.78].forEach(function (y) { P(trs(x, 0, z), 'box', 0, y, 0.4, 1.34, 0.11, 0.11, '#e8b83a', { e: 0.3 }); });
+    }
+    label(a.name, x, a.small ? 1.5 : 1.85, z, '#ffe9a8', 12);
+  }
+
   function frame() {
-    var s = G.state, map = s && G.data.maps[s.mapId];
+    var s = G.state, cine = s && G.cut && G.cut.cam(), stage = (cine && cine.stage) || {};
+    var view = s && (stage.map || s.mapId), away = s && view !== s.mapId, map = s && G.data.maps[view];
     if (!map || (!ok && !setup())) return;
     clock = performance.now() / 1000;
     var dt = lastT ? Math.min(0.05, clock - lastT) : 0.016;
     lastT = clock;
-    if (worldId !== s.mapId) { build(s.mapId); parts.length = 0; texts.length = 0; }
-    var th = THEME[map.theme || s.mapId] || THEME.vila;
+    if (worldId !== view) { build(view); parts.length = 0; texts.length = 0; }
+    var th = THEME[map.theme || view] || THEME.vila;
+    var dawn = stage.dawn ? stage.dawn[0] + (stage.dawn[1] - stage.dawn[0]) * cine.k : s.flags.boss_morvan ? 1 : 0;
+    if (view === 'vila') th = village(!cine && G.mission && G.mission.night() ? 0 : dawn);
     var asp = cv.clientWidth / Math.max(1, cv.clientHeight);
     var dist = Math.max(11.5, Math.min(17, 4.6 / (Math.tan(0.36) * asp)));
     shake = Math.max(0, shake - dt * 3);
     var jx = Math.sin(clock * 70) * shake * 0.15;
     var at = [s.x + jx, 0.4, s.y + (asp < 1 ? 1 : 0.2)];
-    var eye = [at[0], at[1] + dist * 0.79, at[2] + dist * 0.62], cine = G.cut && G.cut.cam();
+    var eye = [at[0], at[1] + dist * 0.79, at[2] + dist * 0.62];
     if (cine) {
       var cd = cine.dist * (asp < 1 ? 1.25 : 1);
       at = [cine.x, cine.y, cine.z];
-      eye = [at[0] + Math.sin(cine.yaw) * cd * 0.8, at[1] + cd * 0.55, at[2] + Math.cos(cine.yaw) * cd * 0.8];
+      eye = [at[0] + Math.sin(cine.yaw) * cd * 0.8, at[1] + cd * cine.h, at[2] + Math.cos(cine.yaw) * cd * 0.8];
     }
     var H = begin(th, eye, at, 0.72);
     gl.uniform3fv(loc.hero, [s.x, 0.7, s.y]);
     put(world, trs(0, 0, 0), [1, 1, 1]);
 
     decor.forEach(function (q) {
-      if (Math.abs(q.x - s.x) > 14 || Math.abs(q.z - s.y) > 14) return;
+      if (Math.abs(q.x - (cine ? cine.x : s.x)) > 16 || Math.abs(q.z - (cine ? cine.z : s.y)) > 16) return;
+      if (q.torch && view === 'vila' && dawn > 0.7) return;
       if (q.torch) {
         put(mesh.ball, trs(q.x, q.y, q.z, 0, 0, 0, 0.24, 0.28, 0.24), color(q.c), { e: 1 });
         put(mesh.ball, trs(q.x, q.y, q.z, 0, 0, 0, 0.6 + Math.sin(clock * 7 + q.x) * 0.05), color(q.c), { e: 1, a: 0.18 });
@@ -2645,6 +2764,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     }
     /* portais */
     (map.portals || []).forEach(function (p, i) {
+      if (p.secret && !s.flags[p.requiresFlag]) return;
       var locked = (p.minLevel && s.level < p.minLevel) || (p.requiresFlag && !s.flags[p.requiresFlag]);
       var c = locked ? '#777788' : p.lair ? '#ff4d6e' : '#a86bff', x = p.x + 0.5, z = p.y + 0.5;
       if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 16) return;
@@ -2669,7 +2789,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     (map.chests || []).forEach(function (c) { chest(c.x + 0.5, c.y + 0.5, c.tier, s.flags['chest_' + s.mapId + '_' + c.id], 1, 0); });
     G.loot.drops.forEach(function (d) { chest(d.x, d.y, d.tier, false, 0.75, Math.abs(Math.sin(d.age * 4)) * 0.25); });
     /* NPCs */
-    (map.npcs || []).forEach(function (n) {
+    (stage.actors ? [] : map.npcs || []).forEach(function (n) {
       var x = n.x + 0.5, z = n.y + 0.5, info = G.data.lore.npcs[n.id];
       if (!info || Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 14) return;
       shadow(x, z, 0.32);
@@ -2678,9 +2798,47 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       put(mesh.cone, trs(x, 2.15 + Math.sin(clock * 4) * 0.08, z, clock * 2, Math.PI, 0, 0.2, 0.26, 0.2), color('#ffd23f'), { e: 1 });
       if (Math.hypot(x - s.x, z - s.y) <= 1.4) label('✋ Falar', x, 0.1, z + 0.8, '#fff');
     });
+    /* objetos das missões */
+    if (G.mission && !away && !stage.actors) {
+      G.mission.objects().forEach(function (o) {
+        var x = o.x + 0.5, z = o.y + 0.5;
+        if (Math.abs(x - s.x) > 20 || Math.abs(z - s.y) > 14) return;
+        var b = trs(x, 0, z), bob = Math.sin(clock * 3 + x) * 0.08;
+        shadow(x, z, 0.35);
+        if (o.type === 'person') human(trs(x, 0, z, Math.atan2(s.x - x, s.y - z)), o.look, 0, 0);
+        else if (o.type === 'crystal') { P(b, 'rock', 0, 0.75 + bob, 0, 0.5, 1.2, 0.5, o.color, { e: o.on ? 1 : 0.35 }); if (o.on) P(b, 'ball', 0, 0.75, 0, 1.4, 1.4, 1.4, o.color, { e: 1, a: 0.18 }); }
+        else if (o.type === 'stone') { P(b, 'box', 0, 0.55, 0, 0.8, 1.1, 0.22, '#8d879a'); P(b, 'box', 0, 0.7, 0.13, 0.5, 0.08, 0.02, '#ffe36b', { e: 1 }); P(b, 'box', 0, 0.5, 0.13, 0.4, 0.08, 0.02, '#ffe36b', { e: 1 }); }
+        else if (o.type === 'anvil') { P(b, 'box', 0, 0.2, 0, 0.5, 0.4, 0.4, '#3a3444'); P(b, 'box', 0.05, 0.52, 0, 0.95, 0.24, 0.46, '#59606e'); P(b, 'ball', 0, 0.75, 0, 0.24, 0.2, 0.24, '#ff8a2a', { e: 1 }); }
+        else if (o.type === 'paper') { P(b, 'box', 0, 0.6 + bob, 0, 0.5, 0.62, 0.03, '#fff6dc', { e: 0.8 }); P(b, 'ball', 0, 0.68 + bob, 0.03, 0.18, 0.18, 0.02, '#ffb300', { e: 1 }); P(b, 'ball', 0, 0.6, 0, 1.2, 1.2, 1.2, '#ffe36b', { e: 1, a: 0.14 }); }
+        else if (o.type === 'brazier') { P(b, 'cyl', 0, 0.3, 0, 0.2, 0.6, 0.2, '#4a3728'); P(b, 'cyl', 0, 0.66, 0, 0.7, 0.18, 0.7, '#59606e'); if (o.on) { P(b, 'cone', 0, 1.05, 0, 0.5, 0.7 + Math.sin(clock * 11 + x) * 0.12, 0.5, '#ffb300', { e: 1 }); P(b, 'ball', 0, 1, 0, 1.3, 1.3, 1.3, '#ff8a2a', { e: 1, a: 0.18 }); } }
+        else if (o.type === 'moon') { var k = 0.3 + o.size * 0.14; P(b, 'ball', 0, k / 2, 0, k, k, k, o.on ? '#e8f6ff' : '#7d86a8', { e: o.on ? 1 : 0.2 }); }
+        else if (o.type === 'bell') { P(b, 'cone', 0, 0.9, 0, 0.7, 0.8, 0.7, '#dfe8f5', { e: 0.5 }); P(b, 'ball', 0, 0.45 + bob, 0, 0.18, 0.18, 0.18, '#ffd23f', { e: 1 }); }
+        else if (o.type === 'rod') { P(b, 'cyl', 0, 0.7, 0, 0.06, 1.4, 0.06, '#8a5a32', { rz: 0.5 }); P(b, 'ball', -0.55, 0.25 + bob, 0, 0.16, 0.16, 0.16, '#ff5066', { e: 0.6 }); }
+        else if (o.type === 'vein') { frustumProps(b, o.on); }
+        if (Math.hypot(x - s.x, z - s.y) <= 2.6) label((o.type === 'person' ? '' : '✋ ') + o.label, x, 1.7, z, '#fff3b0', 12);
+        else if (o.type === 'person') label(o.label, x, 1.8, z, '#ffe9a8', 12);
+      });
+      var es = G.mission.escort();
+      if (es) {
+        shadow(es.x, es.y, 0.32);
+        human(trs(es.x, 0, es.y, es.yaw), es.look, es.w, 0);
+        label('Nina ' + Math.ceil(es.hp) + '%', es.x, 1.8, es.y, es.hp > 40 ? '#9dffb0' : '#ff9a9a', 13);
+        put(mesh.cone, trs(es.goal.x + 0.5, 0.5, es.goal.y + 0.5, 0, 0, 0, 0.8, 1 + Math.sin(clock * 9) * 0.15, 0.8), color('#ff8a2a'), { e: 1 });
+      }
+    }
+    if (G.mission && !cine) G.mission.zones().forEach(danger);
+    /* avisos de ataque e outros heróis do evento */
+    if (G.event) {
+      G.event.zones().forEach(danger);
+      G.event.others().forEach(function (o) {
+        shadow(o.x, o.y, 0.34);
+        human(trs(o.x, 0, o.y, o.yaw), o.hero, o.w, 0);
+        label(o.name, o.x, 1.85, o.y, '#9fe8ff');
+      });
+    }
     /* inimigos */
     var C = G.combat;
-    C.enemies.forEach(function (e) {
+    (away ? [] : C.enemies).forEach(function (e) {
       if (Math.abs(e.x - s.x) > 13 || Math.abs(e.y - s.y) > 15) return;
       var a = anim(e, e.x, e.y, dt), near = Math.hypot(e.x - s.x, e.y - s.y) < 5;
       if (near) a.yaw = Math.atan2(s.x - e.x, s.y - e.y);
@@ -2689,7 +2847,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       flash = e.flash > 0 ? 1 : 0;
       (DRAW[e.id] || DRAW.slime)(trs(e.x, 0, e.y, a.yaw, 0, 0, e.elite ? 1.35 : 1), clock + e.homeX, a.w);
       flash = 0;
-      var top = e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
+      var top = e.id === 'colosso' ? 4.2 : e.boss ? 2.6 : e.elite ? 1.9 : 1.35;
       if (e.boss || e.hp < e.maxHp) hpbar(e.x, top, e.y, e.hp / e.maxHp, e.boss ? 80 : 34);
       if (e.boss || e.elite) label(e.name, e.x, top + 0.3, e.y, e.elite ? '#ffd23f' : '#ff9a9a', 12);
     });
@@ -2700,11 +2858,15 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (moved > 0.002 && moved < 1) { heroAnim.w += moved * 4.5; if (Math.random() < dt * 9) spark(s.x, 0.05, s.y, '#d8c9a8', 1, 0.3, 0.16, 0.2, 0.5); } else heroAnim.w *= 0.75;
     heroAnim.x = s.x; heroAnim.z = s.y;
     heroAnim.atk = Math.max(0, heroAnim.atk - dt * 4);
-    shadow(s.x, s.y, 0.34);
-    human(trs(s.x, 0, s.y, heroAnim.yaw), look(s.hero), heroAnim.w, heroAnim.atk);
-    label(s.name, s.x, 1.85, s.y, '#fff');
+    var acting = away || (stage.actors || []).some(function (a) { return a.sword; });
+    if (!acting) {
+      shadow(s.x, s.y, 0.34);
+      human(trs(s.x, 0, s.y, heroAnim.yaw), look(s.hero), heroAnim.w, heroAnim.atk);
+      label(s.name, s.x, 1.85, s.y, '#fff');
+    }
+    (stage.actors || []).forEach(actor);
     /* squad de pets */
-    ((G.pets && G.pets.bodies) || []).forEach(function (pet, i) {
+    ((!stage.actors && G.pets && G.pets.bodies) || []).forEach(function (pet, i) {
       if (!DRAW[pet.id]) return;
       var pa = anim(pet, pet.x, pet.y, dt);
       shadow(pet.x, pet.y, 0.26);
@@ -2760,7 +2922,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     ctx.save(); ctx.globalAlpha = 0.9; ctx.drawImage(mini, ox, oy, w, h); ctx.globalAlpha = 1;
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, w, h);
     function dot(x, y, c, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox + x * k * sc, oy + y * k * sc, r, 0, 6.3); ctx.fill(); }
-    map.portals.forEach(function (p) { dot(p.x + 0.5, p.y + 0.5, p.lair ? '#ff4d6e' : '#c58bff', p.lair ? 4.5 : 3); });
+    map.portals.forEach(function (p) { if (p.secret && !s.flags[p.requiresFlag]) return; dot(p.x + 0.5, p.y + 0.5, p.lair ? '#ff4d6e' : '#c58bff', p.lair ? 4.5 : 3); });
     map.chests.forEach(function (c) { if (!s.flags['chest_' + s.mapId + '_' + c.id]) dot(c.x + 0.5, c.y + 0.5, '#ffe36b', 2.5); });
     map.npcs.forEach(function (n) { dot(n.x + 0.5, n.y + 0.5, '#6fe8ff', 2.5); });
     G.combat.enemies.forEach(function (e) { if (e.boss) dot(e.x, e.y, '#ff4d5e', 4); });
@@ -3089,6 +3251,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (e.hp <= 0) return;
     var crit = Math.random() < num(G.state && G.state.crit, 0);
     var dmg = Math.max(1, Math.round((raw * (crit ? 1.8 : 1) - num(e.def.def, 0)) * (0.9 + Math.random() * 0.2)));
+    if (e.onHit) { e.flash = 0.15; text(e.x, e.y - 0.4, crit ? dmg + '!' : dmg, '#ffe066', crit ? 19 : undefined); e.onHit(dmg); return; }
     e.hp -= dmg;
     e.flash = 0.15;
     e.aggro = AGGRO_HIT_TIME;
@@ -3124,7 +3287,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (d.boss) {
       s.flags = s.flags || {};
       s.flags['boss_' + e.id] = true;
-    } else {
+    } else if (!e.temp) {
       respawns.push({ id: e.id, t: RESPAWN });
     }
 
@@ -3304,7 +3467,26 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     for (var n = 0; n < list.length && !dead; n++) updateEnemy(list[n], dt);
   }
 
+  function spawnCustom(id, def, x, y) {
+    var e = { id: id, def: def, boss: !!def.boss, name: def.name, x: x, y: y, homeX: x, homeY: y,
+      hp: def.hp, maxHp: def.hp, r: def.boss ? 0.6 : 0.32, hitCd: 1, flash: 0, aggro: 9999, wx: 0, wy: 0, wt: 0 };
+    enemies.push(e);
+    return e;
+  }
+  function remove(e) { var i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); }
+  /* golpe em área: tira uma fração da vida máxima */
+  function strike(frac) {
+    var s = G.state;
+    if (!s || dead || s.hp <= 0) return;
+    var dmg = Math.round(s.maxHp * frac);
+    s.hp = Math.max(0, s.hp - dmg);
+    text(s.x, s.y - 0.4, '-' + dmg, '#ff6b6b', 17);
+    emit('stats');
+    if (s.hp <= 0) { dead = true; projectiles.length = 0; emit('death'); }
+  }
+
   G.combat = {
+    spawnCustom: spawnCustom, remove: remove, strike: strike, ring: ring,
     reset: reset, update: update, attack: attack, cast: cast,
     enemies: enemies, cooldowns: cooldowns, projectiles: projectiles, effects: effects, damage: damageEnemy
   };
@@ -3496,6 +3678,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       return;
     }
     if (p.requiresFlag && !s.flags[p.requiresFlag]) {
+      if (/^key_/.test(p.requiresFlag)) { toast('O portal está selado. Abra a Jornada no menu para saber como abrir.'); return; }
       var boss = String(p.requiresFlag).replace(/^boss_/, '');
       var mon = G.data.monsters && G.data.monsters[boss];
       toast(mon ? 'Caminho bloqueado. Derrote ' + mon.name + ' primeiro.' : 'Caminho bloqueado.');
@@ -3556,6 +3739,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     (map.chests || []).forEach(function (c) {
       if (!s.flags[chestFlag(c)]) consider(c, function () { openChest(c); });
     });
+    if (G.mission) G.mission.objects().forEach(function (o) { consider(o, o.use); });
     if (!best) return false;
     clearInput();
     best();
@@ -3670,6 +3854,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     G.combat.update(dt);
     G.pets.update(dt);
     G.loot.update(dt);
+    if (G.event) G.event.step(dt);
+    if (G.mission) G.mission.step(dt);
     if (pendingDeath || G.state.hp <= 0) { die(); return; }
     if (pendingEnding) { ending(); return; }
     checkPortal();
@@ -3735,32 +3921,26 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   'use strict';
   var G = window.G, syn = window.speechSynthesis, primed = false, current = null;
 
-  // cada personagem: [vozes preferidas do aparelho, tom, ritmo]
-  var F = 'luciana|francisca|shelley|flo|sandy|female|feminin', M = 'felipe|daniel|reed|eddy|antonio|male|masculin';
+  // cada personagem: [gênero da voz, tom, ritmo]. Tons perto de 1 soam como gente; extremos soam como robô.
   var WHO = {
-    narrador: ['luciana|francisca', 0.92, 0.96], heroi_m: ['felipe|reed|' + M, 1.08, 1.06], heroi_f: ['flo|shelley|' + F, 1.32, 1.06],
-    anciao: ['grandpa|' + M, 0.7, 0.86], ferreira: ['shelley|' + F, 0.92, 1.08], pipa: ['flo|' + F, 1.38, 1.14], mercador: ['eddy|' + M, 1.15, 1.18],
-    crianca: ['sandy|' + F, 1.75, 1.1], guarda: ['rocko|reed|' + M, 0.68, 1.04], fazendeira: ['grandma|' + F, 0.98, 1.0], apicultor: ['grandpa|eddy|' + M, 1.05, 0.88],
-    pescador: ['grandpa|rocko|' + M, 0.52, 0.82], marinheira: ['shelley|' + F, 0.8, 1.12], viajante: ['flo|' + F, 1.15, 1.02], druida: ['reed|' + M, 0.6, 0.84],
-    bruxa: ['grandma|' + F, 1.55, 0.88], eremita: ['grandpa|' + M, 0.86, 0.92], minerador: ['rocko|' + M, 0.9, 1.12], montanhista: ['sandy|' + F, 1.05, 1.16],
-    xama: ['eddy|' + M, 0.48, 0.8], ferreiro_fogo: ['rocko|' + M, 0.35, 0.98], cavaleiro_nobre: ['reed|' + M, 0.98, 0.96], lia: ['sandy|flo|' + F, 1.9, 0.95],
-    golem_pedra: ['rocko|' + M, 0.1, 0.68], yeti: ['grandpa|' + M, 0.2, 0.9], dragao: ['reed|' + M, 0.05, 0.78], rei_sombrio: ['daniel|grandpa|' + M, 0.42, 0.8], morvan: ['eddy|rocko|' + M, 0.62, 0.86]
+    narrador: ['f', 0.97, 0.95], heroi_m: ['m', 1.04, 1.02], heroi_f: ['f', 1.08, 1.02],
+    anciao: ['m', 0.86, 0.9], ferreira: ['f', 0.95, 1.03], pipa: ['f', 1.1, 1.05], mercador: ['m', 1.05, 1.08],
+    crianca: ['f', 1.25, 1.04], guarda: ['m', 0.88, 1.02], fazendeira: ['f', 0.93, 0.97], apicultor: ['m', 0.94, 0.92],
+    pescador: ['m', 0.84, 0.88], marinheira: ['f', 0.92, 1.05], viajante: ['f', 1.04, 1], druida: ['m', 0.88, 0.9],
+    bruxa: ['f', 1.12, 0.9], eremita: ['m', 0.9, 0.92], minerador: ['m', 0.96, 1.04], montanhista: ['f', 1.02, 1.08],
+    xama: ['m', 0.82, 0.88], ferreiro_fogo: ['m', 0.82, 0.98], cavaleiro_nobre: ['m', 0.97, 0.96], lia: ['f', 1.18, 0.95],
+    golem_pedra: ['m', 0.72, 0.82], yeti: ['m', 0.76, 0.88], dragao: ['m', 0.7, 0.86], rei_sombrio: ['m', 0.8, 0.88], morvan: ['m', 0.86, 0.92]
   };
-  function voices() {
-    var all = syn.getVoices().filter(function (v) { return /^pt/i.test(v.lang); });
-    all.sort(function (a, b) { return /BR/i.test(b.lang) - /BR/i.test(a.lang); });
-    return all;
+  var MEN = /felipe|daniel|antonio|ricardo|thiago|male(?!.*female)|masculin/i;
+  /* vozes "de brinquedo" do iPhone, que soam robóticas */
+  var TOY = /eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|eloquence|albert|zarvox|trinoids|whisper/i;
+  function score(v, gender) {
+    var id = v.name + ' ' + (v.voiceURI || '');
+    return (/BR/i.test(v.lang) ? 40 : 0) - (TOY.test(id) ? 30 : 0) + (/premium/i.test(id) ? 9 : /enhanced|aprimorad|natural|neural/i.test(id) ? 7 : /google/i.test(id) ? 4 : 0) +
+      ((MEN.test(id) && !/female/i.test(id)) === (gender === 'm') ? 3 : 0);
   }
-  /* procura a voz preferida; sem ela, distribui entre as vozes que o aparelho tiver */
-  function pick(prefs, who) {
-    var all = voices(), names = prefs.split('|');
-    for (var i = 0; i < names.length; i++)
-      for (var j = 0; j < all.length; j++)
-        // 'male' não pode casar com 'female'
-        if (new RegExp('(^|[^a-z])' + names[i], 'i').test(all[j].name)) return all[j];
-    var n = 0;
-    for (var k = 0; k < String(who).length; k++) n += String(who).charCodeAt(k);
-    return all[n % (all.length || 1)];
+  function pick(gender) {
+    return syn.getVoices().filter(function (v) { return /^pt/i.test(v.lang); }).sort(function (a, b) { return score(b, gender) - score(a, gender); })[0];
   }
   function enabled() { return !!syn && G.sound.prefs.voz !== false; }
   function say(text, who, done) {
@@ -3768,13 +3948,20 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     stop();
     var clean = String(text).replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, '').replace(/"/g, '').trim();
     if (!clean) return false;
-    var u = new window.SpeechSynthesisUtterance(clean), p = WHO[who] || WHO.narrador, v = pick(p[0], who);
-    u.lang = v ? v.lang : 'pt-BR';
-    if (v) u.voice = v;
-    u.pitch = p[1]; u.rate = p[2]; u.volume = 1;
-    u.onend = function () { if (current === u && done) done(); };
-    current = u;
-    syn.speak(u);
+    var p = WHO[who] || WHO.narrador, v = pick(p[0]), parts = clean.match(/[^.!?]+[.!?]*/g) || [clean], i = 0;
+    var turn = current = {};
+    /* uma frase por vez, com uma pequena pausa, como alguém respirando */
+    (function next() {
+      if (current !== turn) return;
+      if (i >= parts.length) { if (done) done(); return; }
+      var u = new window.SpeechSynthesisUtterance(parts[i++].trim());
+      u.lang = v ? v.lang : 'pt-BR';
+      if (v) u.voice = v;
+      u.pitch = p[1]; u.rate = p[2]; u.volume = 1;
+      u.onend = function () { setTimeout(next, 220); };
+      turn.u = u;
+      syn.speak(u);
+    })();
     return true;
   }
   function stop() { current = null; if (syn) syn.cancel(); }
@@ -3787,7 +3974,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function prime() {
     if (primed || !syn) return;
     primed = true;
-    voices();
+    syn.getVoices();
     var u = new window.SpeechSynthesisUtterance(' '); u.volume = 0; syn.speak(u);
   }
   window.addEventListener('touchend', prime, true);
@@ -3808,7 +3995,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     yeti: { n: 2, title: 'O Yeti Ancião', pre: [['Narrador', 'O vento para de repente. Abraçado a um espelho, algo enorme abre os olhos.'], ['boss', 'GRRRAAA! O brilho é meu. Vá embora, pequenino!'], ['Lia', 'Aqui, no espelho! Não desista, por favor!'], ['hero', 'Eu não vou desistir, Lia.']] },
     dragao: { n: 3, title: 'Ignar, o Dragão Acorrentado', pre: [['Narrador', 'A cratera treme. Uma sombra enorme abre as asas, presa por uma corrente verde.'], ['boss', 'Fuja! A corrente me obriga a queimar quem chega perto!'], ['hero', 'Então é a corrente que eu vou quebrar.']] },
     rei_sombrio: { n: 4, title: 'O Rei Sombrio', pre: [['Narrador', 'No trono frio, o rei Aldemar ergue os olhos sem brilho. A coroa pulsa como um coração.'], ['boss', 'Sem a minha filha, não haverá manhã para ninguém.'], ['hero', 'Sua filha está viva, majestade. Acorde!']] },
-    morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] }
+    morvan: { n: 5, title: 'Morvan, o Manto Verde', pre: [['Narrador', 'No topo da torre, o último Fragmento arde ao lado de um espelho negro.'], ['boss', 'Quatro pedaços! Que gentileza trazê-los até mim.'], ['Lia', 'Não dê ouvidos a ele! Você chegou até aqui!'], ['hero', 'Acabou, Morvan. O sol vai nascer hoje.']] },
+    nyx: { n: 6, title: 'Nyx, a Rainha Sem Rosto', pre: [['Narrador', 'Sob uma lua partida ao meio, uma figura sem rosto se levanta do trono.'], ['boss', 'Vocês acenderam um sol. Que graça. Toda chama um dia se apaga.'], ['Lia', 'O sino! Ela tem medo do sino!'], ['hero', 'Então escute bem, Nyx. Esta noite acaba agora.']] }
   };
   var AREA = {
     campos: 'Os Campos Dourados. Sem sol, o trigo quase não cresce. Bom lugar para treinar.',
@@ -3835,12 +4023,14 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (!cur) return null;
     var c = cur.shot, k = ease(Math.min(1, (performance.now() - cur.t0) / (c.time || 4500)));
     function mix(a, b) { return a + (b - a) * k; }
-    return { x: mix(c.from.x, c.to.x), z: mix(c.from.z, c.to.z), y: mix(c.from.y || 0.8, c.to.y || 0.8), dist: mix(c.from.d, c.to.d), yaw: mix(c.from.a || 0, c.to.a || 0) + Math.sin((performance.now() - cur.t0) / 2600) * 0.06 };
+    return { x: mix(c.from.x, c.to.x), z: mix(c.from.z, c.to.z), y: mix(c.from.y || 0.8, c.to.y || 0.8), dist: mix(c.from.d, c.to.d), yaw: mix(c.from.a || 0, c.to.a || 0) + Math.sin((performance.now() - cur.t0) / 2600) * 0.06,
+      h: mix(c.from.h || 0.55, c.to.h || 0.55), stage: cur.stage, k: k };
   }
 
   function show() {
     var s = cur.shots[cur.i], mine = cur;
-    cur.shot = s.cam; cur.t0 = performance.now();
+    cur.shot = s.cam; cur.t0 = performance.now(); cur.stage = s.stage || null;
+    if (s.sunrise && !cur.layer.querySelector('.sunrise')) cur.layer.insertBefore(el('div', 'sunrise'), cur.layer.firstChild);
     cur.name.textContent = s.name;
     cur.face.textContent = s.face || (s.kind === 'hero' ? '🧝' : s.name === 'Lia' ? '👧' : '📜');
     cur.card.textContent = '';
@@ -3933,25 +4123,91 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
   function arrive(id, done) {
     var m = G.data.maps[id], boss = m.lair, b = m.bossAt, s = G.state, name = bossName(boss);
-    var faces = { golem_pedra: '🗿', yeti: '👾', dragao: '🐲', rei_sombrio: '👑', morvan: '💀' };
+    var faces = { golem_pedra: '🗿', yeti: '👾', dragao: '🐲', rei_sombrio: '👑', morvan: '💀', nyx: '🌙' };
     var shots = BOSS[boss].pre.map(function (l, i) {
       if (l[0] === 'hero') return shot(s.name, l[1], heroVoice(), at(s.x, s.y, 7, -0.6, 1), at(s.x, s.y, 4.8, -0.2, 1), { kind: 'hero' });
       if (l[0] === 'boss') return shot(name, l[1], boss,
         at(b.x, b.y, 9, 0.5, 1.4), at(b.x, b.y, 6, 0, 1.4), { kind: 'boss', face: faces[boss], sound: 'boss', burst: { x: b.x, z: b.y, c: '#ff4d6e' } });
-      return shot(l[0], l[1], l[0] === 'Lia' ? 'lia' : 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
+      if (l[0] === 'Lia') {
+        var lx = b.x + 2.6, ly = b.y + 1.5;
+        return shot('Lia', l[1], 'lia', at(lx, ly, 6, -0.3, 1), at(lx, ly, 4, 0, 1), { stage: { actors: [person('lia', lx, ly, { mirror: true })] } });
+      }
+      return shot(l[0], l[1], 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });
-    shots[0].card = [BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
+    shots[0].card = [boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
     play(shots, done);
   }
+  /* ---------- derrota dos chefes: quem fala aparece em cena ---------- */
+  function person(id, x, y, extra) {
+    var a = { look: G.data.lore.npcs[id].look, x: x, y: y, name: id === 'lia' ? 'Lia' : G.data.lore.npcs[id].name };
+    for (var k in extra || {}) a[k] = extra[k];
+    return a;
+  }
   function defeat(id, done) {
-    var s = G.state, p = lastBoss && lastBoss.id === id ? lastBoss : { x: s.x, y: s.y };
-    var lines = G.data.lore.bossScenes[id];
-    var shots = [shot('Vitória!', bossName(id) + ' foi derrotado!', 'narrador', at(p.x, p.y, 5, 0, 1), at(p.x, p.y, 11, 1.6, 1),
-      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: ['Fragmento recuperado', BOSS[id].n + ' de 5'], frags: BOSS[id].n })];
-    lines.forEach(function (t, i) {
-      var f = i % 2 ? at(s.x, s.y, 6, -0.5, 1) : at(p.x, p.y, 10, 1.6 + i), to = i % 2 ? at(s.x, s.y, 8, 0.5, 1) : at(p.x, p.y, 13, 2.4 + i);
-      shots.push(shot('Narrador', t, 'narrador', f, to, { time: 7000, burst: { x: f.x, z: f.z, c: i % 2 ? '#7ad7ff' : '#ffd166' } }));
-    });
+    var s = G.state, p = lastBoss && lastBoss.id === id ? lastBoss : { x: s.x, y: s.y }, n = BOSS[id].n;
+    var boss = bossName(id), hero = { look: s.hero, x: p.x - 0.2, y: p.y + 2.6, yaw: Math.PI, sword: true, name: s.name };
+    var down = { monster: id, x: p.x, y: p.y, kneel: true };
+    var gem = { gem: true, x: p.x, y: p.y + 1.1 };
+    function near(d, a) { return [at(p.x, p.y + 0.4, d, a || 0, 1), at(p.x, p.y + 0.4, d * 0.8, (a || 0) * 0.3, 1)]; }
+    function say(who, voice, text, cams, actors, extra) {
+      var o = { time: 7000, stage: { actors: actors } };
+      for (var k in extra || {}) o[k] = extra[k];
+      return shot(who, text, voice, cams[0], cams[1], o);
+    }
+    function narr(text, cams, actors, extra) { return say('Narrador', 'narrador', text, cams, actors, extra); }
+    function talkBoss(text, a) { return say(boss, id, text, near(6, a || 0.4), [down, hero], { kind: 'boss', face: '🏆' }); }
+    var shots = [shot('Vitória!', boss + ' foi derrotado!', 'narrador', at(p.x, p.y, 6, -0.5, 1), at(p.x, p.y, 9, 0.6, 1),
+      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
+    var lia = person('lia', p.x + 2.2, p.y + 0.4, { mirror: true });
+    var liaCam = [at(p.x + 2.2, p.y + 0.4, 6, -0.3, 1), at(p.x + 2.2, p.y + 0.4, 4, 0, 1)];
+    if (id === 'golem_pedra') shots.push(
+      narr('O feitiço se quebra. Os olhos de Baruk voltam a ser azuis.', near(7, -0.4), [down, hero]),
+      talkBoss('Obrigado, pequeno. Leve a luz que escondi no meu peito.'),
+      narr('Você recupera o primeiro Fragmento. Ao norte, uma nevasca se abre: o Yeti guarda o segundo.', near(10, 0.8), [down, hero, gem]));
+    else if (id === 'yeti') shots.push(
+      narr('O Yeti solta o espelho e adormece em paz.', near(7, -0.4), [down, hero]),
+      say('Lia', 'lia', 'Sou a Lia! Ele acorrentou o dragão. Depressa, por favor!', liaCam, [down, hero, lia]),
+      narr('Segundo Fragmento recuperado. O caminho do Monte Ignar está livre.', near(10, 0.8), [down, hero, gem, lia]));
+    else if (id === 'dragao') shots.push(
+      narr('A corrente se parte. Ignar está livre pela primeira vez em um ano.', near(8, -0.5), [down, hero]),
+      talkBoss('A luz é sua, Portador do Sino. O portão do castelo eu mesmo abro.'),
+      narr('Terceiro Fragmento recuperado. O rei espera lá dentro.', near(11, 0.8), [down, hero, gem]));
+    else if (id === 'rei_sombrio') shots.push(
+      narr('A coroa de sombras cai no chão. O feitiço sobre Aldemar acabou.', near(7, -0.4), [down, hero]),
+      talkBoss('Morvan me disse que minha filha tinha morrido... Ela está viva?'),
+      say(s.name, heroVoice(), 'Está viva. E eu vou trazê-la de volta.', [at(hero.x, hero.y, 6, 0.9, 1), at(hero.x, hero.y, 4.5, 0.6, 1)], [down, hero], { kind: 'hero' }),
+      talkBoss('Então vá à Torre do Eclipse. Traga a minha Lia para casa.', -0.4));
+    else if (id === 'nyx') shots.push(
+      talkBoss('Impossível... um sino... uma criança... e você.'),
+      narr('Nyx se desfaz em poeira prateada, e a lua volta a ficar inteira.', near(9, -0.6), [hero, { gem: true, big: true, x: p.x, y: p.y }]),
+      say('Lia', 'lia', 'Acabou. Mas escute... o sino está tocando sozinho.', [at(p.x + 1.3, p.y + 1.6, 6, -0.3, 1), at(p.x + 1.3, p.y + 1.6, 4, 0, 1)], [hero, person('lia', p.x + 1.3, p.y + 1.6)]),
+      narr('Do outro lado do mar, uma voz responde: "Portador do Sino... a segunda aurora precisa de você."', near(12, 0.8), [hero], { card: ['Continua...', 'Capítulo 3: Além do Mar'] }));
+    else {
+      var free = person('lia', p.x + 1.3, p.y + 1.6), brasa = { gem: true, big: true, x: p.x, y: p.y };
+      var vx = 25.5, vy = 18, village = [
+        person('lia', vx, vy), person('anciao', vx - 1.6, vy - 0.5), person('crianca', vx + 1.1, vy + 0.3, { cheer: true, small: true }),
+        { monster: 'rei_sombrio', x: vx + 2.3, y: vy - 0.6, small: true }, person('ferreira', vx - 3, vy + 0.6, { cheer: true }),
+        person('pipa', vx + 3.6, vy + 0.8, { cheer: true }), person('mercador', vx - 2.2, vy - 2, { cheer: true }), person('guarda', vx + 1.8, vy - 2.2, { cheer: true }),
+        { look: s.hero, x: vx - 0.9, y: vy + 0.9, sword: true, name: s.name }];
+      var town = function (actors, a, b) { return { map: 'vila', actors: actors, dawn: [a, b] }; };
+      var line = function (who, voice, text, from, to, stage, extra) {
+        var o = { time: 7500, stage: stage, sunrise: stage.map === 'vila' };
+        for (var k in extra || {}) o[k] = extra[k];
+        return shot(who, text, voice, from, to, o);
+      };
+      var close = function (x, y, d) { return [at(x, y, d + 1.5, 0.3, 1), at(x, y, d, 0, 1)]; };
+      var c1 = close(free.x, free.y, 4), c2 = close(vx - 1.6, vy, 5), c3 = close(vx + 1.1, vy, 4.5), c4 = close(vx + 2.3, vy, 5.5);
+      shots.push(
+        line(boss, id, 'Não... a noite era minha!', near(7, 0.5)[0], near(7, 0.5)[1], { actors: [down, hero] }, { kind: 'boss' }),
+        line('Narrador', 'narrador', 'Os cinco Fragmentos giram e se unem. A Brasa da Aurora acende outra vez.', at(p.x, p.y, 7, -0.8, 1.4), at(p.x, p.y, 10, 0.8, 1.4), { actors: [hero, brasa] }, { burst: { x: p.x, z: p.y, c: '#ffd166' }, sound: 'mission' }),
+        line('Narrador', 'narrador', 'O espelho se parte em mil pedaços de luz. Lia está de volta.', at(free.x, free.y, 8, -0.4, 1), at(free.x, free.y, 5, 0, 1), { actors: [free, hero, brasa] }, { burst: { x: free.x, z: free.y, c: '#9ff3ff' } }),
+        line('Lia', 'lia', 'Você conseguiu. Obrigada por não desistir. Vamos para casa?', c1[0], c1[1], { actors: [free, hero, brasa] }),
+        line('Narrador', 'narrador', 'Sobre a Vila das Lanternas, o céu fica roxo, depois rosa, depois dourado.', { x: vx, z: vy - 2, d: 20, a: -0.5, h: 0.5 }, { x: vx, z: vy - 1, d: 13, a: 0.2, h: 0.3 }, town(village, 0, 0.6), { time: 9000 }),
+        line('Ancião Teodoro', 'anciao', 'Olhem! Depois de um ano inteiro... é o sol!', c2[0], c2[1], town(village, 0.6, 0.85)),
+        line('Tico', 'crianca', 'Lia! Você voltou! Eu guardei o seu lugar.', c3[0], c3[1], town(village, 0.85, 0.95)),
+        line('Rei Aldemar', 'rei_sombrio', 'Minha filha... Perdoe-me por ter deixado de acreditar.', c4[0], c4[1], town(village, 0.95, 1)),
+        line('Narrador', 'narrador', 'Alguém apaga a primeira lanterna. Alvorim amanheceu, graças a você.', at(vx, vy, 9, 0, 1), { x: vx, z: vy - 2, d: 22, a: 0.6, h: 0.45 }, town(village, 1, 1), { time: 9000, card: ['Fim do primeiro capítulo', 'A Última Aurora'] }));
+    }
     play(shots, done);
   }
   function area(id, done) {
@@ -3964,6 +4220,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     setTimeout(function () {
       var s = G.state, m = G.data.maps[id];
       if (!s || !m || s.mapId !== id || cur || !document.querySelector('.stage') || document.querySelector('.layer, .dialog')) return;
+      if (id === 'evento') return;
       var flag = m.lair ? 'cut_boss_' + m.lair : 'cut_area_' + id;
       if (s.flags[flag] || (m.lair ? s.flags['boss_' + m.lair] : !AREA[id])) return;
       s.flags[flag] = true;
@@ -4491,7 +4748,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 /* admin.js: poderes de ADM. O código não fica no jogo, só a impressão digital (PBKDF2). */
 (function () {
   'use strict';
-  var G = window.G, HASH = 'bcbc65fb14f1ae69928e04b6a201e1fd13f33c60d6b3ef4b738553bb71b4fb37';
+  var G = window.G, HASH = 'ecd70e4fa4257bd5090ce04c84ec4c121fc750e2be1787393a6b269e53161a29';
   var god = false;
 
   function el(tag, cls, text, parent) {
@@ -4525,16 +4782,31 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
   function panel(c) {
     c.textContent = '';
-    function group(title, list) {
+    function group(title, list, note) {
       var card = el('div', 'card', null, c);
       el('h3', null, title, card);
+      if (note) el('p', null, note, card);
       var row = el('div', 'row', null, card);
       list.forEach(function (a) {
         var b = el('button', 'btn', a[0], row);
         b.type = 'button';
-        b.onclick = function () { a[1](); panel(c); };
+        b.onclick = function () { a[1](); setTimeout(function () { if (c.isConnected) panel(c); }, 300); };
       });
+      return card;
     }
+    var ev = G.event.info(), logged = !!G.cloud.user;
+    if (ev) group('🔥 Evento em andamento', [['⚔️ Entrar', G.event.join], ['Encerrar evento', G.event.stop]], 'Vida do Colosso: ' + Math.ceil(ev.left) + ' de ' + ev.hp);
+    else group('🔥 Evento global: Colosso do Eclipse', [
+      ['Forte (1 a 3 jogadores)', function () { G.event.start(15000, 15); }],
+      ['Muito forte (4 a 10)', function () { G.event.start(60000, 20); }],
+      ['Impossível (10+)', function () { G.event.start(200000, 30); }],
+      ['Testar sozinho', function () { G.event.start(6000, 10, true); }]
+    ], logged ? 'Chama todos que estiverem no jogo para a arena.' : 'Entre com o Google para chamar todos. Sem login, só o teste sozinho funciona.');
+    var note = group('📣 Aviso para todos', [], null), input = el('input', null, null, note);
+    input.maxLength = 120; input.placeholder = 'Mensagem';
+    var send = el('button', 'btn', 'Enviar', note);
+    send.type = 'button';
+    send.onclick = function () { if (input.value.trim()) { G.event.notice(input.value.trim()); input.value = ''; } };
     group('Ouro e XP', [
       ['+1.000 🪙', function () { G.state.gold += 1000; done('+1.000 de ouro'); }],
       ['+100.000 🪙', function () { G.state.gold += 100000; done('+100.000 de ouro'); }],
@@ -4553,12 +4825,19 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       ['Curar tudo', function () { G.state.hp = G.state.maxHp; G.state.mp = G.state.maxMp; done('Curado'); }],
       [god ? 'Modo imortal: LIGADO' : 'Modo imortal: desligado', function () { god = !god; }]
     ]);
-    group('Teleporte', Object.keys(G.data.maps).filter(function (m) { return m !== 'arena'; }).map(function (m) {
+    group('Teleporte', Object.keys(G.data.maps).filter(function (m) { return m !== 'arena' && m !== 'evento'; }).map(function (m) {
       return [G.data.lore.areas[m].name, function () { G.engine.changeMap(m); G.ui.closePanel(); }];
     }));
   }
+  /* prova ao servidor que este aparelho sabe o código (as regras do Firebase conferem) */
+  function register() {
+    var code = null;
+    try { code = localStorage.getItem('aventura.adm'); } catch (e) { /* sem armazenamento */ }
+    if (code && G.cloud.user) G.cloud.db.ref('adminKeys/' + G.cloud.user.uid).set(code).catch(function () {});
+  }
+  G.cloud.onUser(function () { if (G.state && G.state.admin) register(); });
   function show() {
-    if (G.state && G.state.admin) G.ui.addPanel('adm', '🛠️ ADM', panel);
+    if (G.state && G.state.admin) { G.ui.addPanel('adm', '🛠️ ADM', panel); register(); }
   }
   setInterval(function () {
     var s = G.state;
@@ -4574,6 +4853,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       var bytes = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('aurora-adm'), iterations: 200000 }, key, 256);
       var hex = Array.from(new Uint8Array(bytes)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
       if (hex !== HASH) return 'Código inválido.';
+      try { localStorage.setItem('aventura.adm', String(code).trim().toUpperCase()); } catch (e) { /* sem armazenamento */ }
       G.state.admin = true;
       G.save();
       show();
@@ -4765,6 +5045,597 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     G.ui.addPanel('cla', '🛡️ Clãs', clanPanel);
     G.ui.addPanel('rank', '🏆 Ranking', rankPanel);
     G.bus.on('levelup', function () { net.update(); publish(); });
+  };
+})();
+
+</script>
+<script>
+/* event.js: evento global. Todos os jogadores entram na mesma arena contra o Colosso (vida somada pela nuvem). */
+(function () {
+  'use strict';
+  var G = window.G;
+  var ev = null, players = {}, ref = null, boss = null, mine = 0, zones = [], banner = null, bar = null;
+  var dismissed = '', noticeSeen = 0, t = { slam: 0, rain: 0, call: 0, send: 0 }, ghosts = {};
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function uid() { return (G.cloud.user && G.cloud.user.uid) || 'local'; }
+  function online() { return !!(G.cloud.user && G.cloud.db); }
+  function db(p) { return G.cloud.db.ref(p); }
+  function app() { return document.getElementById('app'); }
+  function total() {
+    var n = 0;
+    Object.keys(players).forEach(function (k) { if (k !== uid()) n += Number(players[k].d) || 0; });
+    return n + mine;
+  }
+  function left() { return ev ? Math.max(0, ev.hp - total()) : 0; }
+  function alive() { return !!ev && !ev.over && Date.now() < ev.ends && left() > 0; }
+  function inside() { return G.state && G.state.mapId === 'evento'; }
+
+  /* ---------- ciclo do evento ---------- */
+  function load(v) {
+    var changed = !ev || !v || ev.id !== v.id;
+    if (changed) {
+      if (ref) { ref.off(); ref = null; }
+      players = {}; ghosts = {}; boss = null; zones = []; mine = 0;
+    }
+    ev = v;
+    if (!ev) { hideBanner(); return; }
+    if (changed) {
+      var saved = G.state && G.state.evDmg;
+      if (saved && saved.id === ev.id) mine = saved.d;
+      if (online() && !ev.local) {
+        var mineId = ev.id;
+        ref = db('events/players/' + ev.id);
+        ref.on('value', function (s) {
+          if (!ev || ev.id !== mineId) return;
+          players = s.val() || {};
+          if (players[uid()]) mine = Math.max(mine, Number(players[uid()].d) || 0);
+          check();
+        });
+      }
+    }
+    if (alive()) { if (!inside()) showBanner(); else place(); }
+    else check();
+  }
+  function showBanner() {
+    if (!alive() || inside() || dismissed === ev.id || banner || !G.state || !app()) return;
+    banner = el('div', 'card evbanner', null, app());
+    el('h3', null, '⚠️ EVENTO GLOBAL', banner);
+    el('div', null, 'O Colosso do Eclipse apareceu! Entre na arena e lute junto com todos.', banner);
+    var row = el('div', 'row', null, banner);
+    var go = el('button', 'btn', '⚔️ Entrar na batalha', row), no = el('button', 'btn', 'Depois', row);
+    go.type = no.type = 'button';
+    go.onclick = join;
+    no.onclick = function () { dismissed = ev.id; hideBanner(); };
+    G.sound.play('boss');
+  }
+  function hideBanner() { if (banner) banner.remove(); banner = null; }
+  function join() {
+    if (!alive()) { G.ui.toast('O evento já acabou.'); hideBanner(); return; }
+    hideBanner();
+    var s = G.state;
+    G.ui.closePanel();
+    G.engine.changeMap('evento');
+    s.hp = s.maxHp; s.mp = s.maxMp;
+  }
+  function place() {
+    if (!inside() || !alive() || boss) return;
+    var s = G.state, m = G.data.maps.evento;
+    boss = G.combat.spawnCustom('colosso', { name: 'Colosso do Eclipse', hp: ev.hp, atk: Math.round(s.maxHp * 0.2 + s.def), def: 0, speed: 1.1, xp: 0, gold: 0, boss: true }, m.bossAt.x, m.bossAt.y);
+    boss.hp = left();
+    boss.onHit = hit;
+    t.slam = 4; t.rain = 7; t.call = 14;
+  }
+  function hit(dmg) {
+    if (!alive()) return;
+    mine += Math.min(dmg, left());
+    G.state.evDmg = { id: ev.id, d: mine };
+    check();
+  }
+  function send() {
+    var s = G.state;
+    if (!online() || ev.local || !inside()) return;
+    db('events/players/' + ev.id + '/' + uid()).set({ name: s.name.slice(0, 20), d: mine, x: Math.round(s.x * 100) / 100, y: Math.round(s.y * 100) / 100, t: Date.now(), hero: JSON.stringify(G.gear.look(Object.assign({ sword: true }, s.hero))).slice(0, 500) }).catch(function () {});
+  }
+  function check() {
+    if (!ev || !G.state) return;
+    if (boss) boss.hp = Math.max(0.001, left());
+    if (left() > 0 || ev.over) return;
+    var s = G.state;
+    if (boss) { G.combat.remove(boss); boss = null; zones = []; G.render.burst(G.data.maps.evento.bossAt.x, G.data.maps.evento.bossAt.y, '#ffe36b'); }
+    hideBanner();
+    if (mine > 0 && s.evWon !== ev.id) {
+      send();
+      s.evWon = ev.id;
+      var gold = 4000;
+      s.gold += gold;
+      G.loot.open(3); G.loot.open(3);
+      G.save();
+      G.engine.pause();
+      G.ui.dialog('🏆 O Colosso caiu!', ['Todos juntos, os heróis de Alvorim derrubaram o Colosso do Eclipse.', 'Você causou ' + Math.round(mine) + ' de dano. Recompensa: ' + gold + ' de ouro e 2 baús lendários.'], function () {
+        G.engine.resume();
+        if (inside()) G.engine.changeMap('vila');
+      });
+    }
+  }
+  function end(msg) {
+    if (boss) { G.combat.remove(boss); boss = null; }
+    zones = [];
+    hideBanner();
+    if (inside()) { G.engine.changeMap('vila'); G.ui.toast(msg); }
+  }
+
+  /* ---------- ataques do Colosso ---------- */
+  function zone(x, y, r, wait, frac) { zones.push({ x: x, y: y, r: r, t: 0, wait: wait, frac: frac }); }
+  function attacks(dt) {
+    var s = G.state, rage = left() < ev.hp * 0.35 ? 0.6 : 1;
+    t.slam -= dt; t.rain -= dt; t.call -= dt;
+    if (t.slam <= 0) { t.slam = 7 * rage; zone(boss.x, boss.y, 3.6, 1.4, 0.45); }
+    if (t.rain <= 0) {
+      t.rain = 6 * rage;
+      zone(s.x, s.y, 1.5, 1.3, 0.3);
+      for (var i = 0; i < 4; i++) zone(s.x + Math.random() * 10 - 5, s.y + Math.random() * 8 - 4, 1.4, 1.3 + i * 0.25, 0.3);
+    }
+    if (t.call <= 0) {
+      t.call = 22 * rage;
+      var minions = G.combat.enemies.filter(function (e) { return e.id === 'sombra'; }).length;
+      for (var k = minions; k < 3; k++) {
+        var m = G.combat.spawnCustom('sombra', { name: 'Sombra', hp: 90 + s.atk * 3, atk: Math.round(s.maxHp * 0.08 + s.def), def: 0, speed: 1.9, xp: 30, gold: 20 }, boss.x + (k - 1) * 1.4, boss.y + 1.5);
+        m.temp = true;
+      }
+    }
+  }
+  function step(dt) {
+    if (!inside() || !ev) return;
+    if (!alive()) { if (ev.over || Date.now() >= ev.ends) end('O tempo do evento acabou.'); return; }
+    place();
+    if (!boss) return;
+    attacks(dt);
+    for (var i = zones.length - 1; i >= 0; i--) {
+      var z = zones[i];
+      z.t += dt;
+      if (z.t < z.wait) continue;
+      G.combat.ring(z.x, z.y, z.r, '#ff5a5a', 0.45);
+      if (Math.hypot(G.state.x - z.x, G.state.y - z.y) <= z.r) G.combat.strike(z.frac);
+      zones.splice(i, 1);
+    }
+    t.send -= dt;
+    if (t.send <= 0) { t.send = 0.5; send(); }
+  }
+  function hud() {
+    var show = alive() && inside();
+    if (!show) { if (bar) bar.remove(); bar = null; if (alive()) showBanner(); else hideBanner(); return; }
+    if (!bar || !bar.isConnected) {
+      bar = el('div', 'evbar', null, app());
+      el('span', null, '', bar); el('i', null, null, el('div', 'prog', null, bar));
+    }
+    var secs = Math.max(0, Math.round((ev.ends - Date.now()) / 1000));
+    bar.firstChild.textContent = 'Colosso ' + Math.ceil(left()).toLocaleString('pt-BR') + ' · heróis: ' + (1 + others().length) + ' · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    bar.querySelector('i').style.width = (left() / ev.hp * 100) + '%';
+  }
+  function color(c) { return typeof c === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c); }
+  function safeHero(json) {
+    try {
+      var h = JSON.parse(json), o = { body: h.body === 'f' ? 'f' : 'm', outfit: Number(h.outfit) || 0, style: Number(h.style) || 0, acc: Number(h.acc) || 0, sword: true };
+      ['skin', 'cloth', 'hair', 'eyes', 'arm', 'hat', 'crown'].forEach(function (k) { if (color(h[k])) o[k] = h[k]; });
+      o.skin = o.skin || '#e0b090'; o.cloth = o.cloth || '#3566c4'; o.hair = o.hair || '#3a2418';
+      return o;
+    } catch (e) { return null; }
+  }
+  /* outros heróis na arena, com posição suavizada */
+  function others() {
+    if (!inside() || !ev) return [];
+    var list = [], now = Date.now();
+    Object.keys(players).forEach(function (k) {
+      var p = players[k];
+      if (k === uid() || !(now - p.t < 6000)) return;
+      var g = ghosts[k] = ghosts[k] || { x: p.x, y: p.y, w: 0, yaw: 0 };
+      var dx = p.x - g.x, dy = p.y - g.y;
+      g.x += dx * 0.08; g.y += dy * 0.08;
+      if (Math.hypot(dx, dy) > 0.1) { g.yaw = Math.atan2(dx, dy); g.w += 0.2; }
+      if (g.json !== p.hero) { g.json = p.hero; g.hero = safeHero(p.hero); }
+      g.name = String(p.name || '').slice(0, 20);
+      if (g.hero) list.push(g);
+    });
+    return list.slice(0, 30);
+  }
+
+  /* ---------- controles usados pelo ADM ---------- */
+  function fail() { G.ui.toast('O servidor recusou. Cole as regras novas no Firebase e tente de novo.'); }
+  function start(hp, minutes, solo) {
+    var v = { id: 'e' + Date.now(), hp: hp, ends: Date.now() + minutes * 60000, by: G.state.name.slice(0, 20) };
+    if (solo || !online()) { v.local = true; load(v); join(); return; }
+    db('events/boss').set(v).then(function () { G.ui.toast('Evento iniciado! Todos foram chamados.'); }, fail);
+  }
+  function stop() {
+    if (!ev) return;
+    if (ev.local) { var e = ev; e.over = true; end('Evento encerrado.'); load(null); return; }
+    db('events/boss').set(Object.assign({}, ev, { over: true })).then(function () { G.ui.toast('Evento encerrado.'); }, fail);
+  }
+  function notice(text) {
+    if (!online()) { G.ui.toast('Entre com o Google para enviar avisos.'); return; }
+    db('events/notice').set({ text: String(text).slice(0, 120), ts: Date.now() }).then(function () { G.ui.toast('Aviso enviado.'); }, fail);
+  }
+
+  G.cloud.onUser(function () {
+    if (G.event.listening) return;
+    G.event.listening = true;
+    db('events/boss').on('value', function (s) {
+      var v = s.val();
+      if (ev && ev.local) return;
+      if (v && v.over) { if (ev && ev.id === v.id) { ev.over = true; end('O evento foi encerrado.'); } return; }
+      load(v && v.id && v.hp > 0 ? v : null);
+    });
+    db('events/notice').on('value', function (s) {
+      var n = s.val();
+      if (!n || n.ts === noticeSeen || Date.now() - n.ts > 120000) return;
+      noticeSeen = n.ts;
+      G.ui.toast('📣 ' + String(n.text).slice(0, 120));
+    });
+  });
+  G.bus.on('map', function (id) {
+    if (id !== 'evento') { boss = null; zones = []; return; }
+    boss = null; zones = []; hideBanner(); place();
+  });
+  setInterval(hud, 400);
+
+  G.event = {
+    step: step, others: others, zones: function () { return inside() ? zones : []; }, start: start, stop: stop, notice: notice, join: join,
+    info: function () { return ev && alive() ? { left: left(), hp: ev.hp, ends: ev.ends, players: Object.keys(players).length, local: !!ev.local } : null; }
+  };
+})();
+
+</script>
+<script>
+/* missions.js: missões com mecânica própria, pesca, mineração, golpes dos chefes e o capítulo 2 */
+(function () {
+  'use strict';
+  var G = window.G, spots = {}, zones = [], run = null, timers = new WeakMap(), game = null;
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function S() { return G.state; }
+  function F(k) { return !!(S() && S().flags[k]); }
+  function set(k) { S().flags[k] = true; G.save(); G.ui.refresh(); }
+  function toast(m) { G.ui.toast(m); }
+  function say(title, lines, then) {
+    G.engine.pause();
+    G.ui.dialog(title, lines, function () { G.engine.resume(); if (then) then(); });
+  }
+  function pay(gold, xp) { S().gold += gold; G.prog.addXp(xp); toast('+' + gold + ' de ouro, +' + xp + ' XP'); }
+
+  /* piso alcançável mais próximo de um ponto */
+  function spot(map, x, y) {
+    var key = map + x + ',' + y;
+    if (spots[key]) return spots[key];
+    var m = G.data.maps[map], s = m.start, seen = {}, q = [[s.x, s.y]], best = [s.x, s.y], bd = 1e9;
+    seen[s.x + ',' + s.y] = 1;
+    while (q.length) {
+      var c = q.shift(), d = Math.hypot(c[0] - x, c[1] - y);
+      var busy = m.portals.concat(m.npcs, m.chests).some(function (o) { return Math.abs(o.x - c[0]) < 2 && Math.abs(o.y - c[1]) < 2; });
+      if (d < bd && !busy) { bd = d; best = c; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (k) {
+        var nx = c[0] + k[0], ny = c[1] + k[1], id = nx + ',' + ny;
+        if (!seen[id] && '.,d'.indexOf((m.tiles[ny] || '').charAt(nx) || '#') >= 0) { seen[id] = 1; q.push([nx, ny]); }
+      });
+    }
+    return (spots[key] = { x: best[0], y: best[1] });
+  }
+  function obj(map, x, y, o) { var p = spot(map, x, y); o.x = p.x; o.y = p.y; return o; }
+
+  /* ---------- inimigos das missões ---------- */
+  function foe(id, x, y, extra) {
+    var d = Object.assign({}, G.data.monsters[id], extra || {});
+    var e = G.combat.spawnCustom(id, d, x, y);
+    e.temp = true;
+    return e;
+  }
+  function around(id, cx, cy, n) {
+    var made = 0, tries = 0;
+    while (made < n && tries++ < 200) {
+      var a = Math.random() * 6.28, r = 3 + Math.random() * 3, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (G.engine.walkable(x, y)) { foe(id, x, y); made++; }
+    }
+  }
+  function temps() { return G.combat.enemies.filter(function (e) { return e.temp; }).length; }
+  function near(x, y, d) { return Math.hypot(S().x - x - 0.5, S().y - y - 0.5) < d; }
+
+  /* ---------- 1º chefe: os cristais que cantam ---------- */
+  var SONG = ['#4aa8ff', '#4fd36a', '#ff5066', '#ffd23f'], SONG_AT = [[14, 9], [38, 10], [12, 26], [40, 27]], sung = 0;
+  function crystals() {
+    var order = [1, 3, 0, 2];
+    var list = order.map(function (c, i) {
+      return obj('caverna', SONG_AT[i][0], SONG_AT[i][1], { type: 'crystal', color: SONG[c], label: 'Cristal cantor', on: F('key_golem_pedra') || c < sung, use: function () {
+        if (F('key_golem_pedra')) return toast('O cristal canta baixinho.');
+        if (c === sung) {
+          sung++; G.sound.play('mission'); G.render.burst(S().x, S().y, SONG[c]);
+          if (sung === 4) { set('key_golem_pedra'); pay(150, 400); say('A canção se completa', ['Os quatro cristais cantam juntos e o selo do covil se desfaz.', 'O portal vermelho agora está aberto. Baruk espera.']); }
+          else toast('Nota ' + sung + ' de 4. Qual vem depois?');
+        } else { sung = 0; toast('Nota errada! Os morcegos acordaram.'); around('morcego', S().x, S().y, 3); G.sound.play('hurt'); }
+      } });
+    });
+    list.push(obj('caverna', 25, 14, { type: 'stone', label: 'Inscrição antiga', use: function () {
+      say('Inscrição antiga', ['"Para abrir a porta do guardião, cante o mundo na ordem em que ele acorda:"', '"Primeiro o céu azul. Depois a folha verde. Então o fogo vermelho. Por fim, o sol dourado."']);
+    } }));
+    return list;
+  }
+
+  /* ---------- 2º chefe: escolta da montanhista perdida ---------- */
+  var NINA = { body: 'f', outfit: 0, skin: '#c98d65', cloth: '#e0a23a', hair: '#2a1a14', style: 2 };
+  function escortStart() {
+    var from = spot('neve', 42, 29);
+    say('Nina, perdida na neve', ['Socorro! Torci o pé e os lobos estão me seguindo.', 'Me leve até o abrigo, no centro dos picos. Não se afaste de mim!'], function () {
+      run = { kind: 'escort', map: 'neve', x: from.x + 0.5, y: from.y + 0.5, hp: 100, t: 3, goal: spot('neve', 25, 17), w: 0, yaw: 0, trail: [] };
+      toast('Proteja a Nina até a fogueira.');
+    });
+  }
+  function escortStep(dt) {
+    var s = S(), dx = s.x - run.x, dy = s.y - run.y, d = Math.hypot(dx, dy);
+    var last = run.trail[run.trail.length - 1];
+    if (!last || Math.hypot(last.x - s.x, last.y - s.y) > 0.5) run.trail.push({ x: s.x, y: s.y });
+    if (run.trail.length > 80) run.trail.shift();
+    var to = run.trail[0];
+    if (to && d > 1.1 && d < 7) {
+      var tx = to.x - run.x, ty = to.y - run.y, l = Math.hypot(tx, ty);
+      if (l < 0.3) run.trail.shift();
+      else { run.x += tx / l * 2.8 * dt; run.y += ty / l * 2.8 * dt; run.yaw = Math.atan2(tx, ty); run.w += dt * 9; }
+    }
+    var biting = G.combat.enemies.filter(function (e) { return Math.hypot(e.x - run.x, e.y - run.y) < 1.2; }).length;
+    run.hp -= biting * 7 * dt;
+    run.t -= dt;
+    if (run.t <= 0) { run.t = 9; if (temps() < 5) around('lobo_gelo', run.x, run.y, 3); }
+    if (run.hp <= 0) { fail('Nina não aguentou o frio e voltou a se esconder. Fale com ela de novo.'); return; }
+    if (Math.hypot(run.goal.x + 0.5 - run.x, run.goal.y + 0.5 - run.y) < 1.8) {
+      run = null; set('key_yeti'); pay(400, 1500);
+      say('Nina está a salvo', ['Obrigada! Eu vi o ninho do Yeti: ele dorme abraçado a um espelho.', 'Tome o meu mapa. O portal vermelho agora está aberto para você.']);
+    }
+  }
+
+  /* ---------- 3º chefe: defender a forja ---------- */
+  function defendStep(dt) {
+    var c = run.center;
+    if (!near(c.x, c.y, 11)) { fail('Você se afastou demais. A missão recomeça.'); return; }
+    run.t -= dt;
+    if (temps() === 0 && run.t <= 0) {
+      if (run.wave === run.waves.length) { var done = run.done; run = null; done(); return; }
+      var w = run.waves[run.wave++];
+      toast('Onda ' + run.wave + ' de ' + run.waves.length + '!'); G.sound.play('boss');
+      w.forEach(function (g) { around(g[0], c.x + 0.5, c.y + 0.5, g[1]); });
+      run.t = 2;
+    }
+  }
+  function defend(map, center, waves, done) {
+    run = { kind: 'defend', map: map, center: center, waves: waves, wave: 0, t: 2, done: done };
+  }
+  function forge() {
+    return obj('vulcao', 14, 12, { type: 'anvil', label: F('key_dragao') ? 'Forja antiga' : 'Acender a forja', use: function () {
+      if (F('key_dragao') || run) return toast(run ? 'Resista! A marreta está quase pronta.' : 'A forja descansa.');
+      var at = forge();
+      say('A forja antiga', ['Só uma marreta forjada aqui quebra a corrente de Ignar.', 'O metal leva tempo para esquentar. Defenda a forja contra três ondas!'], function () {
+        defend('vulcao', at, [[['salamandra', 5]], [['salamandra', 4], ['elemental_fogo', 3]], [['draco', 3], ['elemental_fogo', 3]]], function () {
+          set('key_dragao'); pay(700, 3000);
+          say('A marreta está pronta', ['A marreta da aurora brilha nas suas mãos.', 'O caminho para a cratera de Ignar está aberto.']);
+        });
+      });
+    } });
+  }
+
+  /* ---------- 4º chefe: os desenhos da Lia, espalhados pelo reino ---------- */
+  var DRAWINGS = [
+    ['vila', 8, 29, 'Um desenho de uma menina e um garoto pequeno: "Eu e o Tico".', 'Há outro onde os lobos uivam, no canto norte.'],
+    ['floresta', 9, 7, 'Um sol sorridente: "Para o papai acordar feliz".', 'Há outro onde a bruxa mora, bem ao sul.'],
+    ['pantano', 40, 29, 'Um rei de coroa torta segurando uma menina: "Meu pai".', 'O último está no castelo dele.'],
+    ['castelo', 10, 8, 'Uma menina dentro de um espelho: "Se eu sumir, me procure".', 'Agora o rei vai acreditar.']
+  ];
+  function drawingCount() { return DRAWINGS.filter(function (d, i) { return F('draw' + i); }).length; }
+  function drawing(i) {
+    var d = DRAWINGS[i];
+    return obj(d[0], d[1], d[2], { type: 'paper', label: 'Desenho da Lia', use: function () {
+      set('draw' + i);
+      var n = drawingCount();
+      say('Desenho ' + n + ' de 4', [d[3], n < 4 ? d[4] : 'Com os quatro desenhos, o rei poderá lembrar da filha. A sala do trono está aberta.'], function () {
+        if (n === 4) { set('key_rei_sombrio'); pay(900, 4000); }
+      });
+    } });
+  }
+
+  /* ---------- 5º chefe: os quatro braseiros contra o relógio ---------- */
+  var FIRE_AT = [[9, 8], [42, 8], [9, 28], [42, 28]], fires = [], fireT = 0;
+  function braziers() {
+    return FIRE_AT.map(function (p, i) {
+      return obj('torre', p[0], p[1], { type: 'brazier', label: 'Braseiro', on: F('key_morvan') || fires[i], use: function () {
+        if (F('key_morvan') || fires[i]) return;
+        if (fireT <= 0) { fireT = 75; toast('Acenda os 4 braseiros em 75 segundos!'); }
+        fires[i] = true; G.sound.play('mission'); around('sombra', S().x, S().y, 2);
+        if (fires.filter(Boolean).length === 4) { fireT = 0; set('key_morvan'); pay(1500, 5000); say('A luz vence a sombra', ['Os quatro braseiros ardem. A barreira de Morvan se apaga.', 'O topo da torre está aberto.']); }
+      } });
+    });
+  }
+
+  /* ---------- capítulo 2: A Lua Partida ---------- */
+  var MOON = [[10, 8], [40, 8], [25, 29], [10, 27], [42, 25]], moon = 0;
+  function liaNpc() {
+    return obj('vila', 29, 20, { type: 'person', look: G.data.lore.npcs.lia.look, label: 'Lia', use: function () {
+      if (!F('a2_lia')) say('Lia', ['Eu ouvi uma voz dentro do espelho. Morvan só obedecia a ela.', 'É Nyx, a Rainha Sem Rosto. Ela partiu a lua para que a noite volte para sempre.', 'As cinco pedras da lua estão no Pântano Sussurrante. Toque nelas da menor para a maior.'], function () { set('a2_lia'); });
+      else if (!F('a2_moon')) say('Lia', ['As pedras da lua estão no pântano. Comece pela menor.']);
+      else if (!F('key_nyx')) say('Lia', ['O seu sino está tremendo... As sombras vêm para a vila esta noite!', 'Vá para o centro da praça e toque o sino quando estiver pronto.']);
+      else if (!F('boss_nyx')) say('Lia', ['O portal da Lua Partida abriu aqui na vila. Leve muitas poções.']);
+      else say('Lia', ['O sino ainda toca sozinho, às vezes. Do outro lado do mar... alguém está chamando.', 'Capítulo 3 em breve. Enquanto isso, complete seus pets e vença o Colosso nos eventos!']);
+    } });
+  }
+  function moonStones() {
+    var size = [3, 1, 5, 2, 4];
+    return size.map(function (n, i) {
+      return obj('pantano', MOON[i][0], MOON[i][1], { type: 'moon', size: n, label: 'Pedra da lua', on: F('a2_moon') || n <= moon, use: function () {
+        if (F('a2_moon')) return;
+        if (n === moon + 1) {
+          moon = n; G.sound.play('mission'); around('sombra', S().x, S().y, 2);
+          if (moon === 5) { set('a2_moon'); pay(2000, 6000); say('As pedras se acendem', ['A lua responde com um brilho frio. Volte para a vila: Lia está assustada.']); }
+          else toast('Pedra ' + moon + ' de 5.');
+        } else { moon = 0; toast('Fora de ordem! Do menor para o maior.'); around('sombra', S().x, S().y, 4); }
+      } });
+    });
+  }
+  function bell() {
+    return obj('vila', 25, 17, { type: 'bell', label: 'Tocar o sino', use: function () {
+      if (run) return;
+      var at = bell();
+      defend('vila', at, [[['sombra', 5]], [['sombra', 4], ['cavaleiro_sombrio', 3]], [['sombra', 6], ['cavaleiro_sombrio', 3]], [['rei_sombrio', 0], ['sombra', 8]]], function () {
+        set('key_nyx'); pay(3000, 8000);
+        say('A vila resistiu', ['Alvorim está de pé. No chão da praça, um portal vermelho se abre.', 'Do outro lado, Nyx espera.']);
+      });
+    } });
+  }
+
+  /* ---------- atividades que se repetem ---------- */
+  function fishing() {
+    if (game) return;
+    G.engine.pause();
+    var box = el('div', 'card mini', null, document.getElementById('app'));
+    el('h3', null, '🎣 Pescaria', box);
+    var info = el('p', null, 'Espere a boia afundar e puxe na hora certa.', box);
+    var pull = el('button', 'btn', 'Puxar!', box), quit = el('button', 'btn', 'Parar', box);
+    var bite = 0, timer;
+    function cast() {
+      bite = 0; box.classList.remove('bite');
+      timer = setTimeout(function () {
+        bite = Date.now(); box.classList.add('bite'); info.textContent = '❗ FISGOU! Puxe agora!'; G.sound.play('coin');
+        timer = setTimeout(function () { info.textContent = 'O peixe escapou. Lançando de novo…'; cast(); }, 800);
+      }, 1500 + Math.random() * 3500);
+    }
+    function close() { clearTimeout(timer); box.remove(); game = null; G.engine.resume(); }
+    pull.onclick = function () {
+      if (!bite) { clearTimeout(timer); info.textContent = 'Cedo demais! Os peixes fugiram.'; cast(); return; }
+      clearTimeout(timer);
+      var s = S(), fish = [['Sardinha prateada', 25], ['Peixe-lua', 60], ['Dourado da aurora', 150], ['Bota velha', 2]][Math.random() < 0.08 ? 2 : Math.random() < 0.1 ? 3 : Math.random() < 0.35 ? 1 : 0];
+      s.fish = (s.fish || 0) + 1; s.gold += fish[1];
+      info.textContent = fish[0] + '! +' + fish[1] + ' de ouro (' + s.fish + ' pescados)';
+      if (s.fish % 8 === 0) G.loot.open(1);
+      G.save(); G.ui.refresh(); cast();
+    };
+    quit.onclick = close;
+    game = { close: close };
+    cast();
+  }
+  var veins = {};
+  function vein(map, x, y, i) {
+    var key = map + i, v = veins[key] = veins[key] || { hits: 0, back: 0 }, empty = v.back > Date.now();
+    return obj(map, x, y, { type: 'vein', on: !empty, label: empty ? 'Veio esgotado' : 'Minerar (' + (5 - v.hits) + ')', use: function () {
+      if (v.back > Date.now()) return toast('Os cristais voltam a crescer em instantes.');
+      v.hits++; G.sound.play('hit'); G.render.burst(S().x, S().y, '#7fe9ff');
+      if (v.hits < 5) return;
+      v.hits = 0; v.back = Date.now() + 90000;
+      var s = S(), gold = 60 + Math.floor(Math.random() * 90);
+      s.mined = (s.mined || 0) + 1; s.gold += gold; G.prog.addItem('crystal', 1);
+      toast('+1 Cristal e +' + gold + ' de ouro');
+      if (s.mined % 6 === 0) G.loot.open(1);
+      G.save(); G.ui.refresh();
+    } });
+  }
+
+  /* ---------- o que existe em cada mapa ---------- */
+  function ready(level, boss) { return S().level >= level && !F('boss_' + boss); }
+  function objects(map) {
+    var s = S(), list = [];
+    if (!s) return list;
+    if (map === 'caverna') { if (!F('boss_golem_pedra')) list = list.concat(crystals()); list.push(vein('caverna', 8, 8, 0), vein('caverna', 44, 26, 1), vein('caverna', 30, 6, 2)); }
+    if (map === 'neve' && ready(9, 'yeti') && !F('key_yeti') && !run) list.push(obj('neve', 42, 29, { type: 'person', look: NINA, label: 'Nina (perdida)', use: escortStart }));
+    if (map === 'vulcao' && ready(12, 'dragao')) list.push(forge());
+    DRAWINGS.forEach(function (d, i) { if (d[0] === map && F('boss_dragao') && !F('draw' + i) && !F('boss_rei_sombrio')) list.push(drawing(i)); });
+    if (map === 'torre' && !F('boss_morvan')) list = list.concat(braziers());
+    if (map === 'praia') list.push(obj('praia', 6, 30, { type: 'rod', label: 'Pescar', use: fishing }));
+    if (F('boss_morvan')) {
+      if (map === 'vila') { list.push(liaNpc()); if (F('a2_moon') && !F('key_nyx') && !run) list.push(bell()); }
+      if (map === 'pantano' && F('a2_lia') && !F('a2_moon')) list = list.concat(moonStones());
+    }
+    return list;
+  }
+
+  /* ---------- golpes especiais dos chefes ---------- */
+  var BOSS_MOVES = {
+    golem_pedra: { slam: 6 }, yeti: { slam: 6, rain: 7 }, dragao: { slam: 7, rain: 5 },
+    rei_sombrio: { slam: 7, rain: 6, call: ['esqueleto', 14] }, morvan: { slam: 6, rain: 5, call: ['sombra', 13] }, nyx: { slam: 5, rain: 4, call: ['sombra', 10] }
+  };
+  function zone(x, y, r, wait, frac) { zones.push({ x: x, y: y, r: r, t: 0, wait: wait, frac: frac }); }
+  function bosses(dt) {
+    var s = S();
+    G.combat.enemies.slice().forEach(function (e) {
+      var m = BOSS_MOVES[e.id];
+      if (!m || Math.hypot(e.x - s.x, e.y - s.y) > 8) return;
+      var t = timers.get(e) || { slam: 3, rain: 5, call: 8 };
+      timers.set(e, t);
+      var rage = e.hp < e.maxHp * 0.4 ? 0.65 : 1;
+      t.slam -= dt; t.rain -= dt; t.call -= dt;
+      if (m.slam && t.slam <= 0) { t.slam = m.slam * rage; zone(e.x, e.y, 2.7, 1.2, 0.3); }
+      if (m.rain && t.rain <= 0) {
+        t.rain = m.rain * rage;
+        zone(s.x, s.y, 1.4, 1.2, 0.22);
+        for (var i = 0; i < 3; i++) zone(s.x + Math.random() * 8 - 4, s.y + Math.random() * 7 - 3.5, 1.3, 1.3 + i * 0.3, 0.22);
+      }
+      if (m.call && t.call <= 0) { t.call = m.call[1] * rage; if (temps() < 3) around(m.call[0], e.x, e.y, 2); }
+    });
+  }
+
+  function fail(msg) { run = null; G.combat.enemies.filter(function (e) { return e.temp; }).forEach(G.combat.remove); toast(msg); }
+  function step(dt) {
+    var s = S();
+    if (run && run.map !== s.mapId) run = null;
+    if (run) { if (run.kind === 'escort') escortStep(dt); else defendStep(dt); }
+    if (fireT > 0) {
+      fireT -= dt;
+      if (fireT <= 0 || s.mapId !== 'torre') { fireT = 0; fires = []; toast('Os braseiros se apagaram. Tente de novo.'); }
+    }
+    bosses(dt);
+    for (var i = zones.length - 1; i >= 0; i--) {
+      var z = zones[i];
+      z.t += dt;
+      if (z.t < z.wait) continue;
+      G.combat.ring(z.x, z.y, z.r, '#ff5a5a', 0.45);
+      if (Math.hypot(s.x - z.x, s.y - z.y) <= z.r) G.combat.strike(z.frac);
+      zones.splice(i, 1);
+    }
+  }
+  /* avanço da missão atual, mostrado no alto da tela */
+  function status() {
+    if (run && run.kind === 'escort') return 'Proteja a Nina: ' + Math.ceil(run.hp) + '% · leve até o centro';
+    if (run) return 'Resista! Onda ' + Math.max(1, run.wave) + ' de ' + run.waves.length;
+    if (fireT > 0) return 'Braseiros ' + fires.filter(Boolean).length + '/4 · ' + Math.ceil(fireT) + 's';
+    return null;
+  }
+  G.bus.on('map', function () {
+    zones = []; run = null; sung = 0; moon = 0;
+    var s = S();
+    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx'].forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
+    if (game) game.close();
+  });
+  G.bus.on('death', function () { zones = []; run = null; fireT = 0; fires = []; });
+
+  G.mission = {
+    step: step, objects: function () { return S() ? objects(S().mapId) : []; }, status: status, zones: function () { return zones; },
+    escort: function () { return run && run.kind === 'escort' ? { x: run.x, y: run.y, w: run.w, yaw: run.yaw, look: NINA, hp: run.hp, goal: run.goal } : null; },
+    night: function () { return !!(run && S().mapId === 'vila'); },
+    drawings: drawingCount,
+    place: function (id) {
+      if (id === 'golem') return { map: 'caverna', at: spot('caverna', 25, 14) };
+      if (id === 'yeti') return { map: 'neve', at: spot('neve', 42, 29) };
+      if (id === 'dragao') return { map: 'vulcao', at: spot('vulcao', 14, 12) };
+      if (id === 'rei') { var i = 0; while (i < 3 && F('draw' + i)) i++; return { map: DRAWINGS[i][0], at: spot(DRAWINGS[i][0], DRAWINGS[i][1], DRAWINGS[i][2]) }; }
+      if (id === 'torre') return { map: 'torre', at: spot('torre', 9, 8) };
+      if (id === 'lia') return { map: 'vila', at: spot('vila', 29, 20) };
+      if (id === 'lua') return { map: 'pantano', at: spot('pantano', 40, 8) };
+      return { map: 'vila', at: spot('vila', 25, 17) };
+    }
   };
 })();
 
