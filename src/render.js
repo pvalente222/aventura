@@ -80,12 +80,11 @@
 
   /* ---------- relevo ---------- */
   var REL = [0, 0, 0, 0];
-  function relevo(map) { return map.theme === undefined && !map.lair && map === G.data.maps.montanha ? [16, 1.1, map.w, map.h] : [0, 0, 0, 0]; }
+  function relevo(map) { return map.theme === undefined && !map.lair && map === G.data.maps.montanha ? [3, 0.4, map.w, map.h] : [0, 0, 0, 0]; }
   function canto(x, z) {
     var px = Math.max(0, Math.min(REL[2], x)), pz = Math.max(0, Math.min(REL[3], z));
     var h = REL[0] * (1 - pz / Math.max(REL[3], 1)) + REL[1] * (Math.sin(px * 0.33 + 1) * Math.sin(pz * 0.41) + 0.6 * Math.sin(px * 0.17 - pz * 0.23));
-    var s = h / 2.2, f = s - Math.floor(s), k = Math.max(0, Math.min(1, (f - 0.34) / 0.32));
-    return 2.2 * (Math.floor(s) + k * k * (3 - 2 * k));
+    return h;
   }
   function alto(x, z) {
     if (!REL[0]) return 0;
@@ -99,7 +98,7 @@
   var VS = 'attribute vec3 p,n,c;attribute float w;uniform mat4 vp,m;uniform mediump float t;uniform vec4 rel;varying vec3 N,C,P;varying float W;' +
     /* mesma conta de alto() em JavaScript */
     'float G(vec2 v){vec2 p=clamp(v,vec2(0.),rel.zw);float h=rel.x*(1.-p.y/max(rel.w,1.))+rel.y*(sin(p.x*.33+1.)*sin(p.y*.41)+.6*sin(p.x*.17-p.y*.23));' +
-    'float s=h/2.2;return 2.2*(floor(s)+smoothstep(.34,.66,fract(s)));}' +
+    'return h;}' +
     'float H(vec2 v){vec2 i=floor(v),f=v-i;float b=G(i+vec2(1.,0.)),a=G(i+vec2(0.,1.));' +
     'if(f.x+f.y<1.){float d=G(i);return d+(b-d)*f.x+(a-d)*f.y;}float c=G(i+1.);return c+(a-c)*(1.-f.x)+(b-c)*(1.-f.y);}' +
     'void main(){vec4 q=m*vec4(p,1.);if(w>.5){q.y+=sin(t*2.+q.x*1.7+q.z*1.3)*.05;}N=mat3(m)*n;' +
@@ -989,22 +988,7 @@
   /* montanhas, pirâmides, nuvens... além das bordas do mapa */
   function backdrop(d, id, map) {
     var far = { neve: ['#8fa4c4', '#ffffff', 4.5], montanha: ['#6a6660', '#ffffff', 6], vulcao: ['#3a2224', '#ff6a1c', 5], deserto: ['#d8a860', '#f0d890', 4], torre: ['#141022', '#3fffb0', 5], abismo: ['#180a2a', '#ff6ad0', 5], ceu: ['#e8f0ff', '#ffffff', 2] }[id];
-    if (id === 'montanha') {
-      /* cordilheira: três fileiras de picos grandes com neve, cada vez mais altos */
-      for (var f = 0; f < 3; f++) for (var j = 0; j < 9; j++) {
-        var px = -8 + j * (map.w + 16) / 8 + rnd(j, f, 90) * 4, pz = -5 - f * 6 - rnd(j, f, 91) * 3, ph = 8 + f * 5 + rnd(j, f, 92) * 7, pw = ph * 0.62;
-        if (map.lair) { px = -12 + j * 4.6 + rnd(j, f, 93) * 3; ph *= 0.8; }
-        frustum(d, px, -2, pz, pw, pw * 0.34, ph * 0.66 + 2, 6, color(['#6a625c', '#5c5a68', '#54607e'][f]), j + f);
-        frustum(d, px, ph * 0.66, pz, pw * 0.34, 0, ph * 0.36, 6, color('#f4f8ff'), j + f);
-        frustum(d, px + pw * 0.55, -2, pz + 1.5, pw * 0.55, 0, ph * 0.55 + 2, 5, color('#77706a'), j * 2);
-      }
-      for (var l = 0; l < 7; l++) [-6, map.w + 6].forEach(function (sx, n) {
-        var sz = l * map.h / 7 + rnd(l, n, 94) * 3, sh = 5 + rnd(l, n, 95) * 5;
-        frustum(d, sx, -2, sz, sh * 0.6, sh * 0.2, sh * 0.7 + 2, 6, color('#655e58'), l);
-        frustum(d, sx, sh * 0.7, sz, sh * 0.2, 0, sh * 0.3, 6, color('#f4f8ff'), l);
-      });
-      return;
-    }
+    if (id === 'montanha') return; /* as montanhas em volta são o próprio terreno */
     if (!far || map.lair) return;
     for (var i = 0; i < 16; i++) {
       var x = -6 + rnd(i, 1, 80) * (map.w + 12), z = i % 3 === 0 ? (i % 2 ? -7 : map.h + 7) : -6 - rnd(i, 3, 81) * 5;
@@ -1016,6 +1000,83 @@
     }
   }
 
+  /* montanhas: onde não se anda, o próprio chão sobe e forma encostas ligadas, com neve no alto */
+  var PAD = 13;
+  function relevoRocha(map) {
+    var x0 = -PAD, y0 = -PAD, w = map.w + PAD * 2 + 1, h = map.h + PAD * 2 + 1, dist = [], alt = [], fila = [];
+    function livre(x, y) { if (x < 0 || y < 0 || x >= map.w || y >= map.h) return false; var t = map.tiles[y][x]; return t !== '#' && t !== 'R'; }
+    function idx(x, y) { return (y - y0) * w + (x - x0); }
+    var x, y, i;
+    for (y = y0; y < y0 + h; y++) for (x = x0; x < x0 + w; x++) {
+      if (livre(x, y) || livre(x - 1, y) || livre(x, y - 1) || livre(x - 1, y - 1)) { dist[idx(x, y)] = 0; fila.push([x, y]); }
+    }
+    for (i = 0; i < fila.length; i++) for (var oy = -1; oy < 2; oy++) for (var ox = -1; ox < 2; ox++) {
+      var nx = fila[i][0] + ox, ny = fila[i][1] + oy;
+      if (nx < x0 || ny < y0 || nx >= x0 + w || ny >= y0 + h || dist[idx(nx, ny)] != null) continue;
+      dist[idx(nx, ny)] = dist[idx(fila[i][0], fila[i][1])] + 1;
+      fila.push([nx, ny]);
+    }
+    /* quem está ao sul de um caminho fica baixo, para não tampar o herói */
+    function teto(x, y) {
+      for (var k = 0; k <= 9; k++) if (livre(x, y - k) || livre(x - 1, y - k) || livre(x - 2, y - k) || livre(x + 1, y - k)) return 0.5 + k * 0.65;
+      return 99;
+    }
+    for (y = y0; y < y0 + h; y++) for (x = x0; x < x0 + w; x++) {
+      var dd = dist[idx(x, y)] || 0, v = 0;
+      if (dd) {
+        v = Math.pow(Math.min(dd, 4), 0.85) * 2.5 + (rnd(x, y, 51) - 0.4) * 1.8;
+        (map.peaks || []).forEach(function (p) { v += Math.max(0, 1 - Math.hypot(x - p[0], y - p[1]) / 3) * 3; });
+        /* atrás do mapa só morros baixos: o horizonte é das montanhas grandes */
+        if (!map.lair && y < 0) v = Math.min(v, Math.max(0.5, 1.8 + y * 0.3) + rnd(x, y, 59) * 0.7);
+        v = Math.max(0.35, Math.min(v, teto(x, y)));
+      }
+      alt[idx(x, y)] = v;
+    }
+    function corner(x, y) {
+      var v = alt[idx(x, y)] || 0, j = v ? 0.28 : 0;
+      return [x + (rnd(x, y, 52) - 0.5) * 2 * j, v, y + (rnd(x, y, 53) - 0.5) * 2 * j];
+    }
+    function paint(o, a, b, c) {
+      var m = (a[1] + b[1] + c[1]) / 3, up = Math.max(a[1], b[1], c[1]) - Math.min(a[1], b[1], c[1]);
+      var k = 0.92 + rnd(Math.round((a[0] + b[0] + c[0]) * 3), Math.round((a[2] + b[2] + c[2]) * 3), 54) * 0.16;
+      var col = m > 3.8 ? (up > 2.6 ? '#cdd8ee' : '#f7faff') : m > 2.9 ? (k > 0.98 ? '#eef3fd' : '#a7a0a6') : m > 1.9 ? (up > 1.4 ? '#857465' : '#a2958a') : m > 0.8 ? (up > 1 ? '#8b7a62' : '#8f9268') : '#7f9860';
+      tri(o, a, b, c, tint(col, k));
+    }
+    /* montanha grande do horizonte: base larga, ombro irregular e cume com neve */
+    function cume(o, cx, cz, raio, alto, s) {
+      var n = 9, base = [], meio = [], topo = [cx + (rnd(s, 1, 60) - 0.5) * raio * 0.3, alto - REL[0], cz];
+      for (var i = 0; i < n; i++) {
+        var an = i / n * Math.PI * 2, r1 = raio * (0.85 + rnd(s, i, 61) * 0.35), r2 = raio * (0.36 + rnd(s, i, 62) * 0.2);
+        base.push([cx + Math.cos(an) * r1, -REL[0], cz + Math.sin(an) * r1 * 0.7]);
+        meio.push([cx + Math.cos(an + 0.3) * r2, -REL[0] + alto * (0.42 + rnd(s, i, 63) * 0.24), cz + Math.sin(an + 0.3) * r2 * 0.7]);
+      }
+      for (var j = 0; j < n; j++) {
+        var q = (j + 1) % n, k = 0.88 + rnd(s, j, 64) * 0.24;
+        tri(o, base[j], meio[j], base[q], tint('#77708a', k));
+        tri(o, base[q], meio[j], meio[q], tint('#8d8598', k));
+        tri(o, meio[j], topo, meio[q], tint('#f4f8ff', 0.88 + rnd(s, j, 65) * 0.14));
+      }
+    }
+    return {
+      horizonte: function (o) {
+        [[-0.1, -7, 7, 6], [0.15, -9, 8, 7.5], [0.38, -7, 6, 5.5], [0.6, -10, 9, 8], [0.84, -7, 6, 6], [1.08, -9, 8, 7]].forEach(function (p, i) {
+          cume(o, map.w * p[0], p[1], p[2], p[3], i + 3);
+        });
+      },
+      tile: function (o, x, y) {
+        var a = corner(x, y + 1), b = corner(x + 1, y + 1), c = corner(x + 1, y), e = corner(x, y);
+        var meio = [x + 0.5 + (rnd(x, y, 55) - 0.5) * 0.4, (a[1] + b[1] + c[1] + e[1]) / 4, y + 0.5 + (rnd(x, y, 56) - 0.5) * 0.4];
+        /* cada pedaço ganha uma crista no meio; mais baixa quando há caminho logo atrás */
+        meio[1] += Math.min(0.75, teto(x, y) * 0.6) * (0.4 + rnd(x, y, 57));
+        paint(o, a, b, meio); paint(o, b, c, meio); paint(o, c, e, meio); paint(o, e, a, meio);
+        /* pinheiros nas partes baixas da encosta */
+        if (rnd(x, y, 58) > 0.89 && meio[1] > 0.6 && meio[1] < 3 && !livre(x, y - 1) && !livre(x, y - 2) && !livre(x, y - 3)) [0, 1, 2].forEach(function (i) {
+          frustum(o, meio[0], meio[1] - 0.2 + i * 0.34, meio[2], 0.5 - i * 0.12, 0, 0.62, 6, tint('#2f6a4a', 0.9 + i * 0.14), i);
+        });
+      }
+    };
+  }
+
   function build(id) {
     var map = G.data.maps[id], lairId = id, d = [];
     id = map.theme || id;
@@ -1025,7 +1086,8 @@
     decor = [];
     var houses = map.houses.map(function (h, i) { return h.concat(ROOFS[i % ROOFS.length]); });
     function house(x, y) { return houses.some(function (h) { return x >= h[0] && x < h[0] + h[2] && y >= h[1] && y < h[1] + h[3]; }); }
-    for (var y = -4; y < map.h + 4; y++) for (var x = -4; x < map.w + 4; x++) {
+    var serra = id === 'montanha' ? relevoRocha(map) : null, borda = serra ? PAD - 1 : 4;
+    for (var y = -borda; y < map.h + borda; y++) for (var x = -borda; x < map.w + borda; x++) {
       var out = x < 0 || y < 0 || x >= map.w || y >= map.h;
       var t = out ? map.tiles[0][0] : map.tiles[y][x], r = rnd(x, y), k = 0.93 + r * 0.14;
       var ground = tint(t === 'd' ? th.path : th.g[(x + y) & 1], k);
@@ -1037,11 +1099,7 @@
         if (lava && r > 0.8) decor.push({ x: x + 0.5, z: y + 0.5, c: '#ff9a3c' });
         continue;
       }
-      if (REL[0]) {
-        var h0 = canto(x, y), h1 = canto(x + 1, y), h2 = canto(x, y + 1), h3 = canto(x + 1, y + 1);
-        var hm = (h0 + h1 + h2 + h3) / 4, ing = Math.max(h0, h1, h2, h3) - Math.min(h0, h1, h2, h3);
-        if (t !== 'd') ground = tint(ing > 0.8 ? (hm > 10 ? '#8a8a9a' : '#6f6258') : hm > 10 ? ['#eef3ff', '#e2eaf8'][(x + y) & 1] : hm > 5 ? ['#9a9284', '#8f877a'][(x + y) & 1] : th.g[(x + y) & 1], k);
-      }
+      if (serra && (out || t === '#' || t === 'R')) { serra.tile(d, x, y); continue; }
       quad(d, [x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, 0, y], [x, 0, y], ground);
       biome(d, id, x, y, t, out);
       if (!out && (t === '.' || t === ',') && rnd(x, y, 21) > 0.5) for (var g3 = 0; g3 < 3; g3++) frustum(d, x + 0.15 + rnd(x, y, 22 + g3) * 0.7, 0, y + 0.15 + rnd(x, y, 27 + g3) * 0.7, 0.035, 0, 0.1 + rnd(x, y, 31 + g3) * 0.08, 3, tint(th.g[0], 1.16 + g3 * 0.06), g3);
@@ -1050,12 +1108,6 @@
         if (house(x, y)) continue;
         var hh = out ? 0.9 : 0.95 + (id === 'caverna' ? r * 0.8 : 0);
         var wc = { caverna: '#4c4560', castelo: '#8a86ac', montanha: '#7a726a', abismo: '#2a1440', cristalia: '#5a4aa0', deserto: '#c99a5a', torre: '#2a2440' }[id] || '#9a948c';
-        if (id === 'montanha') { var mh = 0.9 + r * 1.1;
-          /* a borda vira paredão de picos; ao sul fica baixa para não tampar o herói */
-          var cheio = 0;
-          for (var oy = -1; oy < 2; oy++) for (var ox = -1; ox < 2; ox++) if (!out && (map.tiles[y + oy] || '').charAt(x + ox) === '#') cheio++;
-          if (cheio >= 9 && r > 0.6) { var gh = 2.5 + r * 2; frustum(d, x + 0.5, 0, y + 0.5, 1.6, 0.45, gh, 6, tint(wc, k * 0.92), r * 6); frustum(d, x + 0.5, gh, y + 0.5, 0.45, 0, 1.2, 6, color('#ffffff'), r * 6); continue; }
-          if (out && y < map.h) { mh = 1.3 + r * 2.4; frustum(d, x + 0.5, 0, y + 0.5, 1, 0.3, mh, 5, tint(wc, k * 1.12), r * 6); frustum(d, x + 0.5, mh, y + 0.5, 0.35, 0, 0.9, 5, color('#ffffff'), r * 6); continue; } frustum(d, x + 0.5, 0, y + 0.5, 0.78, 0.46, mh * 0.75, 5, tint(wc, k * (0.9 + r * 0.25)), r * 6); frustum(d, x + 0.5, mh * 0.75, y + 0.5, 0.46, 0.12, 0.3, 5, r > 0.7 ? color('#f4f8ff') : tint(wc, 1.2), r * 6); continue; }
         box(d, x, 0, y, x + 1, hh, y + 1, tint(wc, k));
         if (id === 'castelo' && (x + y) % 2) box(d, x + 0.2, hh, y + 0.2, x + 0.8, hh + 0.3, y + 0.8, tint(wc, 1.1));
         if (id === 'caverna' && r > 0.86) { frustum(d, x + 0.5, hh, y + 0.5, 0.18, 0, 0.7, 5, tint('#59e0ff', 1.2), r * 6); }
@@ -1077,6 +1129,7 @@
         else frustum(d, fx, 0, fz, 0.1, 0.04, 0.07, 5, tint(th.path, 0.8), r);
       }
     }
+    if (serra && !map.lair) serra.horizonte(d);
     {
       houses.forEach(function (h) {
         var x0 = h[0], z0 = h[1], x1 = x0 + h[2], z1 = z0 + h[3], rc = color(h[4]), mz = (z0 + z1) / 2;
@@ -1263,24 +1316,6 @@
     label(a.name, x, a.small ? 1.5 : 1.85, z, '#ffe9a8', 12);
   }
 
-  /* cada pico é uma peça só; fica transparente quando está na frente do herói */
-  function picos(lista, h) {
-    var guardado = REL;
-    lista.forEach(function (p) {
-      var x = p[0], z = p[1], alt = p[2];
-      if (h && (Math.abs(x - h.x) > 22 || h.y - z > 40 || z - h.y > 20)) return;
-      var base = alto(x, z) - 2.5, total = alt + 2.5, frente = h && z > h.y - 1 && z - h.y < 13 && Math.abs(x - h.x) < 6;
-      var o = frente ? { a: 0.22 } : null;
-      gl.uniform4fv(loc.rel, [0, 0, 0, 0]);
-      [[0, 0, 1, 1, '#736a62'], [-1.8, 0.8, 0.62, 0.6, '#655e58'], [1.9, 0.5, 0.55, 0.66, '#827970']].forEach(function (c, i) {
-        var t = total * c[3], r = 6.4 * c[2], cx = x + c[0], cz = z + c[1];
-        put(mesh.cone, trs(cx, base + t / 2, cz, x + i, 0, 0, r, t, r), color(c[4]), o);
-        put(mesh.cone, trs(cx, base + t * 0.83, cz, x + i, 0, 0, r * 0.36, t * 0.36, r * 0.36), color('#f4f8ff'), o);
-      });
-      gl.uniform4fv(loc.rel, guardado);
-    });
-  }
-
   function frame() {
     var s = G.state, cine = s && G.cut && G.cut.cam(), stage = (cine && cine.stage) || {};
     var view = s && (stage.map || s.mapId), away = s && view !== s.mapId, map = s && G.data.maps[view];
@@ -1306,17 +1341,16 @@
     var rel = relevo(map);
     if (rel[0]) {
       REL = rel;
-      if (!cine) { at = [s.x + jx, 1.3, s.y - (asp < 1 ? 1.2 : 0.8)]; eye = [at[0], at[1] + dist * 0.43, at[2] + dist * 0.88]; }
+      if (!cine) { at = [s.x + jx, asp < 1 ? 1.7 : 2.2, s.y - (asp < 1 ? 1.6 : 2.6)]; eye = [at[0], at[1] + dist * 0.43, at[2] + dist * 0.9]; }
       var chao = alto(at[0], at[2]);
       at = [at[0], at[1] + chao, at[2]]; eye = [eye[0], eye[1] + chao, eye[2]];
     }
-    var H = begin(th, eye, at, rel[0] && !cine ? 0.84 : 0.72);
+    var H = begin(th, eye, at, rel[0] && !cine ? 0.78 : 0.72);
     REL = rel;
     gl.uniform4fv(loc.rel, REL);
     gl.uniform1f(loc.far, REL[0] ? 60 : 14);
     gl.uniform3fv(loc.hero, [s.x, 0.7 + alto(s.x, s.y), s.y]);
     put(world, trs(0, 0, 0), [1, 1, 1]);
-    if (REL[0] && map.peaks) picos(map.peaks, cine ? null : s);
 
     decor.forEach(function (q) {
       if (Math.abs(q.x - (cine ? cine.x : s.x)) > 16 || Math.abs(q.z - (cine ? cine.z : s.y)) > 16) return;
