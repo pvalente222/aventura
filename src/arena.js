@@ -26,9 +26,20 @@
   function nomeSeguro(n) { return (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 20) : 'Herói'; }
   function idSeguro(s) { return typeof s === 'string' && s.length > 0 && s.length <= 100; }
 
+  /* aparência e pets de cada lutador, sempre filtrados (vêm de outro aparelho) */
+  function visual(s) {
+    var meu = s === G.state, look = s.look || (meu && G.gear.look(Object.assign({ sword: true }, s.hero)));
+    return {
+      look: G.event.safeHero(JSON.stringify(look || {})),
+      pets: meu ? G.pets.squad() : G.rooms.safePets(s.pets)
+    };
+  }
   function stats(s) {
     s = s || {};
+    var v = visual(s);
     return {
+      look: v.look,
+      pets: v.pets,
       name: nomeSeguro(s.name),
       level: num(s.level, 1, 100, 1),
       maxHp: num(s.maxHp, 50, 100000, 100),
@@ -75,6 +86,7 @@
       f.hp += cura; f.pocoes--;
       txt = f.s.name + ' bebeu uma poção: +' + cura + ' HP';
     }
+    d.hit = { who: i, a: a, t: agora(), valor: a === 'atk' || a === 'pow' ? '-' + dano + (critico ? '!' : '') : a === 'pot' ? '+' + cura : '🛡️' };
     d.log.unshift(txt);
     d.log.length = Math.min(d.log.length, 6);
     d.n++;
@@ -266,7 +278,7 @@
   function treinar() {
     if (!G.state || (duelo && !duelo.fim) || enviado || recebido) return false;
     var eu = stats(G.state);
-    var bot = stats({ name: 'Campeão', level: eu.level, maxHp: eu.maxHp * 0.95, maxMp: eu.maxMp, atk: eu.atk * 0.9, def: eu.def * 0.9 });
+    var bot = stats({ look: { body: 'm', outfit: 1, style: 4, skin: '#a5673f', cloth: '#8a2030', hair: '#17120f', wpn: { id: 'machado', kind: 'axe', color: '#ffd23f' } }, pets: [{ id: 'cerbero', st: 2 }, { id: 'grifo', st: 1 }], name: 'Campeão', level: eu.level, maxHp: eu.maxHp * 0.95, maxMp: eu.maxMp, atk: eu.atk * 0.9, def: eu.def * 0.9 });
     iniciar('treino', 'bot', [eu, bot], 0, Math.floor(Math.random() * 4294967296) >>> 0, true);
     desenhar();
     return true;
@@ -344,15 +356,54 @@
     var ps = (G.net && G.net.peers) || [];
     return [!!(G.net && G.net.online), ps.map(function (p) { return p.id + ':' + p.name + ':' + p.level; }).join()].join('|');
   }
+  /* a cena 3D do duelo: um quadro só, reaproveitado, animado enquanto o painel estiver aberto */
+  var tela = null, animando = false;
+  var DURACAO = { atk: 750, pow: 1100, def: 700, pot: 900 };
+  function cena() {
+    if (!tela) { tela = el('canvas', 'arenacena'); tela.width = 640; tela.height = 420; }
+    if (!animando) { animando = true; setTimeout(function () { requestAnimationFrame(quadro); }, 0); }
+    return tela;
+  }
+  function quadro() {
+    if (!tela || !tela.isConnected) { animando = false; return; }
+    requestAnimationFrame(quadro);
+    if (!G.state) return;
+    var d = duelo, lados, golpe = null;
+    if (d) {
+      var ordem = [d.eu, 1 - d.eu];
+      if (d.hit) {
+        var k = (agora() - d.hit.t) / DURACAO[d.hit.a];
+        if (k < 1) golpe = { who: ordem.indexOf(d.hit.who), a: d.hit.a, k: k };
+      }
+      lados = ordem.map(function (i) { var f = d.l[i]; return { look: f.s.look, pets: f.s.pets, hp: f.hp, guard: f.guarda }; });
+    } else {
+      var eu = visual(G.state);
+      lados = [{ look: eu.look, pets: eu.pets, hp: 1 }];
+      lados.push({ look: G.event.safeHero('{"outfit":1,"skin":"#a5673f","cloth":"#8a2030","hair":"#17120f","style":4}'), pets: [{ id: 'cerbero', st: 2 }], hp: 1 });
+    }
+    G.render.arenaScene(tela, { l: lados, hit: golpe, over: !!(d && d.fim && !golpe) });
+    if (d && d.hit) {
+      var p = (agora() - d.hit.t) / 1300;
+      if (p > 0.25 && p < 1) {
+        var g = tela.getContext('2d');
+        var alvo = d.hit.a === 'atk' || d.hit.a === 'pow' ? 1 - d.hit.who : d.hit.who;
+        var x = alvo === d.eu ? tela.width * 0.25 : tela.width * 0.75, y = tela.height * 0.38 - p * 60;
+        g.font = '900 ' + (d.hit.a === 'pow' ? 56 : 44) + 'px system-ui, sans-serif';
+        g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = '#1a0c2e';
+        g.fillStyle = d.hit.a === 'pot' ? '#7dff9a' : d.hit.a === 'def' ? '#bdf3ff' : d.hit.a === 'pow' ? '#ffd23f' : '#ffffff';
+        g.strokeText(d.hit.valor, x, y); g.fillText(d.hit.valor, x, y);
+      }
+    }
+  }
   function desenhar() {
     if (!caixa) return;
     relogio = null;
     assinatura = sig();
     caixa.textContent = '';
     if (recebido) {
-      var c = el('div', 'card', undefined, caixa);
-      el('div', '', '⚔️ ' + recebido.stats.name + ' (nível ' + recebido.stats.level + ') desafiou você!', c);
-      var r = el('div', 'row', undefined, c);
+      var c = el('div', 'card gold', undefined, caixa);
+      el('h3', '', '⚔️ ' + recebido.stats.name + ' (nível ' + recebido.stats.level + ') desafiou você!', c);
+      var r = el('div', 'row center', undefined, c);
       botao(r, 'Aceitar', aceitar);
       botao(r, 'Recusar', function () { recusar(); });
     }
@@ -360,13 +411,16 @@
   }
   function desenharSaguao() {
     var st = G.state || {};
-    el('div', 'card', '🏆 Vitórias: ' + (st.wins || 0) + ' · Derrotas: ' + (st.losses || 0), caixa);
-    var c = el('div', 'card', undefined, caixa);
-    el('div', '', 'Treine sem conexão contra o Campeão.', c);
-    botao(c, '🤖 Treino contra o Campeão', treinar, !!enviado);
+    var palco = el('div', 'arenapalco', undefined, caixa);
+    palco.appendChild(cena());
+    el('div', 'arenaplacar', '🏆 ' + (st.wins || 0) + ' vitórias · ' + (st.losses || 0) + ' derrotas', palco);
+    var c = el('div', 'card gold', undefined, caixa);
+    el('h3', '', 'Treino', c);
+    el('div', '', 'Lute contra o Campeão, sem precisar de internet.', c);
+    botao(c, '🤖 Treino contra o Campeão', treinar, !!enviado).classList.add('buy');
     var o = el('div', 'card', undefined, caixa);
-    el('div', '', 'Duelo online', o);
-    if (!G.net || !G.net.online) { el('div', '', 'Online indisponível aqui.', o); return; }
+    el('h3', '', 'Duelo online', o);
+    if (!G.net || !G.net.online) { el('div', '', 'Entre com o Google na tela inicial para duelar com outras pessoas.', o); return; }
     if (enviado) {
       el('div', '', 'Aguardando resposta de ' + enviado.nome + '…', o);
       botao(o, 'Cancelar', cancelar);
@@ -375,42 +429,52 @@
     var outros = (G.net.peers || []).filter(function (p) { return !p.isMe && p.id !== G.net.myId; });
     if (!outros.length) el('div', '', 'Ninguém mais está online agora.', o);
     outros.forEach(function (p) {
-      var r = el('div', 'row', undefined, o);
+      var r = el('div', 'line', undefined, o);
       el('span', '', nomeSeguro(p.name) + ' · nível ' + num(p.level, 1, 100, 1), r);
       botao(r, 'Desafiar', function () { desafiar(p.id); });
     });
   }
+  function barra(pai, i) {
+    var d = duelo, f = d.l[i], eu = i === d.eu;
+    var c = el('div', 'arenavida' + (eu ? ' eu' : ''), undefined, pai);
+    el('b', '', (eu ? '' : (d.bot ? '🤖 ' : '')) + f.s.name + ' · ' + f.s.level, c);
+    var hp = el('div', 'vida', undefined, c);
+    el('i', '', undefined, hp).style.width = Math.round(100 * f.hp / f.s.maxHp) + '%';
+    el('span', '', f.hp + ' / ' + f.s.maxHp, hp);
+    var mp = el('div', 'vida mana', undefined, c);
+    el('i', '', undefined, mp).style.width = (f.s.maxMp ? Math.round(100 * f.mp / f.s.maxMp) : 0) + '%';
+    el('small', '', '🧪 ' + f.pocoes + (f.guarda ? ' · 🛡️' : ''), c);
+  }
   function desenharDuelo() {
     var d = duelo;
-    [1 - d.eu, d.eu].forEach(function (i) {
-      var f = d.l[i], c = el('div', 'card', undefined, caixa);
-      el('div', '', (i === d.eu ? '🧝 Você: ' : (d.bot ? '🤖 ' : '⚔️ ')) + f.s.name + ' · nível ' + f.s.level + (f.guarda ? ' 🛡️' : ''), c);
-      var barra = el('div', '', undefined, c);
-      barra.style.cssText = 'height:10px;background:#333;border-radius:5px;overflow:hidden;margin:4px 0';
-      var cheio = el('div', '', undefined, barra);
-      cheio.style.cssText = 'height:100%;background:#e0525b;width:' + Math.round(100 * f.hp / f.s.maxHp) + '%';
-      el('div', '', 'HP ' + f.hp + '/' + f.s.maxHp + ' · MP ' + f.mp + '/' + f.s.maxMp + ' · Poções ' + f.pocoes, c);
-    });
-    var c = el('div', 'card', undefined, caixa);
+    var topo = el('div', 'arenatopo', undefined, caixa);
+    barra(topo, d.eu);
+    el('div', 'vs', 'VS', topo);
+    barra(topo, 1 - d.eu);
+    var palco = el('div', 'arenapalco', undefined, caixa);
+    palco.appendChild(cena());
+    if (d.log.length) el('div', 'arenaplacar', d.log[0], palco);
+    var c = el('div', 'card' + (d.fim ? ' gold' : ''), undefined, caixa);
     if (d.fim) {
-      el('div', '', (d.fim.venceu ? '🏆 Você venceu! ' : '💀 Você perdeu. ') + d.fim.motivo, c);
+      el('h3', '', d.fim.venceu ? '🏆 Você venceu!' : '💀 Você perdeu', c);
+      el('div', '', d.fim.motivo, c);
       el('div', '', d.fim.premio, c);
-      botao(c, 'Voltar', function () { duelo = null; desenhar(); });
+      botao(c, 'Voltar', function () { duelo = null; desenhar(); }).classList.add('buy');
     } else {
       var minha = d.vez === d.eu, eu = d.l[d.eu];
-      var topo = el('div', 'row', undefined, c);
-      el('strong', '', minha ? 'Sua vez!' : 'Vez do oponente…', topo);
-      relogio = el('span', '', contagem(), topo);
-      var r = el('div', 'row', undefined, c);
-      r.style.flexWrap = 'wrap';
+      var linha = el('div', 'row', undefined, c);
+      el('strong', '', minha ? 'Sua vez!' : 'Vez do oponente…', linha);
+      relogio = el('span', '', contagem(), linha);
+      var r = el('div', 'arenaacoes', undefined, c);
       [['atk', '⚔️ Atacar'], ['pow', '✨ Poder (' + custo(eu) + ' MP)'], ['def', '🛡️ Defender'], ['pot', '🧪 Poção (' + eu.pocoes + ')']].forEach(function (a) {
-        botao(r, a[1], function () { agir(a[0]); }, !minha || !pode(eu, a[0]));
+        botao(r, a[1], function () { agir(a[0]); }, !minha || !pode(eu, a[0])).classList.add(a[0]);
       });
-      botao(r, '🏳️ Desistir', desistir);
+      botao(c, '🏳️ Desistir', desistir);
     }
-    var l = el('div', 'card', undefined, caixa);
-    if (!d.log.length) el('div', '', 'O duelo começou!', l);
-    d.log.forEach(function (t) { el('div', '', t, l); });
+    if (d.log.length > 1) {
+      var l = el('div', 'card', undefined, caixa);
+      d.log.slice(1).forEach(function (x) { el('div', '', x, l); });
+    }
   }
 
   var iniciado = false;

@@ -28,8 +28,10 @@
   function pets() {
     var s = G.state;
     Object.keys(G.pets.species).forEach(function (id) {
-      if (!G.pets.owns(id)) s.petsOwned.push(id);
-      s.petXp[id] = 60 * 19 * 19;
+      while (G.pets.count(id) < 4 && G.pets.give(id)) { /* cópias para evoluir */ }
+    });
+    G.pets.list().forEach(function (p) {
+      p.xp = 60 * 19 * 19;
     });
     done('Todos os pets no nível 20');
   }

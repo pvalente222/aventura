@@ -304,10 +304,34 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(12,6,30,.42) 100%); }
 .actions .pw { animation: pwin .3s ease-out; }
 @keyframes pwin { from { transform: scale(.4); opacity: 0; } }
+/* pets: retrato 3D */
+.petpic{width:96px;height:96px;display:block;margin:0 auto}
+.card.pet.locked .petpic{filter:brightness(.25) saturate(0)}
+/* arena */
+.arenapalco{position:relative;margin:0 0 10px;border:3px solid var(--gold2);border-radius:18px;overflow:hidden;background:#2a1a52;max-width:640px;margin-left:auto;margin-right:auto}
+.arenacena{display:block;width:100%;height:auto}
+.arenaplacar{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-weight:800;font-size:13px;padding:6px 8px;border-radius:12px;background:#150a2ccc}
+.arenatopo{display:flex;gap:8px;align-items:center;max-width:640px;margin:0 auto 8px}
+.arenatopo .vs{font-weight:900;font-size:22px;color:var(--gold);text-shadow:0 2px 0 #000}
+.arenavida{flex:1;min-width:0;text-align:left}.arenavida:last-child{text-align:right}
+.arenavida b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vida{position:relative;height:18px;border-radius:9px;background:#140a24;border:2px solid #0008;overflow:hidden;margin:3px 0}
+.vida i{display:block;height:100%;background:linear-gradient(#ff8a94,#d4243c);transition:width .5s}
+.arenavida.eu .vida i{background:linear-gradient(#8dffac,#1f9f4c)}
+.vida span{position:absolute;inset:0;font-size:11px;font-weight:900;text-align:center;line-height:14px;text-shadow:0 1px 2px #000}
+.vida.mana{height:8px}.arenavida .vida.mana i{background:linear-gradient(#8fd0ff,#2a6fe0)}
+.arenaacoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.arenaacoes .btn{min-height:52px;font-size:15px}
+.arenaacoes .atk:not(:disabled){background:linear-gradient(#ff8a5a,#c9302c)}
+.arenaacoes .pow:not(:disabled){background:linear-gradient(#b98cff,#6a32c9)}
+.arenaacoes .def:not(:disabled){background:linear-gradient(#6fc4ff,#2261b8)}
+.arenaacoes .pot:not(:disabled){background:linear-gradient(#6fe08a,#1d8a48)}
+.roomcode{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--gold);user-select:all;-webkit-user-select:all}
+.card.product.pet .big-emoji{line-height:1;margin:0;min-height:0}.petpic{width:112px;height:112px}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '049d123111d1';</script>
+<script>window.APP_VERSION = '6371ccec62ba';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -2107,11 +2131,12 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       Object.keys(P.species).forEach(function (id) {
         var p = P.species[id];
         if (!p.price) return;
-        var mine = P.owns(id);
-        product(grid, p.emoji, p.name, p.desc, mine ? 'Já é seu ✔' : price(p.price), mine || G.state.gold < p.price, function () {
-          if (P.adopt(id)) { emit('toast', 'Você adotou ' + p.name + '!'); if (G.state.squad.length < P.max) P.toggle(id); }
+        var mine = P.count(id);
+        var card = product(grid, p.emoji, p.name, p.desc + (mine ? ' Você tem ' + mine + '.' : ''), price(p.price), G.state.gold < p.price, function () {
+          if (P.adopt(id)) emit('toast', 'Você adotou ' + p.name + '!');
           redraw();
         }, ['Rank ' + p.rank, P.color[p.rank]]);
+        G.petPicture(card.firstChild, id, 1);
       });
     },
     equip: function (body) { G.gear.gearPanel(el('div', null, null, body)); },
@@ -2119,7 +2144,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       var c = el('div', 'card gold ovo', null, body);
       el('div', 'egg', '🥚', c);
       el('h3', null, 'Ovo místico', c);
-      el('p', null, 'Choca um pet ao acaso. Pet repetido vira ouro.', c);
+      el('p', null, 'Choca um pet ao acaso. Repetidos servem para evoluir.', c);
       var row = el('div', 'row center', null, c), odds = G.pets.eggOdds;
       Object.keys(odds).forEach(function (k) { el('span', 'rank', k + ' ' + odds[k] + '%', row).style.background = G.pets.color[k]; });
       button('Chocar por ' + price(1500), G.state.gold < 1500, function () { var m = G.pets.egg(); redraw(); if (m) say(m); }, c).classList.add('buy');
@@ -2837,6 +2862,100 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       for (var i = -2; i <= 2; i++) seg(h, [i * 0.1, -0.1, -0.45], [i * 0.34, -0.3, -1.35], 0.24, i % 2 ? '#c9a878' : '#5a3a24', null, 'cone');
       if (!freed) for (var z = 0; z < 4; z++) { var a = t * 1.7 + z * 1.57, px = Math.sin(a) * 1.9, pz = Math.cos(a) * 1.5; if (Math.sin(t * 9 + z * 2) > 0.2) { var yy = 1.6; for (var q = 0; q < 3; q++) seg(b, [px + (q % 2) * 0.2, yy - q * 0.45, pz], [px + ((q + 1) % 2) * 0.2, yy - (q + 1) * 0.45, pz], 0.07, '#fff27a', { e: 1 }); } }
     },
+    pet_gotinha: function (b, t) {
+      var h = J(b, 0, 0.42 + Math.abs(Math.sin(t * 3)) * 0.12, 0);
+      P(h, 'ball', 0, 0, 0, 0.46, 0.44, 0.44, '#5ac8ff', { a: 0.85, e: 0.35 }); P(h, 'cone', 0, 0.29, 0, 0.26, 0.28, 0.26, '#5ac8ff', { a: 0.85, e: 0.35 });
+      P(h, 'ball', -0.1, 0.08, 0.17, 0.09, 0.12, 0.06, '#ffffff', { e: 1 }); eyes(h, 0.09, 0, 0.21, 0.065, '#0a2a50');
+    },
+    pet_pedrinho: function (b, t, w) {
+      var s = Math.sin(w) * 0.5;
+      [-1, 1].forEach(function (k) { P(J(b, k * 0.14, 0.14, 0, k * s), 'rock', 0, -0.06, 0.02, 0.18, 0.14, 0.2, '#6d687c'); P(J(b, k * 0.3, 0.42, 0, -k * s), 'rock', 0, -0.08, 0, 0.14, 0.24, 0.14, '#6d687c'); });
+      P(b, 'rock', 0, 0.42, 0, 0.56, 0.52, 0.48, '#9a94ab'); P(b, 'rock', 0.1, 0.72, -0.04, 0.2, 0.14, 0.2, '#57b060'); eyes(b, 0.1, 0.48, 0.23, 0.075, '#20182a');
+    },
+    pet_sapinho: function (b, t) {
+      var y = Math.abs(Math.sin(t * 3.4)) * 0.16, h = J(b, 0, y, 0);
+      P(h, 'ball', 0, 0.3, 0, 0.56, 0.4, 0.5, '#52c060'); P(h, 'ball', 0, 0.24, 0.08, 0.44, 0.28, 0.4, '#e8f0a8');
+      [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.14, 0.54, 0.14, 0.2, 0.2, 0.2, '#52c060'); P(h, 'ball', k * 0.14, 0.56, 0.23, 0.09, 0.1, 0.06, '#181020'); P(h, 'ball', k * 0.3, 0.12, -0.06, 0.2, 0.14, 0.34, '#2f8a44'); });
+      P(h, 'box', 0, 0.33, 0.255, 0.24, 0.03, 0.02, '#1f4a28');
+    },
+    pet_coruja: function (b, t) {
+      var h = J(b, 0, 0.62 + Math.sin(t * 3) * 0.08, 0), f = Math.sin(t * 7) * 0.4;
+      P(h, 'ball', 0, 0, 0, 0.46, 0.56, 0.42, '#8a5a3a'); P(h, 'ball', 0, -0.06, 0.1, 0.32, 0.36, 0.26, '#f0dcb0');
+      [-1, 1].forEach(function (k) { wing(h, k, [k * 0.2, 0.05, -0.04], f, 0.5, '#6d4428', '#8a5a3a', ['#c9a070', '#6d4428']); P(h, 'ball', k * 0.11, 0.13, 0.19, 0.19, 0.19, 0.08, '#ffffff'); P(h, 'ball', k * 0.11, 0.13, 0.235, 0.09, 0.09, 0.04, '#e08a10', { e: 0.6 }); P(h, 'cone', k * 0.16, 0.32, 0, 0.1, 0.18, 0.08, '#6d4428', { rz: -k * 0.5 }); });
+      P(h, 'cone', 0, 0.02, 0.25, 0.09, 0.12, 0.09, '#ffb02e', { rx: 2.2 });
+    },
+    pet_tartaruga: function (b, t, w) {
+      var s = Math.sin(w) * 0.4;
+      [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { P(J(b, k * 0.25, 0.2, j * 0.22, k * j * s), 'cyl', 0, -0.09, 0, 0.14, 0.2, 0.14, '#8ac06a'); }); });
+      P(b, 'ball', 0, 0.36, 0, 0.74, 0.44, 0.72, '#3f7a50'); P(b, 'ball', 0, 0.28, 0, 0.82, 0.16, 0.8, '#c9a85a');
+      [[0, 0.57, 0], [0.2, 0.52, 0.14], [-0.2, 0.52, -0.12], [0.12, 0.52, -0.2]].forEach(function (p) { P(b, 'rock', p[0], p[1], p[2], 0.2, 0.08, 0.2, '#63a86a'); });
+      P(b, 'ball', 0, 0.42, 0.46, 0.28, 0.26, 0.28, '#a8d888'); eyes(b, 0.075, 0.47, 0.57, 0.055, '#1a3018');
+    },
+    pet_escorpiao: function (b, t, w) {
+      P(b, 'ball', 0, 0.24, 0, 0.42, 0.22, 0.5, '#c8304a'); P(b, 'ball', 0, 0.28, 0.26, 0.3, 0.22, 0.26, '#e04a5a'); eyes(b, 0.07, 0.34, 0.37, 0.055, '#ffe94d', 1);
+      [-1, 1].forEach(function (k) {
+        [-1, 0, 1].forEach(function (j) { var y = Math.sin(w * 2 + j * 2 + k) * 0.05; seg(b, [k * 0.16, 0.24, j * 0.16], [k * 0.46, 0.04 + y, j * 0.24], 0.06, '#8a1c30'); });
+        seg(b, [k * 0.14, 0.24, 0.26], [k * 0.34, 0.3, 0.52], 0.09, '#c8304a'); P(b, 'ball', k * 0.34, 0.31, 0.6, 0.2, 0.14, 0.22, '#e04a5a');
+      });
+      var z = Math.sin(t * 3) * 0.05;
+      seg(b, [0, 0.28, -0.22], [0, 0.6, -0.44], 0.16, '#c8304a'); seg(b, [0, 0.6, -0.44], [0, 0.86 + z, -0.2], 0.12, '#c8304a'); seg(b, [0, 0.86 + z, -0.2], [0, 0.72 + z, 0.06], 0.1, '#ffb02e', { e: 0.6 }, 'cone');
+    },
+    pet_lobo: function (b, t, w) {
+      quadruped(b, '#c8dcf0', '#6a8ab8', w, 0.66);
+      P(b, 'ball', 0, 0.56, 0.24, 0.44, 0.4, 0.34, '#eef6ff');
+      [-1, 1].forEach(function (k) { P(b, 'cone', k * 0.09, 0.66, 0.6, 0.05, 0.11, 0.05, '#ffffff', { rx: 3.14 }); });
+      seg(b, [0, 0.52, -0.32], [0, 0.8 + Math.sin(t * 4) * 0.05, -0.62], 0.2, '#eef6ff', null, 'cone');
+      for (var i = 0; i < 3; i++) P(b, 'cone', 0, 0.72, 0.1 - i * 0.16, 0.1, 0.2, 0.1, '#7ae8ff', { e: 0.8 });
+    },
+    pet_unicornio: function (b, t, w) {
+      quadruped(b, '#fdf4ff', '#e0b8f0', w, 0.7);
+      seg(b, [0, 0.9, 0.46], [0, 1.28, 0.62], 0.11, '#ffd23f', { e: 0.8 }, 'cone');
+      ['#ff8fc0', '#c98dff', '#7ad7ff', '#8aef9a'].forEach(function (c, i) { P(b, 'ball', 0, 0.92 - i * 0.09 + Math.sin(t * 3 + i) * 0.02, 0.24 - i * 0.12, 0.16, 0.18, 0.18, c, { e: 0.4 }); });
+      seg(b, [0, 0.55, -0.34], [0, 0.3 + Math.sin(t * 3) * 0.06, -0.62], 0.18, '#ff8fc0', { e: 0.3 });
+    },
+    pet_pantera: function (b, t, w) {
+      quadruped(b, '#2a2244', '#171028', w, 0.68);
+      eyes(b, 0.1, 0.8, 0.66, 0.06, '#5affc8', 1);
+      seg(b, [0, 0.46, -0.32], [0, 0.66, -0.66], 0.11, '#2a2244'); seg(b, [0, 0.66, -0.66], [Math.sin(t * 3) * 0.14, 0.96, -0.66], 0.09, '#2a2244'); P(b, 'ball', Math.sin(t * 3) * 0.14, 0.98, -0.66, 0.14, 0.14, 0.14, '#a66bff', { e: 1 });
+      for (var i = 0; i < 3; i++) P(b, 'box', 0, 0.62, 0.14 - i * 0.16, 0.36, 0.03, 0.04, '#7b4fc9', { e: 0.7 });
+    },
+    pet_manticora: function (b, t, w) {
+      quadruped(b, '#c8743a', '#7a3a20', w, 0.68);
+      P(b, 'ball', 0, 0.72, 0.36, 0.56, 0.52, 0.26, '#7a2a20');
+      [-1, 1].forEach(function (k) { wing(b, k, [k * 0.16, 0.58, -0.04], Math.sin(t * 6) * 0.35, 0.62, '#4a1a20', '#a03040', null); });
+      seg(b, [0, 0.5, -0.34], [0, 0.86, -0.6], 0.12, '#c8743a'); seg(b, [0, 0.86, -0.6], [0, 1.06 + Math.sin(t * 4) * 0.05, -0.34], 0.1, '#c8743a'); P(b, 'cone', 0, 1.06 + Math.sin(t * 4) * 0.05, -0.24, 0.14, 0.24, 0.14, '#ff5a3a', { rx: 1.6, e: 0.6 });
+    },
+    pet_hidra: function (b, t, w) {
+      P(b, 'ball', 0, 0.34, -0.1, 0.6, 0.46, 0.66, '#2f8a5a'); P(b, 'ball', 0, 0.28, 0.1, 0.44, 0.34, 0.4, '#c8e888');
+      [-1, 0, 1].forEach(function (k) {
+        var sway = Math.sin(t * 3 + k * 2) * 0.08, hx = k * 0.38 + sway, hy = k ? 0.86 : 1.06;
+        seg(b, [k * 0.12, 0.46, 0.06], [k * 0.3, 0.68, 0.14], 0.17, '#2f8a5a'); seg(b, [k * 0.3, 0.68, 0.14], [hx, hy, 0.26], 0.14, '#2f8a5a');
+        var hd = J(b, hx, hy + 0.02, 0.32);
+        P(hd, 'ball', 0, 0, 0, 0.24, 0.2, 0.28, '#3fae6a'); P(hd, 'cone', 0, 0.13, -0.04, 0.08, 0.14, 0.08, '#ffd23f'); eyes(hd, 0.07, 0.04, 0.11, 0.05, '#ff4a3a', 1);
+      });
+      seg(b, [0, 0.3, -0.36], [Math.sin(t * 2) * 0.16, 0.16, -0.86], 0.24, '#2f8a5a', null, 'cone');
+    },
+    pet_leao: function (b, t, w) {
+      quadruped(b, '#f0b23c', '#c8741a', w, 0.74);
+      for (var i = 0; i < 12; i++) { var a = i * 0.524, r = 0.3 + Math.sin(t * 8 + i) * 0.03; seg(b, [Math.cos(a) * 0.16, 0.76 + Math.sin(a) * 0.16, 0.36], [Math.cos(a) * r * 1.25, 0.76 + Math.sin(a) * r * 1.25, 0.3], 0.16, i % 2 ? '#ff7a1a' : '#ffd23f', { e: 0.8 }, 'cone'); }
+      seg(b, [0, 0.5, -0.34], [0, 0.72, -0.7], 0.08, '#f0b23c'); P(b, 'ball', 0, 0.76, -0.74, 0.2, 0.22, 0.2, '#ff8a2a', { e: 1 });
+    },
+    pet_kirin: function (b, t, w) {
+      var up = J(b, 0, 0.1 + Math.sin(t * 3) * 0.05, 0);
+      quadruped(up, '#4ad0c0', '#1f7a90', w, 0.68);
+      [-1, 1].forEach(function (k) { seg(up, [k * 0.09, 0.92, 0.44], [k * 0.22, 1.24, 0.3], 0.07, '#ffd23f', { e: 0.8 }); seg(up, [k * 0.17, 1.13, 0.34], [k * 0.34, 1.16, 0.48], 0.05, '#ffd23f', { e: 0.8 }); });
+      for (var i = 0; i < 5; i++) P(up, 'cone', 0, 0.82 - i * 0.07, 0.22 - i * 0.13, 0.1, 0.2, 0.1, '#8ff0ff', { e: 1 });
+      [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { P(b, 'ball', k * 0.2, 0.08 + Math.sin(t * 4 + j + k) * 0.03, j * 0.24, 0.24, 0.1, 0.24, '#e8fbff', { e: 0.8, a: 0.6 }); }); });
+    },
+    pet_baleia: function (b, t) {
+      var h = J(b, 0, 0.9 + Math.sin(t * 1.8) * 0.12, 0), f = Math.sin(t * 2.6) * 0.3;
+      P(h, 'ball', 0, 0, 0.05, 0.72, 0.56, 0.96, '#3a5ac8'); P(h, 'ball', 0, -0.12, 0.14, 0.6, 0.36, 0.82, '#cfe8ff');
+      seg(h, [0, 0, -0.36], [0, 0.14 + f * 0.3, -0.8], 0.28, '#3a5ac8', null, 'cone');
+      [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.2, 0.16 + f * 0.4, -0.86, 0.4, 0.07, 0.2, '#5a7ae8', { rz: k * 0.3 }); wing(h, k, [k * 0.32, -0.08, 0.1], f, 0.55, '#3a5ac8', '#6a8af0', null); });
+      eyes(h, 0.27, 0.04, 0.39, 0.09, '#0a1030');
+      for (var i = 0; i < 7; i++) { var a = i * 0.9 + t * 0.7; P(h, 'rock', Math.cos(a) * 0.3, 0.29, Math.sin(a) * 0.36, 0.06, 0.06, 0.06, '#fff6a8', { e: 1 }); }
+      P(h, 'ball', 0, 0.45 + Math.abs(f) * 0.4, 0.14, 0.12, 0.3, 0.12, '#bdf3ff', { e: 1, a: 0.6 });
+    },
     /* pets */
     coelho: function (b, t) { var y = Math.abs(Math.sin(t * 5)) * 0.14, h = J(b, 0, y, 0); P(h, 'ball', 0, 0.26, -0.05, 0.42, 0.38, 0.5, '#fff4f0'); P(h, 'ball', 0, 0.54, 0.18, 0.34, 0.32, 0.32, '#fff4f0'); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.09, 0.86, 0.14, 0.11, 0.42, 0.08, '#ffc0d0', { rz: -k * 0.2 }); }); eyes(h, 0.08, 0.57, 0.33, 0.06, '#c0305a'); P(h, 'ball', 0, 0.3, -0.32, 0.18, 0.18, 0.18, '#fff'); },
     fagulha: function (b, t) {
@@ -3215,12 +3334,12 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     a.x = x; a.z = z;
     return a;
   }
-  function begin(th, eye, at, fov) {
+  function begin(th, eye, at, fov, view) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; ov.width = w; ov.height = h; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    if (view) { w = view.w; h = view.h; }
+    else { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); }
     VP = mul(persp(fov, w / h, 0.5, 80), lookAt(eye, at));
     var f = color(th.fog), s = color(th.sky);
     gl.viewport(0, 0, w, h);
@@ -3414,6 +3533,18 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       }
     }
     if (G.mission && !cine) G.mission.zones().forEach(danger);
+    /* amigos da sala privada, com os pets deles */
+    if (G.rooms && !stage.actors) G.rooms.others().forEach(function (o) {
+      if (Math.abs(o.x - s.x) > 20 || Math.abs(o.y - s.y) > 14) return;
+      shadow(o.x, o.y, 0.34);
+      human(trs(o.x, 0, o.y, o.yaw), o.hero, o.w, 0);
+      label('👥 ' + o.name, o.x, 1.85, o.y, '#9dffb0');
+      o.pets.forEach(function (p, i) {
+        var px = o.x - Math.sin(o.yaw + (i - 1) * 0.9), pz = o.y - Math.cos(o.yaw + (i - 1) * 0.9);
+        shadow(px, pz, 0.24);
+        drawPet(p.id, p.st, px, 0, pz, o.yaw, 0.8, clock + i, o.w);
+      });
+    });
     /* avisos de ataque e outros heróis do evento */
     if (G.event) {
       G.event.zones().forEach(danger);
@@ -3457,7 +3588,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     (stage.actors || []).forEach(actor);
     /* squad de pets */
     ((!stage.actors && G.pets && G.pets.bodies) || []).forEach(function (pet, i) {
-      if (!DRAW[pet.id]) return;
+      if (!petModel(pet.id)) return;
       var pa = anim(pet, pet.x, pet.y, dt);
       shadow(pet.x, pet.y, 0.26);
       var info = G.pets.species[pet.id], tier = G.pets.ranks.indexOf(info.rank);
@@ -3465,8 +3596,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
         put(mesh.cyl, trs(pet.x, 0.03, pet.y, 0, 0, 0, 0.85, 0.01, 0.85), color(G.pets.color[info.rank]), { e: 1, a: 0.4 });
         if (Math.random() < dt * (tier - 3) * 2.5) spark(pet.x, 0.2, pet.y, G.pets.color[info.rank], 1, 0.35, 0.2, 1, 1);
       }
-      (DRAW['pet_' + pet.id] || DRAW[pet.id])(trs(pet.x, 0, pet.y, pa.yaw, 0, 0, 0.85), clock + i, pa.w);
-      label('[' + info.rank + '] ' + info.name + ' ' + G.pets.level(pet.id), pet.x, 1.45 + i * 0.12, pet.y, G.pets.color[info.rank], 10);
+      drawPet(pet.id, pet.st, pet.x, 0, pet.y, pa.yaw, 0.85, clock + i, pa.w);
+      label('[' + info.rank + '] ' + info.name + G.pets.stars(pet.st) + ' ' + G.pets.level(pet.u), pet.x, 1.45 + i * 0.12 + (pet.st - 1) * 0.2, pet.y, G.pets.color[info.rank], 10);
     });
     /* projéteis e efeitos */
     C.projectiles.forEach(function (p) {
@@ -3590,7 +3721,112 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     DRAW.kitsune(trs(-1.7, 0.05, 1.1, 0.4), clock, 0.6); DRAW.cerbero(trs(1.75, 0.05, 1.1, -0.4), clock, 0); DRAW.fenix(trs(-2.2, 1.2, -0.4, 0.6), clock, 0);
   }
 
-  G.render = { cover: cover, frame: frame, preview: preview, burst: function (x, y, c) { if (ok) spark(x, 0.8, y, c, 40, 2.5, 0.35, 0.8, 1.1); }, ok: function () { return ok || setup(); } };
+  /* ---------- pets: evolução, retratos e a cena da arena ---------- */
+  function petModel(id) { return DRAW['pet_' + id] || DRAW[id]; }
+  function drawPet(id, st, x, y, z, yaw, size, t, w) {
+    var draw = petModel(id), info = G.pets.species[id];
+    if (!draw || !info) return;
+    var k = size * (st === 3 ? 1.3 : st === 2 ? 1.13 : 1), col = G.pets.color[info.rank];
+    var b = trs(x, y, z, yaw, 0, 0, k);
+    draw(b, t, w);
+    if (st > 1) {
+      put(mesh.cyl, trs(x, y + 0.025, z, 0, 0, 0, 0.95 * k, 0.01, 0.95 * k), color(col), { e: 1, a: 0.45 });
+      var n = st === 3 ? 5 : 3;
+      for (var i = 0; i < n; i++) { var a = t * 1.8 + i * 6.283 / n; P(b, 'rock', Math.cos(a) * 0.62, 0.55 + Math.sin(a * 2) * 0.1, Math.sin(a) * 0.62, 0.09, 0.15, 0.09, col, { e: 1 }); }
+    }
+    if (st > 2) {
+      for (var q = 0; q < 10; q++) { var c = q * 0.628; P(b, 'ball', Math.cos(c) * 0.24, 1.32 + Math.sin(t * 3) * 0.04, Math.sin(c) * 0.24, 0.07, 0.05, 0.07, '#ffe36b', { e: 1 }); }
+      [-1, 1].forEach(function (s) { wing(b, s, [s * 0.16, 0.55, -0.24], Math.sin(t * 4) * 0.25, 0.62, col, col, ['#ffffff', col], { e: 1, a: 0.55 }); });
+    }
+  }
+  /* desenha um retrato num cantinho da tela 3D e copia para uma imagem */
+  var portraits = {};
+  function portrait(id, st) {
+    var key = id + st;
+    if (portraits[key]) return portraits[key];
+    if ((!ok && !setup()) || cv.width < 64 || cv.height < 64) return '';
+    var side = Math.min(192, cv.width, cv.height), keep = clock;
+    clock = 1.1;
+    begin(THEME.arena, [1.2, 1.25, 2.9], [0, 0.64, 0], 0.46, { w: side, h: side });
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    drawPet(id, st, 0, 0, 0, 0.5, st === 3 ? 0.82 : 0.95, 1.1, 0);
+    var c = document.createElement('canvas'); c.width = c.height = side;
+    c.getContext('2d').drawImage(cv, 0, cv.height - side, side, side, 0, 0, side, side);
+    clock = keep;
+    return (portraits[key] = c.toDataURL());
+  }
+  /* cena do duelo: estádio, torcida, os dois heróis e os pets; hit = {who, a, k 0..1} */
+  var AX = -200;
+  function arenaScene(out, sc) {
+    if ((!ok && !setup()) || cv.width < 64) return;
+    var W = Math.min(out.width, cv.width), H = Math.round(W * out.height / out.width);
+    if (H > cv.height) { H = cv.height; W = Math.round(H * out.width / out.height); }
+    var keep = clock;
+    clock = performance.now() / 1000;
+    var shake = sc.hit && sc.hit.a === 'pow' && sc.hit.k > 0.5 && sc.hit.k < 0.75 ? Math.sin(clock * 70) * 0.09 : 0;
+    var ph = begin({ sky: '#2a1a52', fog: '#3c2766', sun: [0.8, 0.66, 0.5], amb: [0.66, 0.6, 0.8] }, [AX + shake, 3.9, AX + 9.3], [AX, 0.8, AX], 0.64, { w: W, h: H });
+    put(mesh.ball, trs(AX + 5, 6, AX - 14, 0, 0, 0, 2.2), color('#fff1c4'), { e: 1 });
+    put(mesh.cyl, trs(AX, -0.6, AX, 0, 0, 0, 13, 1.1, 8), color('#4a3a6e'));
+    put(mesh.cyl, trs(AX, -0.02, AX, 0, 0, 0, 9.6, 0.08, 5.6), color('#c9a878'));
+    put(mesh.cyl, trs(AX, 0.01, AX, 0, 0, 0, 8.2, 0.05, 4.6), color('#e2c794'));
+    put(mesh.cyl, trs(AX, 0.035, AX, 0, 0, 0, 2.2, 0.02, 2.2), color('#8f6be0'), { e: 0.4, a: 0.8 });
+    var i, r;
+    for (r = 0; r < 3; r++) {
+      put(mesh.box, trs(AX, r * 0.45, AX - 3.6 - r * 0.8, 0, 0, 0, 13, 0.9, 0.8), color(['#5a4a86', '#4a3b74', '#3c2f62'][r]));
+      for (i = 0; i < 17; i++) {
+        var cx = AX - 6 + i * 0.75 + (r % 2) * 0.3, jump = Math.max(0, Math.sin(clock * (sc.over ? 9 : 3) + i * 1.7 + r)) * (sc.over || sc.hit ? 0.22 : 0.06);
+        var cz = AX - 3.6 - r * 0.8;
+        put(mesh.ball, trs(cx, 0.68 + r * 0.45 + jump, cz, 0, 0, 0, 0.34, 0.4, 0.3), color(['#e0525b', '#4aa8ff', '#52d67a', '#ffc93c', '#c98dff'][(i + r * 2) % 5]));
+        put(mesh.ball, trs(cx, 0.98 + r * 0.45 + jump, cz, 0, 0, 0, 0.24), color(['#f0c4a0', '#c98d65', '#7a4a2c'][(i * 3 + r) % 3]));
+      }
+    }
+    [-5.2, -2.6, 2.6, 5.2].forEach(function (x, n) {
+      put(mesh.cyl, trs(AX + x, 1.3, AX - 2.9, 0, 0, 0, 0.42, 2.6, 0.42), color('#b9b0d8'));
+      put(mesh.box, trs(AX + x, 2.7, AX - 2.9, 0, 0, 0, 0.66, 0.2, 0.66), color('#d8d0f0'));
+      put(mesh.cone, trs(AX + x, 3.1, AX - 2.9, 0, 0, 0, 0.42, 0.6 + Math.sin(clock * 9 + n * 2) * 0.14, 0.42), color('#ffb02e'), { e: 1 });
+      put(mesh.ball, trs(AX + x, 3.05, AX - 2.9, 0, 0, 0, 1.1), color('#ff8a2a'), { e: 1, a: 0.18 });
+      if (n === 1 || n === 2) put(mesh.box, trs(AX + x / 2.2, 2, AX - 3.1, 0, 0, Math.sin(clock + n) * 0.03, 0.8, 1.5, 0.04), color(n === 1 ? '#3b6fd4' : '#c23b4e'), { e: 0.25 });
+    });
+    var h = sc.hit, wave = h ? Math.sin(Math.min(1, h.k) * Math.PI) : 0;
+    sc.l.forEach(function (f, side) {
+      var dir = side ? -1 : 1, mine = h && h.who === side, got = h && h.who === 1 - side && (h.a === 'atk' || h.a === 'pow') && h.k > 0.5;
+      var x = AX + (side ? 1.95 : -1.95) + (mine && h.a === 'atk' ? dir * wave * 2.8 : 0) + (mine && h.a === 'pow' ? -dir * wave * 0.25 : 0) - (got ? dir * wave * 0.35 : 0);
+      var y = mine && h.a === 'atk' ? wave * 0.35 : 0, down = sc.over && f.hp <= 0;
+      shadow(x, AX + 0.3, 0.45);
+      flash = got && h.k < 0.72 ? 1 : 0;
+      var base = down ? trs(x, 0.25, AX + 0.3, dir * 1.4, -1.45, 0, 1.35) : trs(x, y + (sc.over ? Math.abs(Math.sin(clock * 6)) * 0.25 : 0), AX + 0.3, dir * 1.2, 0, 0, 1.35);
+      human(base, f.look, mine && h.a === 'atk' ? h.k * 14 : 0, mine && h.a === 'atk' ? wave : 0);
+      flash = 0;
+      var slots = [[-1.1, -0.85], [-0.55, 1.25], [-1.55, 0.3]];
+      f.pets.forEach(function (p, n) {
+        var px = AX + (side ? 1.95 : -1.95) + dir * slots[n][0] * 0.95 + (mine && (h.a === 'atk' || h.a === 'pow') ? dir * Math.sin(Math.max(0, Math.min(1, h.k * 1.3 - n * 0.12)) * Math.PI) * 1.1 : 0);
+        var pz = AX + 0.3 + slots[n][1];
+        shadow(px, pz, 0.3);
+        drawPet(p.id, p.st, px, mine && h.a === 'atk' ? wave * 0.2 : 0, pz, dir * 1.15, 0.95, clock + n + side * 2, mine ? h.k * 12 : 0);
+      });
+      if (f.guard) { put(mesh.ball, trs(x + dir * 0.15, 0.95, AX + 0.3, 0, 0, 0, 1.9, 2.1, 1.9), color('#7ad7ff'), { e: 1, a: 0.22 }); }
+      if (mine && h.a === 'pot') { for (i = 0; i < 3; i++) spark(x + (Math.random() - 0.5) * 0.8, 0.3 + Math.random(), AX + 0.3, '#7dff9a', 1, 0.2, 0.25, 1.2, 0.8); }
+      if (mine && h.a === 'def') spark(x, 1, AX + 0.3, '#bdf3ff', 2, 1, 0.2, 0.2, 0.5);
+      if (got && h.k < 0.7) spark(x, 1 + Math.random() * 0.5, AX + 0.3, h.a === 'pow' ? '#ffb02e' : '#ffffff', 5, 2.4, 0.3, 0.6, 0.6);
+    });
+    if (h && h.a === 'pow' && h.k < 0.62) {
+      var d = h.who ? -1 : 1, ox = AX - d * 2.1 + d * 4.2 * (h.k / 0.62);
+      put(mesh.ball, trs(ox, 1.1, AX + 0.3, 0, 0, 0, 0.55), color('#ffffff'), { e: 1 });
+      put(mesh.ball, trs(ox, 1.1, AX + 0.3, 0, 0, 0, 1.15), color('#ff8a2a'), { e: 1, a: 0.5 });
+      spark(ox, 1.1, AX + 0.3, '#ffd23f', 3, 1, 0.3, 0, 0.4);
+    }
+    if (sc.over && Math.random() < 0.6) spark(AX + (Math.random() - 0.5) * 8, 3.5, AX + (Math.random() - 0.5) * 3, ['#ffd23f', '#ff5a6e', '#4aa8ff', '#52d67a'][Math.floor(Math.random() * 4)], 1, 0.4, 0.2, -0.6, 2);
+    var dt = lastT ? Math.max(0, Math.min(0.05, clock - lastT)) : 0;
+    lastT = clock;
+    drawParts(dt, ph);
+    var g = out.getContext('2d');
+    g.clearRect(0, 0, out.width, out.height);
+    g.drawImage(cv, 0, cv.height - H, W, H, 0, 0, out.width, out.height);
+    gl.clearColor(0.08, 0.05, 0.16, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    clock = keep;
+  }
+
+  G.render = { portrait: portrait, arenaScene: arenaScene, cover: cover, frame: frame, preview: preview, burst: function (x, y, c) { if (ok) spark(x, 0.8, y, c, 40, 2.5, 0.35, 0.8, 1.1); }, ok: function () { return ok || setup(); } };
 })();
 
 </script>
@@ -3602,7 +3838,9 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   /* ranks do mais comum ao mais raro */
   var RANKS = ['F', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'];
   var COLOR = { F: '#9aa0b4', D: '#7ac96b', C: '#4ab8e8', B: '#5a7bff', A: '#b366ff', S: '#ffb52e', SS: '#ff5a6e', SSS: '#ff6ff0' };
-  var POWER = { F: 0.45, D: 0.6, C: 0.8, B: 1.05, A: 1.35, S: 1.75, SS: 2.3, SSS: 3 };
+  /* força de cada rank (fração do ataque do herói): a diferença entre ranks é pequena de propósito */
+  var POWER = { F: 0.24, D: 0.29, C: 0.35, B: 0.42, A: 0.49, S: 0.57, SS: 0.65, SSS: 0.74 };
+  var STAGE = [0, 1, 1.25, 1.5];
   function sp(rank, icon, name, desc, extra) {
     var o = { rank: rank, emoji: icon, name: name, desc: desc, power: POWER[rank], cd: 1.2 };
     for (var k in extra || {}) o[k] = extra[k];
@@ -3610,33 +3848,62 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
   var species = {
     fagulha: sp('F', '\uE001', 'Fagulha', 'Espírito de fogo recém-nascido.', { ranged: '#ff8a2a', starter: true, price: 300 }),
-    brotinho: sp('F', '\uE002', 'Brotinho', 'Espírito da floresta que cura um pouco.', { heal: 0.03, starter: true, price: 300 }),
+    brotinho: sp('F', '\uE002', 'Brotinho', 'Espírito da floresta que cura um pouco.', { heal: 0.02, starter: true, price: 300 }),
+    gotinha: sp('F', '🐾', 'Gotinha', 'Gota de orvalho viva que devolve MP.', { mana: 1, ranged: '#6fd0ff', price: 400 }),
+    pedrinho: sp('F', '🐾', 'Pedrinho', 'Pedrinha teimosa que dá cabeçadas.', { cd: 1.5, price: 400 }),
     morcegaz: sp('D', '\uE003', 'Morcegaz', 'Diabrete das sombras, rápido e devolve MP.', { mana: 2, cd: 0.9, starter: true, price: 800 }),
-    cogumelo: sp('D', '\uE004', 'Fungo Ancião', 'Guardião cogumelo de esporos curativos.', { heal: 0.05, price: 900 }),
+    cogumelo: sp('D', '\uE004', 'Fungo Ancião', 'Guardião cogumelo de esporos curativos.', { heal: 0.03, price: 900 }),
+    sapinho: sp('D', '🐾', 'Sapo Saltador', 'Pula em cima de quem chegar perto.', { cd: 1.0, price: 900 }),
+    coruja: sp('D', '🐾', 'Coruja Sábia', 'Lança penas mágicas de longe.', { ranged: '#ffe9a8', price: 1000 }),
     kitsune: sp('C', '\uE005', 'Kitsune', 'Raposa espiritual de três caudas.', { ranged: '#7ad7ff', price: 2500 }),
-    golem_cristal: sp('C', '\uE006', 'Golem de Cristal', 'Soco pesado de cristal vivo.', { cd: 1.6, power: 1.05, how: 'Vença o Golem de Pedra', need: function (s) { return !!s.flags.boss_golem_pedra; } }),
+    golem_cristal: sp('C', '\uE006', 'Golem de Cristal', 'Soco pesado de cristal vivo.', { cd: 1.6, how: 'Vença o Golem de Pedra', need: function (s) { return !!s.flags.boss_golem_pedra; } }),
+    tartaruga: sp('C', '🐾', 'Tartaruga Anciã', 'Lenta, mas cuida da sua vida.', { heal: 0.035, cd: 1.6, price: 2600 }),
+    escorpiao: sp('C', '🐾', 'Escorpião Rubi', 'Ferroadas rápidas.', { cd: 0.8, price: 2600 }),
     grifo: sp('B', '\uE007', 'Grifo', 'Águia e leão. Ataca do alto.', { cd: 1.0 }),
     cerbero: sp('B', '\uE008', 'Cérbero', 'Cão de três cabeças que morde sem parar.', { cd: 0.8 }),
+    lobo: sp('B', '🐾', 'Lobo Boreal', 'Lobo das neves de presas geladas.', { cd: 0.9 }),
+    unicornio: sp('B', '🐾', 'Unicórnio', 'Seu chifre fecha feridas.', { heal: 0.04, ranged: '#ffc0f0' }),
     raiju: sp('A', '\uE009', 'Raiju', 'Tigre do trovão. Atira relâmpagos.', { ranged: '#ffe94d', cd: 0.9 }),
-    leviata: sp('A', '\uE00A', 'Leviatã', 'Serpente marinha que cura e ataca.', { ranged: '#35d0c0', heal: 0.06 }),
-    glacius: sp('S', '\uE00B', 'Glacius', 'Dragão de gelo.', { ranged: '#bdf3ff', heal: 0.04 }),
-    fenix: sp('S', '\uE00C', 'Fênix', 'Ave imortal que renova sua vida.', { ranged: '#ffb52e', heal: 0.09 }),
+    leviata: sp('A', '\uE00A', 'Leviatã', 'Serpente marinha que cura e ataca.', { ranged: '#35d0c0', heal: 0.04 }),
+    pantera: sp('A', '🐾', 'Pantera Sombria', 'Some nas sombras e ataca.', { cd: 0.7 }),
+    manticora: sp('A', '🐾', 'Mantícora', 'Leão alado que dispara espinhos.', { ranged: '#ff7a5a' }),
+    glacius: sp('S', '\uE00B', 'Glacius', 'Dragão de gelo.', { ranged: '#bdf3ff', heal: 0.03 }),
+    fenix: sp('S', '\uE00C', 'Fênix', 'Ave imortal que renova sua vida.', { ranged: '#ffb52e', heal: 0.05 }),
+    hidra: sp('S', '🐾', 'Hidra', 'Três cabeças cuspindo veneno.', { ranged: '#9dff5a', cd: 0.9 }),
+    leao: sp('S', '🐾', 'Leão Solar', 'Sua juba queima como o sol.', { cd: 1.0 }),
     umbra: sp('SS', '\uE00D', 'Umbra', 'Dragão negro nascido do eclipse.', { ranged: '#c95bff', mana: 3 }),
-    serafim: sp('SS', '\uE00E', 'Serafim', 'Guardião alado de seis asas.', { ranged: '#fff3a0', heal: 0.1, mana: 3 }),
-    solaris: sp('SSS', '\uE00F', 'Solaris', 'O Dragão da Aurora, filho do próprio sol.', { ranged: '#ffd23f', heal: 0.1, mana: 4, cd: 0.9 }),
-    nyx: sp('SSS', '\uE010', 'Nyx', 'Rainha da noite estrelada.', { ranged: '#8f7bff', heal: 0.08, mana: 6, cd: 0.8 })
+    serafim: sp('SS', '\uE00E', 'Serafim', 'Guardião alado de seis asas.', { ranged: '#fff3a0', heal: 0.05, mana: 3 }),
+    kirin: sp('SS', '🐾', 'Kirin', 'Cervo celestial que traz a chuva e o raio.', { ranged: '#8ff0ff', heal: 0.04, mana: 2 }),
+    solaris: sp('SSS', '\uE00F', 'Solaris', 'O Dragão da Aurora, filho do próprio sol.', { ranged: '#ffd23f', heal: 0.05, mana: 4, cd: 0.9 }),
+    nyx: sp('SSS', '\uE010', 'Nyx', 'Rainha da noite estrelada.', { ranged: '#8f7bff', heal: 0.04, mana: 5, cd: 0.8 }),
+    baleia: sp('SSS', '🐾', 'Baleia Celeste', 'Nada entre as estrelas e canta para curar.', { ranged: '#7fe0ff', heal: 0.06, mana: 4 })
   };
   /* pets antigos viram os novos, sem perder experiência */
-  var OLD = { lume: 'fagulha', tuga: 'brotinho', coruja: 'morcegaz', coelho: 'cogumelo', gato: 'kitsune', pinguim: 'golem_cristal', panda: 'cerbero', lobinho: 'grifo', pedrito: 'golem_cristal', draguinho: 'raiju', unicornio: 'leviata' };
+  var OLD = { lume: 'fagulha', tuga: 'brotinho', coruja_velha: 'morcegaz', coelho: 'cogumelo', gato: 'kitsune', pinguim: 'golem_cristal', panda: 'cerbero', lobinho: 'grifo', pedrito: 'golem_cristal', draguinho: 'raiju' };
+  var MAX = 3, BOX = 120, bodies = [], healT = 5;
+  var EVO_GOLD = { F: 500, D: 900, C: 1500, B: 3000, A: 6000, S: 12000, SS: 25000, SSS: 60000 };
+  var REFUND = { F: 100, D: 200, C: 500, B: 1000, A: 2500, S: 6000, SS: 15000, SSS: 40000 };
+  var seq = 0;
+  function uidNew() { return Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2, 5); }
+  /* cada pet é um exemplar: {u: identificador, id: espécie, xp, st: estágio de evolução} */
   function migrate() {
     var s = G.state;
     if (!s) return;
     function nv(id) { return species[id] ? id : OLD[id]; }
-    function list(a) { return a.map(nv).filter(function (id, i, all) { return id && all.indexOf(id) === i; }); }
-    s.petsOwned = list(s.petsOwned);
-    s.squad = list(s.squad);
-    s.pet = nv(s.pet) || s.squad[0] || '';
-    Object.keys(s.petXp).forEach(function (id) { if (OLD[id]) { s.petXp[OLD[id]] = Math.max(s.petXp[OLD[id]] || 0, s.petXp[id]); delete s.petXp[id]; } });
+    if (!Array.isArray(s.pets)) {
+      var oldSquad = s.squad || [], xp = s.petXp || {};
+      s.pets = [];
+      (s.petsOwned || []).forEach(function (old) {
+        var id = nv(old);
+        if (id && !s.pets.some(function (p) { return p.id === id; })) s.pets.push({ u: uidNew(), id: id, xp: xp[old] || xp[id] || 0, st: 1 });
+      });
+      s.squad = oldSquad.map(function (old) { var p = best(nv(old)); return p && p.u; }).filter(Boolean);
+    }
+    s.pets = s.pets.filter(function (p) { return p && species[p.id]; });
+    s.petsOwned = (s.petsOwned || []).map(nv).concat(s.pets.map(function (p) { return p.id; })).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
+    s.squad = (s.squad || []).filter(function (u, i, a) { return byU(u) && a.indexOf(u) === i; }).slice(0, MAX);
+    if (!s.squad.length && s.pets.length) s.squad = [(best(nv(s.pet)) || s.pets[0]).u];
+    lead();
     s.passes = []; // os Game Passes saíram do jogo
   }
   var load = G.load;
@@ -3645,34 +3912,93 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (ok) { migrate(); G.prog.recalcStats(); }
     return ok;
   };
-  var MAX = 3, bodies = [];
-
-  function level(id) { return Math.min(20, 1 + Math.floor(Math.sqrt((G.state.petXp[id] || 0) / 60))); }
-  function owns(id) { return G.state.petsOwned.indexOf(id) >= 0; }
+  function list() { if (!Array.isArray(G.state.pets)) migrate(); return G.state.pets; }
+  function byU(u) { var a = G.state.pets || []; for (var i = 0; i < a.length; i++) if (a[i].u === u) return a[i]; return null; }
+  function best(id) { return (G.state.pets || []).filter(function (p) { return p.id === id; }).sort(function (a, b) { return b.st - a.st || b.xp - a.xp; })[0] || null; }
+  function lead() { var p = byU(G.state.squad[0]); G.state.pet = p ? p.id : ''; }
+  function lv(p) { return p ? Math.min(20, 1 + Math.floor(Math.sqrt((p.xp || 0) / 60))) : 1; }
+  function level(x) { return lv(byU(x) || best(x)); }
+  function count(id) { return list().filter(function (p) { return p.id === id; }).length; }
+  function owns(id) { return count(id) > 0; }
+  function stars(st) { return st > 1 ? ' ' + new Array(st).join('★') : ''; }
+  /* força total de um exemplar, para mostrar na tela */
+  function power(p) { var s = species[p.id]; return s.power * STAGE[p.st || 1] * (1 + 0.03 * (lv(p) - 1)) * (s.heal ? 0.75 : 1); }
+  function give(id, xp, st) {
+    var s = G.state;
+    if (!species[id] || list().length >= BOX) return null;
+    var p = { u: uidNew(), id: id, xp: Math.max(0, Math.min(100000, Number(xp) || 0)), st: Math.max(1, Math.min(3, Number(st) || 1)) };
+    s.pets.push(p);
+    if (s.petsOwned.indexOf(id) < 0) s.petsOwned.push(id);
+    if (s.squad.length < MAX && !s.squad.some(function (u) { var q = byU(u); return q && q.id === id; })) { s.squad.push(p.u); lead(); place(); }
+    return p;
+  }
+  /* tira um exemplar da mochila (venda ou soltar); nunca deixa o herói sem pet */
+  function take(u) {
+    var s = G.state, p = byU(u);
+    if (!p || list().length <= 1) return null;
+    s.pets.splice(s.pets.indexOf(p), 1);
+    var i = s.squad.indexOf(u);
+    if (i >= 0) s.squad.splice(i, 1);
+    if (!s.squad.length) s.squad = [s.pets[0].u];
+    lead(); place();
+    return p;
+  }
+  function release(u) {
+    var p = take(u);
+    if (!p) return 0;
+    var g = Math.round(REFUND[species[p.id].rank] / 2) * p.st;
+    G.state.gold += g; G.save();
+    return g;
+  }
+  /* evolução: nível mínimo + exemplares repetidos + ouro */
+  function spare(p) {
+    return list().filter(function (q) { return q !== p && q.id === p.id && G.state.squad.indexOf(q.u) < 0; }).sort(function (a, b) { return a.st - b.st || a.xp - b.xp; });
+  }
+  function evoInfo(u) {
+    var p = byU(u);
+    if (!p || p.st >= 3) return null;
+    var need = p.st, minLv = p.st === 1 ? 5 : 12, cost = Math.round(EVO_GOLD[species[p.id].rank] * (p.st === 1 ? 1 : 2.5));
+    var have = spare(p).length;
+    return { need: need, have: have, level: minLv, cost: cost, ok: have >= need && lv(p) >= minLv && G.state.gold >= cost };
+  }
+  function evolve(u) {
+    var info = evoInfo(u), p = byU(u);
+    if (!info || !info.ok) return false;
+    spare(p).slice(0, info.need).forEach(function (q) { p.xp = Math.max(p.xp, q.xp); G.state.pets.splice(G.state.pets.indexOf(q), 1); });
+    G.state.gold -= info.cost;
+    p.st++;
+    place(); G.save();
+    if (G.sound) G.sound.play('pet');
+    G.bus.emit('toast', species[p.id].name + ' evoluiu!' + stars(p.st));
+    return true;
+  }
   function unlock() {
     var s = G.state;
     if (!s) return;
+    list();
     Object.keys(species).forEach(function (id) {
-      if (species[id].need && !owns(id) && species[id].need(s)) {
-        s.petsOwned.push(id);
+      if (species[id].need && s.petsOwned.indexOf(id) < 0 && species[id].need(s) && give(id)) {
         G.bus.emit('toast', 'Novo pet: ' + species[id].emoji + ' ' + species[id].name + '! Veja em Pets.');
         G.save();
       }
     });
   }
-  /* squad: até 3 pets lutando juntos; s.pet guarda o líder */
-  function inSquad(id) { return G.state.squad.indexOf(id) >= 0; }
-  function toggle(id) {
-    var s = G.state, i = s.squad.indexOf(id);
-    if (!species[id] || !owns(id)) return false;
+  /* squad: até 3 pets lutando juntos; o primeiro é o líder */
+  function inSquad(u) { return G.state.squad.indexOf(u) >= 0; }
+  function toggle(u) {
+    var s = G.state, i = s.squad.indexOf(u);
+    if (!byU(u)) return false;
     if (i >= 0) { if (s.squad.length === 1) return false; s.squad.splice(i, 1); }
-    else { if (s.squad.length >= MAX) return false; s.squad.push(id); }
-    s.pet = s.squad[0]; place(); G.save();
+    else { if (s.squad.length >= MAX) return false; s.squad.push(u); }
+    lead(); place(); G.save();
     return true;
   }
-  /* sorteia um rank pela tabela de chances e depois um pet daquele rank; repetido vira ouro */
+  function squad() {
+    list();
+    return G.state.squad.map(byU).filter(Boolean).map(function (p) { return { id: p.id, st: p.st, lv: lv(p) }; });
+  }
+  /* sorteia um rank pela tabela de chances e depois um pet daquele rank */
   var EGG = { F: 30, D: 30, C: 25, B: 12, A: 3 };
-  var REFUND = { F: 100, D: 200, C: 500, B: 1000, A: 2500, S: 6000, SS: 15000, SSS: 40000 };
   function hatch(odds) {
     var total = 0, k, rank;
     for (k in odds) total += odds[k];
@@ -3680,11 +4006,10 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     for (k in odds) { rank = k; if ((roll -= odds[k]) < 0) break; }
     var pool = Object.keys(species).filter(function (id) { return species[id].rank === rank; });
     var id = pool[Math.floor(Math.random() * pool.length)], p = species[id];
-    if (owns(id)) { G.state.gold += REFUND[rank]; return p.emoji + ' ' + p.name + ' (' + rank + ') repetido: +' + REFUND[rank] + ' de ouro'; }
-    G.state.petsOwned.push(id);
+    var had = count(id);
+    if (!give(id)) { G.state.gold += REFUND[rank]; return p.emoji + ' Mochila de pets cheia: ' + p.name + ' virou ' + REFUND[rank] + ' de ouro'; }
     if (G.sound) G.sound.play('pet');
-    if (G.state.squad.length < MAX) { G.state.squad.push(id); place(); }
-    return p.emoji + ' NOVO PET rank ' + rank + ': ' + p.name + '!';
+    return p.emoji + (had ? ' Mais um ' + p.name + ' (' + rank + ')! Agora você tem ' + (had + 1) + '.' : ' NOVO PET rank ' + rank + ': ' + p.name + '!');
   }
   function egg() {
     if (G.state.gold < 1500) return null;
@@ -3694,29 +4019,28 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
   function adopt(id) {
     var s = G.state;
-    if (!species[id] || !species[id].price || owns(id) || s.gold < species[id].price) return false;
-    s.gold -= species[id].price; s.petsOwned.push(id); G.save(); if (G.sound) G.sound.play('pet');
+    if (!species[id] || !species[id].price || s.gold < species[id].price || !give(id)) return false;
+    s.gold -= species[id].price; G.save(); if (G.sound) G.sound.play('pet');
     return true;
   }
   function place() {
     var s = G.state;
     if (!s) return;
-    var list = s.squad.filter(function (id, i) { return species[id] && owns(id) && s.squad.indexOf(id) === i; }).slice(0, MAX);
-    if (!list.length && species[s.pet] && owns(s.pet)) list = [s.pet];
-    s.squad = list;
+    list();
     bodies.length = 0;
-    list.forEach(function (id, i) {
-      bodies.push({ id: id, x: s.x + (i - 1) * 0.7, y: s.y + 0.5, timer: i * 0.4, healT: 0 });
+    s.squad.map(byU).filter(Boolean).slice(0, MAX).forEach(function (p, i) {
+      bodies.push({ u: p.u, id: p.id, st: p.st, x: s.x + (i - 1) * 0.7, y: s.y + 0.5, timer: i * 0.4 });
     });
   }
   /* posição de cada vaga em relação ao herói: [para trás, para o lado] */
   var SLOTS = [[0.8, 0.7], [0.8, -0.7], [1.5, 0]];
   function fight(body, slot, dt) {
-    var s = G.state, sp = species[body.id];
-    var target = null, best = sp.ranged ? 5 : 3.5;
+    var s = G.state, sp = species[body.id], me = byU(body.u);
+    if (!me) return;
+    var target = null, range = sp.ranged ? 5 : 3.5;
     G.combat.enemies.forEach(function (e) {
       var d = Math.hypot(e.x - s.x, e.y - s.y);
-      if (d < best) { best = d; target = e; }
+      if (d < range) { range = d; target = e; }
     });
     var back = SLOTS[slot][0], side = SLOTS[slot][1], f = s.facing;
     var gx = s.x - f.x * back + f.y * side, gy = s.y - f.y * back - f.x * side, stop = 0.15;
@@ -3727,7 +4051,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     body.timer -= dt;
     if (target && body.timer <= 0) {
       var tx = target.x - body.x, ty = target.y - body.y, td = Math.hypot(tx, ty) || 1;
-      var dmg = s.atk * sp.power * (1 + 0.06 * (level(body.id) - 1));
+      var dmg = s.atk * power(me) * (sp.cd / 1.2);
       var hit = false;
       if (sp.ranged && td < 5) {
         G.combat.projectiles.push({ x: body.x, y: body.y, vx: tx / td * 8, vy: ty / td * 8, left: 6, dmg: dmg, color: sp.ranged });
@@ -3739,26 +4063,31 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       }
       if (hit) { body.timer = sp.cd; if (sp.mana) s.mp = Math.min(s.maxMp, s.mp + sp.mana); }
     }
-    body.healT -= dt;
-    if (sp.heal && body.healT <= 0 && s.hp < s.maxHp) {
-      body.healT = 5;
-      s.hp = Math.min(s.maxHp, s.hp + Math.ceil(s.maxHp * sp.heal));
-      G.render.burst(s.x, s.y, '#7dff9a');
-    }
   }
   function update(dt) {
     bodies.forEach(function (b, i) { fight(b, i, dt); });
+    healT -= dt;
+    var s = G.state;
+    if (healT > 0 || s.hp >= s.maxHp) return;
+    /* a cura do squad é uma só, com limite, para três curadores não deixarem o herói imortal */
+    var frac = bodies.reduce(function (a, b) { return a + (species[b.id].heal || 0) * STAGE[b.st]; }, 0);
+    if (!frac) return;
+    healT = 5;
+    s.hp = Math.min(s.maxHp, s.hp + Math.ceil(s.maxHp * Math.min(0.1, frac)));
+    G.render.burst(s.x, s.y, '#7dff9a');
   }
   G.bus.on('kill', function (e) {
     var s = G.state;
-    s.squad.forEach(function (id) {
-      var before = level(id);
-      s.petXp[id] = (s.petXp[id] || 0) + e.xp;
-      if (level(id) > before) G.bus.emit('toast', species[id].name + ' subiu para o nível ' + level(id) + '!');
+    list();
+    s.squad.map(byU).filter(Boolean).forEach(function (p) {
+      var before = lv(p);
+      p.xp = (p.xp || 0) + e.xp;
+      if (lv(p) > before) G.bus.emit('toast', species[p.id].name + ' subiu para o nível ' + lv(p) + '!');
     });
     unlock();
   });
-  G.pets = { species: species, ranks: RANKS, color: COLOR, eggOdds: EGG, migrate: migrate, bodies: bodies, max: MAX, level: level, owns: owns, inSquad: inSquad, toggle: toggle, adopt: adopt, hatch: hatch, egg: egg, update: update, place: place, unlock: unlock };
+  G.pets = { species: species, ranks: RANKS, color: COLOR, eggOdds: EGG, migrate: migrate, bodies: bodies, max: MAX, box: BOX, level: level, lv: lv, list: list, byU: byU, best: best, count: count, owns: owns,
+    stars: stars, power: power, give: give, take: take, release: release, evoInfo: evoInfo, evolve: evolve, inSquad: inSquad, toggle: toggle, squad: squad, adopt: adopt, hatch: hatch, egg: egg, update: update, place: place, unlock: unlock };
 })();
 
 </script>
@@ -5280,37 +5609,6 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     c.scrollTop = top;
   }
 
-  function petsPanel(c) {
-    var P = G.pets, top = c.scrollTop;
-    c.textContent = '';
-    var mine = G.state.petsOwned.length, all = Object.keys(P.species);
-    var head = el('div', 'card gold', null, c);
-    el('h3', null, '🐾 Coleção: ' + mine + ' de ' + all.length, head);
-    el('i', null, null, el('div', 'prog', null, head)).style.width = (mine / all.length * 100) + '%';
-    el('p', null, 'Squad: ' + G.state.squad.length + '/' + P.max + '. Quanto maior o rank, mais forte.', head);
-    var scale = el('div', 'row', null, head);
-    P.ranks.forEach(function (r) { el('span', 'rank', r, scale).style.background = P.color[r]; });
-    var grid = el('div', 'grid shopgrid', null, c);
-    all.sort(function (a, b) { return (P.inSquad(b) - P.inSquad(a)) || (P.owns(b) - P.owns(a)) || P.ranks.indexOf(P.species[b].rank) - P.ranks.indexOf(P.species[a].rank); });
-    all.forEach(function (id) {
-      var p = P.species[id], has = P.owns(id), on = P.inSquad(id);
-      var card = el('div', 'card product pet' + (has ? '' : ' locked') + (on ? ' on' : ''), null, grid);
-      card.style.borderColor = P.color[p.rank];
-      el('div', 'big-emoji', p.emoji, card);
-      el('h3', null, p.name, card);
-      el('span', 'rank', 'Rank ' + p.rank, card).style.background = P.color[p.rank];
-      el('p', null, p.desc, card);
-      var b;
-      if (has) {
-        el('p', 'hint', 'Nível ' + P.level(id), card);
-        b = btn(on ? 'Tirar do squad' : 'Usar', function () { P.toggle(id); petsPanel(c); }, card);
-        b.disabled = on ? G.state.squad.length === 1 : G.state.squad.length >= P.max;
-      } else if (p.price) btn('Ver na loja', function () { G.shop.open('pets'); }, card);
-      else el('p', 'hint', '🔒 ' + (p.how || (p.rank.charAt(0) === 'S' ? 'Baú lendário' : p.rank === 'B' ? 'Baú raro ou ovo' : 'Baú raro, lendário ou ovo')), card);
-    });
-    c.scrollTop = top;
-  }
-
   /* ---------- criação do personagem ---------- */
   function creator(done, name) {
     var s = G.state, h = s.hero;
@@ -5350,7 +5648,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     (function loop() { raf = requestAnimationFrame(loop); G.render.preview(h, pet); })();
     btn('Começar aventura ▶', function () {
       cancelAnimationFrame(raf);
-      if (!G.pets.owns(s.pet)) { if (!G.pets.owns(pet)) s.petsOwned.push(pet); s.pet = pet; }
+      if (!G.pets.owns(s.pet)) { if (!G.pets.owns(pet)) G.pets.give(pet); s.pet = G.pets.owns(pet) ? pet : s.pet; }
       scr.remove();
       app.classList.remove('creating');
       done();
@@ -5458,7 +5756,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     addPanel('jornada', '🎯 Jornada', G.journey.panel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
-    addPanel('pets', '🐾 Pets', petsPanel);
+    addPanel('pets', '🐾 Pets', function (c) { G.petPanel(c); });
     addPanel('poderes', '✨ Poderes', powers);
     addPanel('loja', '🛒 Loja', function (c) { G.shop.render(c); });
     addPanel('baus', '🎁 Baús', G.loot.panel);
@@ -5524,8 +5822,10 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function pets() {
     var s = G.state;
     Object.keys(G.pets.species).forEach(function (id) {
-      if (!G.pets.owns(id)) s.petsOwned.push(id);
-      s.petXp[id] = 60 * 19 * 19;
+      while (G.pets.count(id) < 4 && G.pets.give(id)) { /* cópias para evoluir */ }
+    });
+    G.pets.list().forEach(function (p) {
+      p.xp = 60 * 19 * 19;
     });
     done('Todos os pets no nível 20');
   }
@@ -5681,7 +5981,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     db('ranking/' + uid()).set(row).catch(function () { db('ranking/' + uid()).set(Object.assign({}, row, { level: Math.min(30, row.level) })).catch(function () {}); });
     if (clanId) db('members/' + clanId + '/' + uid()).set({ name: s.name, level: s.level }).catch(function () {});
   }
-  G.online = { publish: publish };
+  G.online = { publish: publish, gate: function (c) { return gate(c); }, chatBox: function (c, p) { chatBox(c, p); } };
   G.cloud.onUser(function () { if (!net.online) connect(); });
 
   /* ---------- telas ---------- */
@@ -5796,6 +6096,100 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     G.ui.addPanel('cla', '🛡️ Clãs', clanPanel);
     G.ui.addPanel('rank', '🏆 Ranking', rankPanel);
     G.bus.on('levelup', function () { net.update(); publish(); });
+  };
+})();
+
+</script>
+<script>
+/* petui.js: tela dos pets (mochila, evolução e coleção) */
+(function () {
+  'use strict';
+  var G = window.G;
+  var tab = 'meus', armed = '';
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function btn(text, fn, parent, off) { var b = el('button', 'btn', text, parent); b.type = 'button'; b.disabled = !!off; b.onclick = fn; return b; }
+  /* troca o ícone do cartão pelo desenho 3D do pet */
+  G.petPicture = function (box, id, st) {
+    var src = G.render.portrait(id, st || 1);
+    if (!src) return;
+    box.textContent = '';
+    var img = el('img', 'petpic', null, box);
+    img.src = src; img.alt = G.pets.species[id].name;
+  };
+  function card(grid, id, st, cls) {
+    var P = G.pets, sp = P.species[id];
+    var c = el('div', 'card product pet' + (cls || ''), null, grid);
+    c.style.borderColor = P.color[sp.rank];
+    G.petPicture(el('div', 'big-emoji', sp.emoji, c), id, st);
+    el('h3', null, sp.name + P.stars(st), c);
+    el('span', 'rank', 'Rank ' + sp.rank, c).style.background = P.color[sp.rank];
+    return c;
+  }
+  function role(sp) { return (sp.ranged ? 'Ataca de longe' : 'Ataca de perto') + (sp.heal ? ' · cura' : '') + (sp.mana ? ' · dá MP' : ''); }
+  G.petCard = card;
+  G.petRole = role;
+
+  function mine(c, redraw) {
+    var P = G.pets;
+    var list = P.list().slice().sort(function (a, b) {
+      return (P.inSquad(b.u) - P.inSquad(a.u)) || P.ranks.indexOf(P.species[b.id].rank) - P.ranks.indexOf(P.species[a.id].rank) || (a.id < b.id ? -1 : a.id > b.id ? 1 : b.st - a.st || b.xp - a.xp);
+    });
+    el('p', 'hint', 'Para evoluir: junte cópias do mesmo pet, suba o nível dele e pague em ouro. Cópias fora do squad são usadas.', c);
+    var grid = el('div', 'grid shopgrid', null, c);
+    list.forEach(function (p) {
+      var sp = P.species[p.id], on = P.inSquad(p.u);
+      var k = card(grid, p.id, p.st, on ? ' on' : '');
+      el('p', 'hint', 'Nível ' + P.lv(p) + ' · força ' + Math.round(P.power(p) * 100), k);
+      el('p', null, role(sp), k);
+      btn(on ? 'Tirar do squad' : 'Usar', function () { P.toggle(p.u); redraw(); }, k, on ? G.state.squad.length === 1 : G.state.squad.length >= P.max);
+      var e = P.evoInfo(p.u);
+      if (e) {
+        el('p', 'hint', 'Evoluir: cópias ' + Math.min(e.have, e.need) + '/' + e.need + ' · nível ' + e.level + ' · ' + e.cost + ' 🪙', k);
+        btn('✨ Evoluir', function () { if (P.evolve(p.u)) redraw(); }, k, !e.ok).classList.add('buy');
+      } else el('p', 'hint', 'Evolução máxima', k);
+      if (!on && P.list().length > 1) {
+        btn('Vender no mercado', function () { G.market.sell(p.u); }, k);
+        btn(armed === p.u ? 'Toque de novo para soltar' : 'Soltar por ouro', function () {
+          if (armed !== p.u) { armed = p.u; redraw(); return; }
+          armed = '';
+          var g = P.release(p.u);
+          if (g) G.ui.toast('+' + g + ' de ouro');
+          redraw();
+        }, k);
+      }
+    });
+  }
+  function album(c) {
+    var P = G.pets, grid = el('div', 'grid shopgrid', null, c);
+    Object.keys(P.species).sort(function (a, b) { return P.ranks.indexOf(P.species[a].rank) - P.ranks.indexOf(P.species[b].rank); }).forEach(function (id) {
+      var sp = P.species[id], n = P.count(id), seen = G.state.petsOwned.indexOf(id) >= 0;
+      var k = card(grid, id, 1, seen ? '' : ' locked');
+      el('p', null, sp.desc, k);
+      el('p', 'hint', n ? 'Você tem ' + n : sp.price ? 'Vende na loja' : '🔒 ' + (sp.how || (sp.rank.charAt(0) === 'S' ? 'Baú lendário ou mercado' : 'Baús, ovo ou mercado')), k);
+    });
+  }
+  G.petPanel = function (c) {
+    var P = G.pets, top = c.scrollTop;
+    c.textContent = '';
+    function redraw() { G.petPanel(c); }
+    P.list();
+    var all = Object.keys(P.species).length, seen = G.state.petsOwned.length;
+    var head = el('div', 'card gold', null, c);
+    el('h3', null, '🐾 Coleção: ' + seen + ' de ' + all + ' · Mochila: ' + P.list().length + '/' + P.box, head);
+    el('i', null, null, el('div', 'prog', null, head)).style.width = (seen / all * 100) + '%';
+    el('p', null, 'Squad: ' + G.state.squad.length + '/' + P.max + '.', head);
+    var row = el('div', 'row', null, head);
+    [['meus', 'Meus pets'], ['album', 'Álbum']].forEach(function (t) { var b = btn(t[1], function () { tab = t[0]; redraw(); }, row); if (tab === t[0]) b.classList.add('buy'); });
+    btn('🛒 Mercado', function () { G.ui.openPanel('mercado'); }, row);
+    if (tab === 'album') album(c); else mine(c, redraw);
+    c.scrollTop = top;
   };
 })();
 
@@ -6040,8 +6434,285 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   setInterval(hud, 400);
 
   G.event = {
-    step: step, others: others, zones: function () { return inside() ? zones : []; }, start: start, stop: stop, notice: notice, join: join,
+    step: step, safeHero: safeHero, others: others, zones: function () { return inside() ? zones : []; }, start: start, stop: stop, notice: notice, join: join,
     info: function () { return ev && alive() ? { left: left(), hp: ev.hp, ends: ev.ends, players: Object.keys(players).length, local: !!ev.local } : null; }
+  };
+})();
+
+</script>
+<script>
+/* social.js: salas privadas (jogar junto com código) e mercado de pets */
+(function () {
+  'use strict';
+  var G = window.G;
+  var ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  var room = null, players = {}, ghosts = {}, ref = null, box = null, chatEl = null;
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function btn(text, fn, parent, off) { var b = el('button', 'btn', text, parent); b.type = 'button'; b.disabled = !!off; b.onclick = fn; return b; }
+  function toast(m) { G.ui.toast(m); }
+  function db(p) { return G.cloud.db.ref(p); }
+  function uid() { return G.cloud.user && G.cloud.user.uid; }
+  function clean(t, n) { return String(t == null ? '' : t).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+  function fail() { toast('O servidor recusou. Confira a internet e se as regras novas estão no Firebase.'); }
+  function where(id) { var a = G.data.lore.areas[id]; return (a && a.name) || 'outra região'; }
+
+  /* só aceita pets que existem, venham de onde vierem */
+  function safePets(list) {
+    if (typeof list === 'string') { try { list = JSON.parse(list); } catch (e) { return []; } }
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (p) { return p && Object.prototype.hasOwnProperty.call(G.pets.species, p.id); }).slice(0, 3)
+      .map(function (p) { return { id: p.id, st: Math.max(1, Math.min(3, Math.round(Number(p.st)) || 1)), lv: Math.max(1, Math.min(20, Math.round(Number(p.lv)) || 1)) }; });
+  }
+  function myLook() { return JSON.stringify(G.gear.look(Object.assign({ sword: true }, G.state.hero))).slice(0, 500); }
+
+  /* ---------- salas privadas ---------- */
+  function send() {
+    var s = G.state;
+    if (!room || !uid() || !s) return;
+    db('rooms/' + room + '/players/' + uid()).set({ name: clean(s.name, 20) || 'Herói', level: s.level, map: String(s.mapId).slice(0, 30), x: Math.round(s.x * 100) / 100, y: Math.round(s.y * 100) / 100,
+      t: firebase.database.ServerValue.TIMESTAMP, hero: myLook(), pets: JSON.stringify(G.pets.squad()).slice(0, 200) }).catch(function () {});
+  }
+  var offset = 0;
+  function enter(code) {
+    leave();
+    room = code; players = {}; ghosts = {};
+    db('.info/serverTimeOffset').once('value', function (s) { offset = s.val() || 0; });
+    var mine = db('rooms/' + code + '/players/' + uid());
+    mine.onDisconnect().remove();
+    ref = db('rooms/' + code + '/players');
+    var first = true;
+    ref.on('value', function (s) {
+      var v = s.val() || {}, names = Object.keys(players).join();
+      players = v;
+      if (first || Object.keys(v).join() !== names) { first = false; redraw(); }
+    }, function () { fail(); leave(); redraw(); });
+    send();
+  }
+  function leave() {
+    if (ref) { ref.off(); ref = null; }
+    if (room && uid()) db('rooms/' + room + '/players/' + uid()).remove().catch(function () {});
+    room = null; players = {}; ghosts = {};
+  }
+  function fresh(p) { return p && Date.now() + offset - p.t < 15000; }
+  /* amigos na mesma região, com posição suavizada */
+  function others() {
+    var s = G.state;
+    if (!room || !s) return [];
+    var list = [];
+    Object.keys(players).forEach(function (k) {
+      var p = players[k];
+      if (k === uid() || !fresh(p) || p.map !== s.mapId || !isFinite(p.x) || !isFinite(p.y)) return;
+      var g = ghosts[k] = ghosts[k] || { x: p.x, y: p.y, w: 0, yaw: 0 };
+      var dx = p.x - g.x, dy = p.y - g.y;
+      if (Math.hypot(dx, dy) > 6) { g.x = p.x; g.y = p.y; }
+      else { g.x += dx * 0.09; g.y += dy * 0.09; }
+      if (Math.hypot(dx, dy) > 0.12) { g.yaw = Math.atan2(dx, dy); g.w += 0.2; } else g.w *= 0.8;
+      if (g.json !== p.hero) { g.json = p.hero; g.hero = G.event.safeHero(p.hero); }
+      if (g.pj !== p.pets) { g.pj = p.pets; g.pets = safePets(p.pets); }
+      g.name = clean(p.name, 20);
+      if (g.hero) list.push(g);
+    });
+    return list.slice(0, 8);
+  }
+  function redraw() { if (box && box.isConnected) roomPanel(box); }
+  function roomPanel(c) {
+    box = c;
+    c.textContent = '';
+    if (!G.online.gate(c)) return;
+    if (!room) {
+      var a = el('div', 'card gold', null, c);
+      el('h3', null, '🏠 Criar sala privada', a);
+      el('p', null, 'Você recebe um código. Só quem tiver o código entra.', a);
+      btn('Criar sala', function () {
+        var code = '';
+        for (var i = 0; i < 6; i++) code += ABC.charAt(Math.floor(Math.random() * ABC.length));
+        enter(code); redraw();
+      }, a).classList.add('buy');
+      var b = el('div', 'card', null, c);
+      el('h3', null, '🔑 Entrar com um código', b);
+      var input = el('input', null, null, b);
+      input.maxLength = 6; input.placeholder = 'Código de 6 letras'; input.autocapitalize = 'characters'; input.autocomplete = 'off';
+      btn('Entrar', function () {
+        var code = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== 6) return toast('O código tem 6 letras ou números.');
+        db('rooms/' + code + '/players').get().then(function (s) {
+          var v = s.val() || {};
+          if (!Object.keys(v).length) return toast('Não achei ninguém nessa sala. Confira o código.');
+          if (Object.keys(v).length >= 6) return toast('A sala está cheia.');
+          enter(code); redraw();
+        }, fail);
+      }, b);
+      return;
+    }
+    var head = el('div', 'card gold', null, c);
+    el('h3', null, '🏠 Sua sala', head);
+    el('div', 'roomcode', room, head);
+    el('p', null, 'Passe esse código para os amigos. Quem estiver na mesma região aparece no jogo com os pets. Cada amigo perto dá +10% de XP (até +30%).', head);
+    var row = el('div', 'row center', null, head);
+    btn('Copiar código', function () { if (navigator.clipboard) navigator.clipboard.writeText(room).then(function () { toast('Código copiado.'); }, function () {}); }, row);
+    btn('Sair da sala', function () { leave(); redraw(); }, row);
+    var who = el('div', 'card', null, c);
+    el('h3', null, 'Na sala', who);
+    fill(el('div', 'wholist', null, who));
+    el('h2', null, 'Chat da sala', c);
+    G.online.chatBox(c, 'rooms/' + room + '/chat');
+  }
+  function fill(who) {
+    who.textContent = '';
+    Object.keys(players).forEach(function (k) {
+      var p = players[k];
+      if (k !== uid() && !fresh(p)) return;
+      var line = el('div', 'line', null, who);
+      el('span', null, (k === uid() ? 'Você' : clean(p.name, 20)) + ' · nível ' + Number(p.level || 1) + ' · ' + where(p.map), line);
+      if (k !== uid()) btn('⚔️ Duelar', function () { if (G.arena._.desafiar(k)) G.ui.openPanel('arena'); else toast('Não deu para desafiar agora.'); }, line);
+    });
+  }
+  var killXp = false;
+  G.bus.on('kill', function (e) {
+    var s = G.state;
+    if (killXp || !room || !e.xp) return;
+    var near = others().length;
+    if (!near) return;
+    killXp = true;
+    G.prog.addXp(Math.round(e.xp * 0.1 * Math.min(3, near)));
+    killXp = false;
+  });
+  setInterval(send, 700);
+  setInterval(function () {
+    var s = G.state, list = box && box.isConnected && room && box.querySelector('.wholist');
+    if (list && s) fill(list);
+  }, 3000);
+
+  /* ---------- mercado de pets ---------- */
+  var mbox = null, selling = null, MAXADS = 5;
+  function listing(id, v) {
+    if (!v || !Object.prototype.hasOwnProperty.call(G.pets.species, v.pet)) return null;
+    var price = Math.round(Number(v.price));
+    if (!(price >= 50 && price <= 1000000)) return null;
+    var xp = Math.max(0, Math.min(100000, Number(v.xp) || 0));
+    return { id: id, pet: v.pet, st: Math.max(1, Math.min(3, Math.round(Number(v.st)) || 1)), xp: xp, price: price, seller: v.seller, name: clean(v.sellerName, 20), buyer: v.buyer || '', ts: v.ts || 0 };
+  }
+  function rows(snap) { var out = []; snap.forEach(function (s) { var l = listing(s.key, s.val()); if (l) out.push(l); }); return out; }
+  function redrawMarket() { if (mbox && mbox.isConnected) marketPanel(mbox); }
+  /* a vaga de comprador só pode ser ocupada uma vez: é isso que impede vender o mesmo pet duas vezes */
+  function claim(id) { return db('market/' + id + '/buyer').set(uid()); }
+  function publish(u, price) {
+    var P = G.pets, p = P.byU(u);
+    if (!p) return;
+    price = Math.round(Number(price));
+    if (!(price >= 50 && price <= 1000000)) return toast('O preço vai de 50 a 1.000.000 de ouro.');
+    db('market').orderByChild('seller').equalTo(uid()).get().then(function (snap) {
+      if (rows(snap).length >= MAXADS) return toast('Você já tem ' + MAXADS + ' anúncios.');
+      var taken = P.take(u);
+      if (!taken) return toast('Você precisa ficar com pelo menos um pet.');
+      G.save();
+      selling = null;
+      db('market').push({ seller: uid(), sellerName: clean(G.state.name, 20) || 'Herói', pet: taken.id, st: taken.st, xp: Math.round(taken.xp), price: price, ts: firebase.database.ServerValue.TIMESTAMP })
+        .then(function () { toast('Anúncio publicado!'); redrawMarket(); }, function () { P.give(taken.id, taken.xp, taken.st); G.save(); fail(); redrawMarket(); });
+    }, fail);
+  }
+  function buy(l) {
+    var s = G.state;
+    if (s.gold < l.price) return toast('Ouro insuficiente.');
+    if (G.pets.list().length >= G.pets.box) return toast('Sua mochila de pets está cheia.');
+    claim(l.id).then(function () {
+      s.gold -= l.price;
+      G.pets.give(l.pet, l.xp, l.st);
+      G.save();
+      G.sound.play('coin');
+      toast('Você comprou ' + G.pets.species[l.pet].name + '!');
+      redrawMarket();
+    }, function () { toast('Alguém comprou antes ou o anúncio saiu.'); redrawMarket(); });
+  }
+  function cancel(l) {
+    if (G.pets.list().length >= G.pets.box) return toast('Sua mochila de pets está cheia.');
+    claim(l.id).then(function () { return db('market/' + l.id).remove(); }).then(function () {
+      G.pets.give(l.pet, l.xp, l.st); G.save(); toast('Anúncio retirado.'); redrawMarket();
+    }, function () { toast('Não deu: talvez o pet já tenha sido vendido.'); redrawMarket(); });
+  }
+  function collect(l) {
+    db('market/' + l.id).remove().then(function () {
+      /* quem retirou o próprio anúncio e ficou sem internet no meio recebe o pet de volta */
+      if (l.buyer === uid()) G.pets.give(l.pet, l.xp, l.st);
+      else G.state.gold += l.price;
+      G.save(); G.sound.play('coin'); redrawMarket();
+    }, function () { redrawMarket(); });
+  }
+  var view = 'comprar';
+  function marketPanel(c) {
+    mbox = c;
+    var top = c.scrollTop;
+    c.textContent = '';
+    if (!G.online.gate(c)) return;
+    var head = el('div', 'card gold', null, c);
+    el('h3', null, '🛒 Mercado de pets', head);
+    el('p', null, 'Seu ouro: ' + G.state.gold + ' 🪙', head);
+    var row = el('div', 'row', null, head);
+    [['comprar', 'Comprar'], ['meus', 'Meus anúncios'], ['vender', 'Vender']].forEach(function (t) {
+      var b = btn(t[1], function () { view = t[0]; selling = null; redrawMarket(); }, row); if (view === t[0]) b.classList.add('buy');
+    });
+    if (view === 'vender') return sellView(c);
+    var wait = el('div', 'card', 'Carregando…', c);
+    var q = view === 'meus' ? db('market').orderByChild('seller').equalTo(uid()) : db('market').orderByChild('ts').limitToLast(100);
+    var mode = view;
+    q.get().then(function (snap) {
+      if (!wait.isConnected || mode !== view) return;
+      var list = rows(snap).reverse();
+      if (mode === 'comprar') list = list.filter(function (l) { return !l.buyer && l.seller !== uid(); });
+      wait.remove();
+      if (!list.length) el('div', 'card', mode === 'meus' ? 'Você não tem anúncios.' : 'Nenhum pet à venda agora.', c);
+      var grid = el('div', 'grid shopgrid', null, c);
+      list.forEach(function (l) {
+        var k = G.petCard(grid, l.pet, l.st);
+        el('p', 'hint', 'Nível ' + G.pets.lv(l) + ' · ' + G.petRole(G.pets.species[l.pet]), k);
+        el('p', null, l.price + ' 🪙', k);
+        if (mode === 'comprar') {
+          el('p', 'hint', 'Vendedor: ' + l.name, k);
+          btn('Comprar', function () { this.disabled = true; buy(l); }, k, G.state.gold < l.price).classList.add('buy');
+        } else if (l.buyer && l.buyer !== uid()) btn('Vendido! Receber ouro', function () { this.disabled = true; collect(l); }, k).classList.add('buy');
+        else btn('Retirar anúncio', function () { this.disabled = true; if (l.buyer === uid()) collect(l); else cancel(l); }, k);
+      });
+      c.scrollTop = top;
+    }, function () { wait.textContent = 'Não foi possível abrir o mercado. Confira se as regras novas estão no Firebase.'; });
+  }
+  function sellView(c) {
+    var P = G.pets;
+    if (selling && P.byU(selling)) {
+      var p = P.byU(selling), a = el('div', 'card gold', null, c);
+      el('h3', null, 'Vender ' + P.species[p.id].name + P.stars(p.st) + ' (nível ' + P.lv(p) + ')', a);
+      var input = el('input', null, null, a);
+      input.type = 'number'; input.inputMode = 'numeric'; input.min = 50; input.max = 1000000; input.placeholder = 'Preço em ouro';
+      var r = el('div', 'row', null, a);
+      btn('Anunciar', function () { this.disabled = true; publish(p.u, input.value); var b = this; setTimeout(function () { b.disabled = false; }, 1500); }, r).classList.add('buy');
+      btn('Cancelar', function () { selling = null; redrawMarket(); }, r);
+      return;
+    }
+    el('p', 'hint', 'Escolha um pet que não está no squad.', c);
+    var grid = el('div', 'grid shopgrid', null, c), n = 0;
+    P.list().forEach(function (p) {
+      if (P.inSquad(p.u) || P.list().length <= 1) return;
+      n++;
+      var k = G.petCard(grid, p.id, p.st);
+      el('p', 'hint', 'Nível ' + P.lv(p), k);
+      btn('Vender', function () { selling = p.u; redrawMarket(); }, k);
+    });
+    if (!n) el('div', 'card', 'Todos os seus pets estão no squad. Consiga mais um para vender.', c);
+  }
+
+  G.rooms = { others: others, safePets: safePets, code: function () { return room; }, leave: leave };
+  G.market = { sell: function (u) { view = 'vender'; selling = u; G.ui.openPanel('mercado'); }, _: { publish: publish, buy: buy, cancel: cancel, collect: collect } };
+  G.social = {
+    init: function () {
+      G.ui.addPanel('sala', '🏠 Sala', roomPanel);
+      G.ui.addPanel('mercado', '🛒 Mercado', marketPanel);
+    }
   };
 })();
 
@@ -6518,9 +7189,20 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function nomeSeguro(n) { return (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 20) : 'Herói'; }
   function idSeguro(s) { return typeof s === 'string' && s.length > 0 && s.length <= 100; }
 
+  /* aparência e pets de cada lutador, sempre filtrados (vêm de outro aparelho) */
+  function visual(s) {
+    var meu = s === G.state, look = s.look || (meu && G.gear.look(Object.assign({ sword: true }, s.hero)));
+    return {
+      look: G.event.safeHero(JSON.stringify(look || {})),
+      pets: meu ? G.pets.squad() : G.rooms.safePets(s.pets)
+    };
+  }
   function stats(s) {
     s = s || {};
+    var v = visual(s);
     return {
+      look: v.look,
+      pets: v.pets,
       name: nomeSeguro(s.name),
       level: num(s.level, 1, 100, 1),
       maxHp: num(s.maxHp, 50, 100000, 100),
@@ -6567,6 +7249,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       f.hp += cura; f.pocoes--;
       txt = f.s.name + ' bebeu uma poção: +' + cura + ' HP';
     }
+    d.hit = { who: i, a: a, t: agora(), valor: a === 'atk' || a === 'pow' ? '-' + dano + (critico ? '!' : '') : a === 'pot' ? '+' + cura : '🛡️' };
     d.log.unshift(txt);
     d.log.length = Math.min(d.log.length, 6);
     d.n++;
@@ -6758,7 +7441,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function treinar() {
     if (!G.state || (duelo && !duelo.fim) || enviado || recebido) return false;
     var eu = stats(G.state);
-    var bot = stats({ name: 'Campeão', level: eu.level, maxHp: eu.maxHp * 0.95, maxMp: eu.maxMp, atk: eu.atk * 0.9, def: eu.def * 0.9 });
+    var bot = stats({ look: { body: 'm', outfit: 1, style: 4, skin: '#a5673f', cloth: '#8a2030', hair: '#17120f', wpn: { id: 'machado', kind: 'axe', color: '#ffd23f' } }, pets: [{ id: 'cerbero', st: 2 }, { id: 'grifo', st: 1 }], name: 'Campeão', level: eu.level, maxHp: eu.maxHp * 0.95, maxMp: eu.maxMp, atk: eu.atk * 0.9, def: eu.def * 0.9 });
     iniciar('treino', 'bot', [eu, bot], 0, Math.floor(Math.random() * 4294967296) >>> 0, true);
     desenhar();
     return true;
@@ -6836,15 +7519,54 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var ps = (G.net && G.net.peers) || [];
     return [!!(G.net && G.net.online), ps.map(function (p) { return p.id + ':' + p.name + ':' + p.level; }).join()].join('|');
   }
+  /* a cena 3D do duelo: um quadro só, reaproveitado, animado enquanto o painel estiver aberto */
+  var tela = null, animando = false;
+  var DURACAO = { atk: 750, pow: 1100, def: 700, pot: 900 };
+  function cena() {
+    if (!tela) { tela = el('canvas', 'arenacena'); tela.width = 640; tela.height = 420; }
+    if (!animando) { animando = true; setTimeout(function () { requestAnimationFrame(quadro); }, 0); }
+    return tela;
+  }
+  function quadro() {
+    if (!tela || !tela.isConnected) { animando = false; return; }
+    requestAnimationFrame(quadro);
+    if (!G.state) return;
+    var d = duelo, lados, golpe = null;
+    if (d) {
+      var ordem = [d.eu, 1 - d.eu];
+      if (d.hit) {
+        var k = (agora() - d.hit.t) / DURACAO[d.hit.a];
+        if (k < 1) golpe = { who: ordem.indexOf(d.hit.who), a: d.hit.a, k: k };
+      }
+      lados = ordem.map(function (i) { var f = d.l[i]; return { look: f.s.look, pets: f.s.pets, hp: f.hp, guard: f.guarda }; });
+    } else {
+      var eu = visual(G.state);
+      lados = [{ look: eu.look, pets: eu.pets, hp: 1 }];
+      lados.push({ look: G.event.safeHero('{"outfit":1,"skin":"#a5673f","cloth":"#8a2030","hair":"#17120f","style":4}'), pets: [{ id: 'cerbero', st: 2 }], hp: 1 });
+    }
+    G.render.arenaScene(tela, { l: lados, hit: golpe, over: !!(d && d.fim && !golpe) });
+    if (d && d.hit) {
+      var p = (agora() - d.hit.t) / 1300;
+      if (p > 0.25 && p < 1) {
+        var g = tela.getContext('2d');
+        var alvo = d.hit.a === 'atk' || d.hit.a === 'pow' ? 1 - d.hit.who : d.hit.who;
+        var x = alvo === d.eu ? tela.width * 0.25 : tela.width * 0.75, y = tela.height * 0.38 - p * 60;
+        g.font = '900 ' + (d.hit.a === 'pow' ? 56 : 44) + 'px system-ui, sans-serif';
+        g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = '#1a0c2e';
+        g.fillStyle = d.hit.a === 'pot' ? '#7dff9a' : d.hit.a === 'def' ? '#bdf3ff' : d.hit.a === 'pow' ? '#ffd23f' : '#ffffff';
+        g.strokeText(d.hit.valor, x, y); g.fillText(d.hit.valor, x, y);
+      }
+    }
+  }
   function desenhar() {
     if (!caixa) return;
     relogio = null;
     assinatura = sig();
     caixa.textContent = '';
     if (recebido) {
-      var c = el('div', 'card', undefined, caixa);
-      el('div', '', '⚔️ ' + recebido.stats.name + ' (nível ' + recebido.stats.level + ') desafiou você!', c);
-      var r = el('div', 'row', undefined, c);
+      var c = el('div', 'card gold', undefined, caixa);
+      el('h3', '', '⚔️ ' + recebido.stats.name + ' (nível ' + recebido.stats.level + ') desafiou você!', c);
+      var r = el('div', 'row center', undefined, c);
       botao(r, 'Aceitar', aceitar);
       botao(r, 'Recusar', function () { recusar(); });
     }
@@ -6852,13 +7574,16 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   }
   function desenharSaguao() {
     var st = G.state || {};
-    el('div', 'card', '🏆 Vitórias: ' + (st.wins || 0) + ' · Derrotas: ' + (st.losses || 0), caixa);
-    var c = el('div', 'card', undefined, caixa);
-    el('div', '', 'Treine sem conexão contra o Campeão.', c);
-    botao(c, '🤖 Treino contra o Campeão', treinar, !!enviado);
+    var palco = el('div', 'arenapalco', undefined, caixa);
+    palco.appendChild(cena());
+    el('div', 'arenaplacar', '🏆 ' + (st.wins || 0) + ' vitórias · ' + (st.losses || 0) + ' derrotas', palco);
+    var c = el('div', 'card gold', undefined, caixa);
+    el('h3', '', 'Treino', c);
+    el('div', '', 'Lute contra o Campeão, sem precisar de internet.', c);
+    botao(c, '🤖 Treino contra o Campeão', treinar, !!enviado).classList.add('buy');
     var o = el('div', 'card', undefined, caixa);
-    el('div', '', 'Duelo online', o);
-    if (!G.net || !G.net.online) { el('div', '', 'Online indisponível aqui.', o); return; }
+    el('h3', '', 'Duelo online', o);
+    if (!G.net || !G.net.online) { el('div', '', 'Entre com o Google na tela inicial para duelar com outras pessoas.', o); return; }
     if (enviado) {
       el('div', '', 'Aguardando resposta de ' + enviado.nome + '…', o);
       botao(o, 'Cancelar', cancelar);
@@ -6867,42 +7592,52 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var outros = (G.net.peers || []).filter(function (p) { return !p.isMe && p.id !== G.net.myId; });
     if (!outros.length) el('div', '', 'Ninguém mais está online agora.', o);
     outros.forEach(function (p) {
-      var r = el('div', 'row', undefined, o);
+      var r = el('div', 'line', undefined, o);
       el('span', '', nomeSeguro(p.name) + ' · nível ' + num(p.level, 1, 100, 1), r);
       botao(r, 'Desafiar', function () { desafiar(p.id); });
     });
   }
+  function barra(pai, i) {
+    var d = duelo, f = d.l[i], eu = i === d.eu;
+    var c = el('div', 'arenavida' + (eu ? ' eu' : ''), undefined, pai);
+    el('b', '', (eu ? '' : (d.bot ? '🤖 ' : '')) + f.s.name + ' · ' + f.s.level, c);
+    var hp = el('div', 'vida', undefined, c);
+    el('i', '', undefined, hp).style.width = Math.round(100 * f.hp / f.s.maxHp) + '%';
+    el('span', '', f.hp + ' / ' + f.s.maxHp, hp);
+    var mp = el('div', 'vida mana', undefined, c);
+    el('i', '', undefined, mp).style.width = (f.s.maxMp ? Math.round(100 * f.mp / f.s.maxMp) : 0) + '%';
+    el('small', '', '🧪 ' + f.pocoes + (f.guarda ? ' · 🛡️' : ''), c);
+  }
   function desenharDuelo() {
     var d = duelo;
-    [1 - d.eu, d.eu].forEach(function (i) {
-      var f = d.l[i], c = el('div', 'card', undefined, caixa);
-      el('div', '', (i === d.eu ? '🧝 Você: ' : (d.bot ? '🤖 ' : '⚔️ ')) + f.s.name + ' · nível ' + f.s.level + (f.guarda ? ' 🛡️' : ''), c);
-      var barra = el('div', '', undefined, c);
-      barra.style.cssText = 'height:10px;background:#333;border-radius:5px;overflow:hidden;margin:4px 0';
-      var cheio = el('div', '', undefined, barra);
-      cheio.style.cssText = 'height:100%;background:#e0525b;width:' + Math.round(100 * f.hp / f.s.maxHp) + '%';
-      el('div', '', 'HP ' + f.hp + '/' + f.s.maxHp + ' · MP ' + f.mp + '/' + f.s.maxMp + ' · Poções ' + f.pocoes, c);
-    });
-    var c = el('div', 'card', undefined, caixa);
+    var topo = el('div', 'arenatopo', undefined, caixa);
+    barra(topo, d.eu);
+    el('div', 'vs', 'VS', topo);
+    barra(topo, 1 - d.eu);
+    var palco = el('div', 'arenapalco', undefined, caixa);
+    palco.appendChild(cena());
+    if (d.log.length) el('div', 'arenaplacar', d.log[0], palco);
+    var c = el('div', 'card' + (d.fim ? ' gold' : ''), undefined, caixa);
     if (d.fim) {
-      el('div', '', (d.fim.venceu ? '🏆 Você venceu! ' : '💀 Você perdeu. ') + d.fim.motivo, c);
+      el('h3', '', d.fim.venceu ? '🏆 Você venceu!' : '💀 Você perdeu', c);
+      el('div', '', d.fim.motivo, c);
       el('div', '', d.fim.premio, c);
-      botao(c, 'Voltar', function () { duelo = null; desenhar(); });
+      botao(c, 'Voltar', function () { duelo = null; desenhar(); }).classList.add('buy');
     } else {
       var minha = d.vez === d.eu, eu = d.l[d.eu];
-      var topo = el('div', 'row', undefined, c);
-      el('strong', '', minha ? 'Sua vez!' : 'Vez do oponente…', topo);
-      relogio = el('span', '', contagem(), topo);
-      var r = el('div', 'row', undefined, c);
-      r.style.flexWrap = 'wrap';
+      var linha = el('div', 'row', undefined, c);
+      el('strong', '', minha ? 'Sua vez!' : 'Vez do oponente…', linha);
+      relogio = el('span', '', contagem(), linha);
+      var r = el('div', 'arenaacoes', undefined, c);
       [['atk', '⚔️ Atacar'], ['pow', '✨ Poder (' + custo(eu) + ' MP)'], ['def', '🛡️ Defender'], ['pot', '🧪 Poção (' + eu.pocoes + ')']].forEach(function (a) {
-        botao(r, a[1], function () { agir(a[0]); }, !minha || !pode(eu, a[0]));
+        botao(r, a[1], function () { agir(a[0]); }, !minha || !pode(eu, a[0])).classList.add(a[0]);
       });
-      botao(r, '🏳️ Desistir', desistir);
+      botao(c, '🏳️ Desistir', desistir);
     }
-    var l = el('div', 'card', undefined, caixa);
-    if (!d.log.length) el('div', '', 'O duelo começou!', l);
-    d.log.forEach(function (t) { el('div', '', t, l); });
+    if (d.log.length > 1) {
+      var l = el('div', 'card', undefined, caixa);
+      d.log.slice(1).forEach(function (x) { el('div', '', x, l); });
+    }
   }
 
   var iniciado = false;
@@ -6994,6 +7729,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     run('shop', 'init');
     run('online', 'init');
     run('arena', 'init');
+    run('social', 'init');
     run('ui', 'showTitle');
   }
 

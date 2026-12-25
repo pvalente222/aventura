@@ -237,7 +237,7 @@
   setInterval(hud, 400);
 
   G.event = {
-    step: step, others: others, zones: function () { return inside() ? zones : []; }, start: start, stop: stop, notice: notice, join: join,
+    step: step, safeHero: safeHero, others: others, zones: function () { return inside() ? zones : []; }, start: start, stop: stop, notice: notice, join: join,
     info: function () { return ev && alive() ? { left: left(), hp: ev.hp, ends: ev.ends, players: Object.keys(players).length, local: !!ev.local } : null; }
   };
 })();

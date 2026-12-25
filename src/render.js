@@ -647,6 +647,100 @@
       for (var i = -2; i <= 2; i++) seg(h, [i * 0.1, -0.1, -0.45], [i * 0.34, -0.3, -1.35], 0.24, i % 2 ? '#c9a878' : '#5a3a24', null, 'cone');
       if (!freed) for (var z = 0; z < 4; z++) { var a = t * 1.7 + z * 1.57, px = Math.sin(a) * 1.9, pz = Math.cos(a) * 1.5; if (Math.sin(t * 9 + z * 2) > 0.2) { var yy = 1.6; for (var q = 0; q < 3; q++) seg(b, [px + (q % 2) * 0.2, yy - q * 0.45, pz], [px + ((q + 1) % 2) * 0.2, yy - (q + 1) * 0.45, pz], 0.07, '#fff27a', { e: 1 }); } }
     },
+    pet_gotinha: function (b, t) {
+      var h = J(b, 0, 0.42 + Math.abs(Math.sin(t * 3)) * 0.12, 0);
+      P(h, 'ball', 0, 0, 0, 0.46, 0.44, 0.44, '#5ac8ff', { a: 0.85, e: 0.35 }); P(h, 'cone', 0, 0.29, 0, 0.26, 0.28, 0.26, '#5ac8ff', { a: 0.85, e: 0.35 });
+      P(h, 'ball', -0.1, 0.08, 0.17, 0.09, 0.12, 0.06, '#ffffff', { e: 1 }); eyes(h, 0.09, 0, 0.21, 0.065, '#0a2a50');
+    },
+    pet_pedrinho: function (b, t, w) {
+      var s = Math.sin(w) * 0.5;
+      [-1, 1].forEach(function (k) { P(J(b, k * 0.14, 0.14, 0, k * s), 'rock', 0, -0.06, 0.02, 0.18, 0.14, 0.2, '#6d687c'); P(J(b, k * 0.3, 0.42, 0, -k * s), 'rock', 0, -0.08, 0, 0.14, 0.24, 0.14, '#6d687c'); });
+      P(b, 'rock', 0, 0.42, 0, 0.56, 0.52, 0.48, '#9a94ab'); P(b, 'rock', 0.1, 0.72, -0.04, 0.2, 0.14, 0.2, '#57b060'); eyes(b, 0.1, 0.48, 0.23, 0.075, '#20182a');
+    },
+    pet_sapinho: function (b, t) {
+      var y = Math.abs(Math.sin(t * 3.4)) * 0.16, h = J(b, 0, y, 0);
+      P(h, 'ball', 0, 0.3, 0, 0.56, 0.4, 0.5, '#52c060'); P(h, 'ball', 0, 0.24, 0.08, 0.44, 0.28, 0.4, '#e8f0a8');
+      [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.14, 0.54, 0.14, 0.2, 0.2, 0.2, '#52c060'); P(h, 'ball', k * 0.14, 0.56, 0.23, 0.09, 0.1, 0.06, '#181020'); P(h, 'ball', k * 0.3, 0.12, -0.06, 0.2, 0.14, 0.34, '#2f8a44'); });
+      P(h, 'box', 0, 0.33, 0.255, 0.24, 0.03, 0.02, '#1f4a28');
+    },
+    pet_coruja: function (b, t) {
+      var h = J(b, 0, 0.62 + Math.sin(t * 3) * 0.08, 0), f = Math.sin(t * 7) * 0.4;
+      P(h, 'ball', 0, 0, 0, 0.46, 0.56, 0.42, '#8a5a3a'); P(h, 'ball', 0, -0.06, 0.1, 0.32, 0.36, 0.26, '#f0dcb0');
+      [-1, 1].forEach(function (k) { wing(h, k, [k * 0.2, 0.05, -0.04], f, 0.5, '#6d4428', '#8a5a3a', ['#c9a070', '#6d4428']); P(h, 'ball', k * 0.11, 0.13, 0.19, 0.19, 0.19, 0.08, '#ffffff'); P(h, 'ball', k * 0.11, 0.13, 0.235, 0.09, 0.09, 0.04, '#e08a10', { e: 0.6 }); P(h, 'cone', k * 0.16, 0.32, 0, 0.1, 0.18, 0.08, '#6d4428', { rz: -k * 0.5 }); });
+      P(h, 'cone', 0, 0.02, 0.25, 0.09, 0.12, 0.09, '#ffb02e', { rx: 2.2 });
+    },
+    pet_tartaruga: function (b, t, w) {
+      var s = Math.sin(w) * 0.4;
+      [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { P(J(b, k * 0.25, 0.2, j * 0.22, k * j * s), 'cyl', 0, -0.09, 0, 0.14, 0.2, 0.14, '#8ac06a'); }); });
+      P(b, 'ball', 0, 0.36, 0, 0.74, 0.44, 0.72, '#3f7a50'); P(b, 'ball', 0, 0.28, 0, 0.82, 0.16, 0.8, '#c9a85a');
+      [[0, 0.57, 0], [0.2, 0.52, 0.14], [-0.2, 0.52, -0.12], [0.12, 0.52, -0.2]].forEach(function (p) { P(b, 'rock', p[0], p[1], p[2], 0.2, 0.08, 0.2, '#63a86a'); });
+      P(b, 'ball', 0, 0.42, 0.46, 0.28, 0.26, 0.28, '#a8d888'); eyes(b, 0.075, 0.47, 0.57, 0.055, '#1a3018');
+    },
+    pet_escorpiao: function (b, t, w) {
+      P(b, 'ball', 0, 0.24, 0, 0.42, 0.22, 0.5, '#c8304a'); P(b, 'ball', 0, 0.28, 0.26, 0.3, 0.22, 0.26, '#e04a5a'); eyes(b, 0.07, 0.34, 0.37, 0.055, '#ffe94d', 1);
+      [-1, 1].forEach(function (k) {
+        [-1, 0, 1].forEach(function (j) { var y = Math.sin(w * 2 + j * 2 + k) * 0.05; seg(b, [k * 0.16, 0.24, j * 0.16], [k * 0.46, 0.04 + y, j * 0.24], 0.06, '#8a1c30'); });
+        seg(b, [k * 0.14, 0.24, 0.26], [k * 0.34, 0.3, 0.52], 0.09, '#c8304a'); P(b, 'ball', k * 0.34, 0.31, 0.6, 0.2, 0.14, 0.22, '#e04a5a');
+      });
+      var z = Math.sin(t * 3) * 0.05;
+      seg(b, [0, 0.28, -0.22], [0, 0.6, -0.44], 0.16, '#c8304a'); seg(b, [0, 0.6, -0.44], [0, 0.86 + z, -0.2], 0.12, '#c8304a'); seg(b, [0, 0.86 + z, -0.2], [0, 0.72 + z, 0.06], 0.1, '#ffb02e', { e: 0.6 }, 'cone');
+    },
+    pet_lobo: function (b, t, w) {
+      quadruped(b, '#c8dcf0', '#6a8ab8', w, 0.66);
+      P(b, 'ball', 0, 0.56, 0.24, 0.44, 0.4, 0.34, '#eef6ff');
+      [-1, 1].forEach(function (k) { P(b, 'cone', k * 0.09, 0.66, 0.6, 0.05, 0.11, 0.05, '#ffffff', { rx: 3.14 }); });
+      seg(b, [0, 0.52, -0.32], [0, 0.8 + Math.sin(t * 4) * 0.05, -0.62], 0.2, '#eef6ff', null, 'cone');
+      for (var i = 0; i < 3; i++) P(b, 'cone', 0, 0.72, 0.1 - i * 0.16, 0.1, 0.2, 0.1, '#7ae8ff', { e: 0.8 });
+    },
+    pet_unicornio: function (b, t, w) {
+      quadruped(b, '#fdf4ff', '#e0b8f0', w, 0.7);
+      seg(b, [0, 0.9, 0.46], [0, 1.28, 0.62], 0.11, '#ffd23f', { e: 0.8 }, 'cone');
+      ['#ff8fc0', '#c98dff', '#7ad7ff', '#8aef9a'].forEach(function (c, i) { P(b, 'ball', 0, 0.92 - i * 0.09 + Math.sin(t * 3 + i) * 0.02, 0.24 - i * 0.12, 0.16, 0.18, 0.18, c, { e: 0.4 }); });
+      seg(b, [0, 0.55, -0.34], [0, 0.3 + Math.sin(t * 3) * 0.06, -0.62], 0.18, '#ff8fc0', { e: 0.3 });
+    },
+    pet_pantera: function (b, t, w) {
+      quadruped(b, '#2a2244', '#171028', w, 0.68);
+      eyes(b, 0.1, 0.8, 0.66, 0.06, '#5affc8', 1);
+      seg(b, [0, 0.46, -0.32], [0, 0.66, -0.66], 0.11, '#2a2244'); seg(b, [0, 0.66, -0.66], [Math.sin(t * 3) * 0.14, 0.96, -0.66], 0.09, '#2a2244'); P(b, 'ball', Math.sin(t * 3) * 0.14, 0.98, -0.66, 0.14, 0.14, 0.14, '#a66bff', { e: 1 });
+      for (var i = 0; i < 3; i++) P(b, 'box', 0, 0.62, 0.14 - i * 0.16, 0.36, 0.03, 0.04, '#7b4fc9', { e: 0.7 });
+    },
+    pet_manticora: function (b, t, w) {
+      quadruped(b, '#c8743a', '#7a3a20', w, 0.68);
+      P(b, 'ball', 0, 0.72, 0.36, 0.56, 0.52, 0.26, '#7a2a20');
+      [-1, 1].forEach(function (k) { wing(b, k, [k * 0.16, 0.58, -0.04], Math.sin(t * 6) * 0.35, 0.62, '#4a1a20', '#a03040', null); });
+      seg(b, [0, 0.5, -0.34], [0, 0.86, -0.6], 0.12, '#c8743a'); seg(b, [0, 0.86, -0.6], [0, 1.06 + Math.sin(t * 4) * 0.05, -0.34], 0.1, '#c8743a'); P(b, 'cone', 0, 1.06 + Math.sin(t * 4) * 0.05, -0.24, 0.14, 0.24, 0.14, '#ff5a3a', { rx: 1.6, e: 0.6 });
+    },
+    pet_hidra: function (b, t, w) {
+      P(b, 'ball', 0, 0.34, -0.1, 0.6, 0.46, 0.66, '#2f8a5a'); P(b, 'ball', 0, 0.28, 0.1, 0.44, 0.34, 0.4, '#c8e888');
+      [-1, 0, 1].forEach(function (k) {
+        var sway = Math.sin(t * 3 + k * 2) * 0.08, hx = k * 0.38 + sway, hy = k ? 0.86 : 1.06;
+        seg(b, [k * 0.12, 0.46, 0.06], [k * 0.3, 0.68, 0.14], 0.17, '#2f8a5a'); seg(b, [k * 0.3, 0.68, 0.14], [hx, hy, 0.26], 0.14, '#2f8a5a');
+        var hd = J(b, hx, hy + 0.02, 0.32);
+        P(hd, 'ball', 0, 0, 0, 0.24, 0.2, 0.28, '#3fae6a'); P(hd, 'cone', 0, 0.13, -0.04, 0.08, 0.14, 0.08, '#ffd23f'); eyes(hd, 0.07, 0.04, 0.11, 0.05, '#ff4a3a', 1);
+      });
+      seg(b, [0, 0.3, -0.36], [Math.sin(t * 2) * 0.16, 0.16, -0.86], 0.24, '#2f8a5a', null, 'cone');
+    },
+    pet_leao: function (b, t, w) {
+      quadruped(b, '#f0b23c', '#c8741a', w, 0.74);
+      for (var i = 0; i < 12; i++) { var a = i * 0.524, r = 0.3 + Math.sin(t * 8 + i) * 0.03; seg(b, [Math.cos(a) * 0.16, 0.76 + Math.sin(a) * 0.16, 0.36], [Math.cos(a) * r * 1.25, 0.76 + Math.sin(a) * r * 1.25, 0.3], 0.16, i % 2 ? '#ff7a1a' : '#ffd23f', { e: 0.8 }, 'cone'); }
+      seg(b, [0, 0.5, -0.34], [0, 0.72, -0.7], 0.08, '#f0b23c'); P(b, 'ball', 0, 0.76, -0.74, 0.2, 0.22, 0.2, '#ff8a2a', { e: 1 });
+    },
+    pet_kirin: function (b, t, w) {
+      var up = J(b, 0, 0.1 + Math.sin(t * 3) * 0.05, 0);
+      quadruped(up, '#4ad0c0', '#1f7a90', w, 0.68);
+      [-1, 1].forEach(function (k) { seg(up, [k * 0.09, 0.92, 0.44], [k * 0.22, 1.24, 0.3], 0.07, '#ffd23f', { e: 0.8 }); seg(up, [k * 0.17, 1.13, 0.34], [k * 0.34, 1.16, 0.48], 0.05, '#ffd23f', { e: 0.8 }); });
+      for (var i = 0; i < 5; i++) P(up, 'cone', 0, 0.82 - i * 0.07, 0.22 - i * 0.13, 0.1, 0.2, 0.1, '#8ff0ff', { e: 1 });
+      [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { P(b, 'ball', k * 0.2, 0.08 + Math.sin(t * 4 + j + k) * 0.03, j * 0.24, 0.24, 0.1, 0.24, '#e8fbff', { e: 0.8, a: 0.6 }); }); });
+    },
+    pet_baleia: function (b, t) {
+      var h = J(b, 0, 0.9 + Math.sin(t * 1.8) * 0.12, 0), f = Math.sin(t * 2.6) * 0.3;
+      P(h, 'ball', 0, 0, 0.05, 0.72, 0.56, 0.96, '#3a5ac8'); P(h, 'ball', 0, -0.12, 0.14, 0.6, 0.36, 0.82, '#cfe8ff');
+      seg(h, [0, 0, -0.36], [0, 0.14 + f * 0.3, -0.8], 0.28, '#3a5ac8', null, 'cone');
+      [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.2, 0.16 + f * 0.4, -0.86, 0.4, 0.07, 0.2, '#5a7ae8', { rz: k * 0.3 }); wing(h, k, [k * 0.32, -0.08, 0.1], f, 0.55, '#3a5ac8', '#6a8af0', null); });
+      eyes(h, 0.27, 0.04, 0.39, 0.09, '#0a1030');
+      for (var i = 0; i < 7; i++) { var a = i * 0.9 + t * 0.7; P(h, 'rock', Math.cos(a) * 0.3, 0.29, Math.sin(a) * 0.36, 0.06, 0.06, 0.06, '#fff6a8', { e: 1 }); }
+      P(h, 'ball', 0, 0.45 + Math.abs(f) * 0.4, 0.14, 0.12, 0.3, 0.12, '#bdf3ff', { e: 1, a: 0.6 });
+    },
     /* pets */
     coelho: function (b, t) { var y = Math.abs(Math.sin(t * 5)) * 0.14, h = J(b, 0, y, 0); P(h, 'ball', 0, 0.26, -0.05, 0.42, 0.38, 0.5, '#fff4f0'); P(h, 'ball', 0, 0.54, 0.18, 0.34, 0.32, 0.32, '#fff4f0'); [-1, 1].forEach(function (k) { P(h, 'ball', k * 0.09, 0.86, 0.14, 0.11, 0.42, 0.08, '#ffc0d0', { rz: -k * 0.2 }); }); eyes(h, 0.08, 0.57, 0.33, 0.06, '#c0305a'); P(h, 'ball', 0, 0.3, -0.32, 0.18, 0.18, 0.18, '#fff'); },
     fagulha: function (b, t) {
@@ -1025,12 +1119,12 @@
     a.x = x; a.z = z;
     return a;
   }
-  function begin(th, eye, at, fov) {
+  function begin(th, eye, at, fov, view) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; ov.width = w; ov.height = h; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    if (view) { w = view.w; h = view.h; }
+    else { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); }
     VP = mul(persp(fov, w / h, 0.5, 80), lookAt(eye, at));
     var f = color(th.fog), s = color(th.sky);
     gl.viewport(0, 0, w, h);
@@ -1224,6 +1318,18 @@
       }
     }
     if (G.mission && !cine) G.mission.zones().forEach(danger);
+    /* amigos da sala privada, com os pets deles */
+    if (G.rooms && !stage.actors) G.rooms.others().forEach(function (o) {
+      if (Math.abs(o.x - s.x) > 20 || Math.abs(o.y - s.y) > 14) return;
+      shadow(o.x, o.y, 0.34);
+      human(trs(o.x, 0, o.y, o.yaw), o.hero, o.w, 0);
+      label('👥 ' + o.name, o.x, 1.85, o.y, '#9dffb0');
+      o.pets.forEach(function (p, i) {
+        var px = o.x - Math.sin(o.yaw + (i - 1) * 0.9), pz = o.y - Math.cos(o.yaw + (i - 1) * 0.9);
+        shadow(px, pz, 0.24);
+        drawPet(p.id, p.st, px, 0, pz, o.yaw, 0.8, clock + i, o.w);
+      });
+    });
     /* avisos de ataque e outros heróis do evento */
     if (G.event) {
       G.event.zones().forEach(danger);
@@ -1267,7 +1373,7 @@
     (stage.actors || []).forEach(actor);
     /* squad de pets */
     ((!stage.actors && G.pets && G.pets.bodies) || []).forEach(function (pet, i) {
-      if (!DRAW[pet.id]) return;
+      if (!petModel(pet.id)) return;
       var pa = anim(pet, pet.x, pet.y, dt);
       shadow(pet.x, pet.y, 0.26);
       var info = G.pets.species[pet.id], tier = G.pets.ranks.indexOf(info.rank);
@@ -1275,8 +1381,8 @@
         put(mesh.cyl, trs(pet.x, 0.03, pet.y, 0, 0, 0, 0.85, 0.01, 0.85), color(G.pets.color[info.rank]), { e: 1, a: 0.4 });
         if (Math.random() < dt * (tier - 3) * 2.5) spark(pet.x, 0.2, pet.y, G.pets.color[info.rank], 1, 0.35, 0.2, 1, 1);
       }
-      (DRAW['pet_' + pet.id] || DRAW[pet.id])(trs(pet.x, 0, pet.y, pa.yaw, 0, 0, 0.85), clock + i, pa.w);
-      label('[' + info.rank + '] ' + info.name + ' ' + G.pets.level(pet.id), pet.x, 1.45 + i * 0.12, pet.y, G.pets.color[info.rank], 10);
+      drawPet(pet.id, pet.st, pet.x, 0, pet.y, pa.yaw, 0.85, clock + i, pa.w);
+      label('[' + info.rank + '] ' + info.name + G.pets.stars(pet.st) + ' ' + G.pets.level(pet.u), pet.x, 1.45 + i * 0.12 + (pet.st - 1) * 0.2, pet.y, G.pets.color[info.rank], 10);
     });
     /* projéteis e efeitos */
     C.projectiles.forEach(function (p) {
@@ -1400,5 +1506,110 @@
     DRAW.kitsune(trs(-1.7, 0.05, 1.1, 0.4), clock, 0.6); DRAW.cerbero(trs(1.75, 0.05, 1.1, -0.4), clock, 0); DRAW.fenix(trs(-2.2, 1.2, -0.4, 0.6), clock, 0);
   }
 
-  G.render = { cover: cover, frame: frame, preview: preview, burst: function (x, y, c) { if (ok) spark(x, 0.8, y, c, 40, 2.5, 0.35, 0.8, 1.1); }, ok: function () { return ok || setup(); } };
+  /* ---------- pets: evolução, retratos e a cena da arena ---------- */
+  function petModel(id) { return DRAW['pet_' + id] || DRAW[id]; }
+  function drawPet(id, st, x, y, z, yaw, size, t, w) {
+    var draw = petModel(id), info = G.pets.species[id];
+    if (!draw || !info) return;
+    var k = size * (st === 3 ? 1.3 : st === 2 ? 1.13 : 1), col = G.pets.color[info.rank];
+    var b = trs(x, y, z, yaw, 0, 0, k);
+    draw(b, t, w);
+    if (st > 1) {
+      put(mesh.cyl, trs(x, y + 0.025, z, 0, 0, 0, 0.95 * k, 0.01, 0.95 * k), color(col), { e: 1, a: 0.45 });
+      var n = st === 3 ? 5 : 3;
+      for (var i = 0; i < n; i++) { var a = t * 1.8 + i * 6.283 / n; P(b, 'rock', Math.cos(a) * 0.62, 0.55 + Math.sin(a * 2) * 0.1, Math.sin(a) * 0.62, 0.09, 0.15, 0.09, col, { e: 1 }); }
+    }
+    if (st > 2) {
+      for (var q = 0; q < 10; q++) { var c = q * 0.628; P(b, 'ball', Math.cos(c) * 0.24, 1.32 + Math.sin(t * 3) * 0.04, Math.sin(c) * 0.24, 0.07, 0.05, 0.07, '#ffe36b', { e: 1 }); }
+      [-1, 1].forEach(function (s) { wing(b, s, [s * 0.16, 0.55, -0.24], Math.sin(t * 4) * 0.25, 0.62, col, col, ['#ffffff', col], { e: 1, a: 0.55 }); });
+    }
+  }
+  /* desenha um retrato num cantinho da tela 3D e copia para uma imagem */
+  var portraits = {};
+  function portrait(id, st) {
+    var key = id + st;
+    if (portraits[key]) return portraits[key];
+    if ((!ok && !setup()) || cv.width < 64 || cv.height < 64) return '';
+    var side = Math.min(192, cv.width, cv.height), keep = clock;
+    clock = 1.1;
+    begin(THEME.arena, [1.2, 1.25, 2.9], [0, 0.64, 0], 0.46, { w: side, h: side });
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    drawPet(id, st, 0, 0, 0, 0.5, st === 3 ? 0.82 : 0.95, 1.1, 0);
+    var c = document.createElement('canvas'); c.width = c.height = side;
+    c.getContext('2d').drawImage(cv, 0, cv.height - side, side, side, 0, 0, side, side);
+    clock = keep;
+    return (portraits[key] = c.toDataURL());
+  }
+  /* cena do duelo: estádio, torcida, os dois heróis e os pets; hit = {who, a, k 0..1} */
+  var AX = -200;
+  function arenaScene(out, sc) {
+    if ((!ok && !setup()) || cv.width < 64) return;
+    var W = Math.min(out.width, cv.width), H = Math.round(W * out.height / out.width);
+    if (H > cv.height) { H = cv.height; W = Math.round(H * out.width / out.height); }
+    var keep = clock;
+    clock = performance.now() / 1000;
+    var shake = sc.hit && sc.hit.a === 'pow' && sc.hit.k > 0.5 && sc.hit.k < 0.75 ? Math.sin(clock * 70) * 0.09 : 0;
+    var ph = begin({ sky: '#2a1a52', fog: '#3c2766', sun: [0.8, 0.66, 0.5], amb: [0.66, 0.6, 0.8] }, [AX + shake, 3.9, AX + 9.3], [AX, 0.8, AX], 0.64, { w: W, h: H });
+    put(mesh.ball, trs(AX + 5, 6, AX - 14, 0, 0, 0, 2.2), color('#fff1c4'), { e: 1 });
+    put(mesh.cyl, trs(AX, -0.6, AX, 0, 0, 0, 13, 1.1, 8), color('#4a3a6e'));
+    put(mesh.cyl, trs(AX, -0.02, AX, 0, 0, 0, 9.6, 0.08, 5.6), color('#c9a878'));
+    put(mesh.cyl, trs(AX, 0.01, AX, 0, 0, 0, 8.2, 0.05, 4.6), color('#e2c794'));
+    put(mesh.cyl, trs(AX, 0.035, AX, 0, 0, 0, 2.2, 0.02, 2.2), color('#8f6be0'), { e: 0.4, a: 0.8 });
+    var i, r;
+    for (r = 0; r < 3; r++) {
+      put(mesh.box, trs(AX, r * 0.45, AX - 3.6 - r * 0.8, 0, 0, 0, 13, 0.9, 0.8), color(['#5a4a86', '#4a3b74', '#3c2f62'][r]));
+      for (i = 0; i < 17; i++) {
+        var cx = AX - 6 + i * 0.75 + (r % 2) * 0.3, jump = Math.max(0, Math.sin(clock * (sc.over ? 9 : 3) + i * 1.7 + r)) * (sc.over || sc.hit ? 0.22 : 0.06);
+        var cz = AX - 3.6 - r * 0.8;
+        put(mesh.ball, trs(cx, 0.68 + r * 0.45 + jump, cz, 0, 0, 0, 0.34, 0.4, 0.3), color(['#e0525b', '#4aa8ff', '#52d67a', '#ffc93c', '#c98dff'][(i + r * 2) % 5]));
+        put(mesh.ball, trs(cx, 0.98 + r * 0.45 + jump, cz, 0, 0, 0, 0.24), color(['#f0c4a0', '#c98d65', '#7a4a2c'][(i * 3 + r) % 3]));
+      }
+    }
+    [-5.2, -2.6, 2.6, 5.2].forEach(function (x, n) {
+      put(mesh.cyl, trs(AX + x, 1.3, AX - 2.9, 0, 0, 0, 0.42, 2.6, 0.42), color('#b9b0d8'));
+      put(mesh.box, trs(AX + x, 2.7, AX - 2.9, 0, 0, 0, 0.66, 0.2, 0.66), color('#d8d0f0'));
+      put(mesh.cone, trs(AX + x, 3.1, AX - 2.9, 0, 0, 0, 0.42, 0.6 + Math.sin(clock * 9 + n * 2) * 0.14, 0.42), color('#ffb02e'), { e: 1 });
+      put(mesh.ball, trs(AX + x, 3.05, AX - 2.9, 0, 0, 0, 1.1), color('#ff8a2a'), { e: 1, a: 0.18 });
+      if (n === 1 || n === 2) put(mesh.box, trs(AX + x / 2.2, 2, AX - 3.1, 0, 0, Math.sin(clock + n) * 0.03, 0.8, 1.5, 0.04), color(n === 1 ? '#3b6fd4' : '#c23b4e'), { e: 0.25 });
+    });
+    var h = sc.hit, wave = h ? Math.sin(Math.min(1, h.k) * Math.PI) : 0;
+    sc.l.forEach(function (f, side) {
+      var dir = side ? -1 : 1, mine = h && h.who === side, got = h && h.who === 1 - side && (h.a === 'atk' || h.a === 'pow') && h.k > 0.5;
+      var x = AX + (side ? 1.95 : -1.95) + (mine && h.a === 'atk' ? dir * wave * 2.8 : 0) + (mine && h.a === 'pow' ? -dir * wave * 0.25 : 0) - (got ? dir * wave * 0.35 : 0);
+      var y = mine && h.a === 'atk' ? wave * 0.35 : 0, down = sc.over && f.hp <= 0;
+      shadow(x, AX + 0.3, 0.45);
+      flash = got && h.k < 0.72 ? 1 : 0;
+      var base = down ? trs(x, 0.25, AX + 0.3, dir * 1.4, -1.45, 0, 1.35) : trs(x, y + (sc.over ? Math.abs(Math.sin(clock * 6)) * 0.25 : 0), AX + 0.3, dir * 1.2, 0, 0, 1.35);
+      human(base, f.look, mine && h.a === 'atk' ? h.k * 14 : 0, mine && h.a === 'atk' ? wave : 0);
+      flash = 0;
+      var slots = [[-1.1, -0.85], [-0.55, 1.25], [-1.55, 0.3]];
+      f.pets.forEach(function (p, n) {
+        var px = AX + (side ? 1.95 : -1.95) + dir * slots[n][0] * 0.95 + (mine && (h.a === 'atk' || h.a === 'pow') ? dir * Math.sin(Math.max(0, Math.min(1, h.k * 1.3 - n * 0.12)) * Math.PI) * 1.1 : 0);
+        var pz = AX + 0.3 + slots[n][1];
+        shadow(px, pz, 0.3);
+        drawPet(p.id, p.st, px, mine && h.a === 'atk' ? wave * 0.2 : 0, pz, dir * 1.15, 0.95, clock + n + side * 2, mine ? h.k * 12 : 0);
+      });
+      if (f.guard) { put(mesh.ball, trs(x + dir * 0.15, 0.95, AX + 0.3, 0, 0, 0, 1.9, 2.1, 1.9), color('#7ad7ff'), { e: 1, a: 0.22 }); }
+      if (mine && h.a === 'pot') { for (i = 0; i < 3; i++) spark(x + (Math.random() - 0.5) * 0.8, 0.3 + Math.random(), AX + 0.3, '#7dff9a', 1, 0.2, 0.25, 1.2, 0.8); }
+      if (mine && h.a === 'def') spark(x, 1, AX + 0.3, '#bdf3ff', 2, 1, 0.2, 0.2, 0.5);
+      if (got && h.k < 0.7) spark(x, 1 + Math.random() * 0.5, AX + 0.3, h.a === 'pow' ? '#ffb02e' : '#ffffff', 5, 2.4, 0.3, 0.6, 0.6);
+    });
+    if (h && h.a === 'pow' && h.k < 0.62) {
+      var d = h.who ? -1 : 1, ox = AX - d * 2.1 + d * 4.2 * (h.k / 0.62);
+      put(mesh.ball, trs(ox, 1.1, AX + 0.3, 0, 0, 0, 0.55), color('#ffffff'), { e: 1 });
+      put(mesh.ball, trs(ox, 1.1, AX + 0.3, 0, 0, 0, 1.15), color('#ff8a2a'), { e: 1, a: 0.5 });
+      spark(ox, 1.1, AX + 0.3, '#ffd23f', 3, 1, 0.3, 0, 0.4);
+    }
+    if (sc.over && Math.random() < 0.6) spark(AX + (Math.random() - 0.5) * 8, 3.5, AX + (Math.random() - 0.5) * 3, ['#ffd23f', '#ff5a6e', '#4aa8ff', '#52d67a'][Math.floor(Math.random() * 4)], 1, 0.4, 0.2, -0.6, 2);
+    var dt = lastT ? Math.max(0, Math.min(0.05, clock - lastT)) : 0;
+    lastT = clock;
+    drawParts(dt, ph);
+    var g = out.getContext('2d');
+    g.clearRect(0, 0, out.width, out.height);
+    g.drawImage(cv, 0, cv.height - H, W, H, 0, 0, out.width, out.height);
+    gl.clearColor(0.08, 0.05, 0.16, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    clock = keep;
+  }
+
+  G.render = { portrait: portrait, arenaScene: arenaScene, cover: cover, frame: frame, preview: preview, burst: function (x, y, c) { if (ok) spark(x, 0.8, y, c, 40, 2.5, 0.35, 0.8, 1.1); }, ok: function () { return ok || setup(); } };
 })();

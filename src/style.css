@@ -290,3 +290,27 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(12,6,30,.42) 100%); }
 .actions .pw { animation: pwin .3s ease-out; }
 @keyframes pwin { from { transform: scale(.4); opacity: 0; } }
+/* pets: retrato 3D */
+.petpic{width:96px;height:96px;display:block;margin:0 auto}
+.card.pet.locked .petpic{filter:brightness(.25) saturate(0)}
+/* arena */
+.arenapalco{position:relative;margin:0 0 10px;border:3px solid var(--gold2);border-radius:18px;overflow:hidden;background:#2a1a52;max-width:640px;margin-left:auto;margin-right:auto}
+.arenacena{display:block;width:100%;height:auto}
+.arenaplacar{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-weight:800;font-size:13px;padding:6px 8px;border-radius:12px;background:#150a2ccc}
+.arenatopo{display:flex;gap:8px;align-items:center;max-width:640px;margin:0 auto 8px}
+.arenatopo .vs{font-weight:900;font-size:22px;color:var(--gold);text-shadow:0 2px 0 #000}
+.arenavida{flex:1;min-width:0;text-align:left}.arenavida:last-child{text-align:right}
+.arenavida b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vida{position:relative;height:18px;border-radius:9px;background:#140a24;border:2px solid #0008;overflow:hidden;margin:3px 0}
+.vida i{display:block;height:100%;background:linear-gradient(#ff8a94,#d4243c);transition:width .5s}
+.arenavida.eu .vida i{background:linear-gradient(#8dffac,#1f9f4c)}
+.vida span{position:absolute;inset:0;font-size:11px;font-weight:900;text-align:center;line-height:14px;text-shadow:0 1px 2px #000}
+.vida.mana{height:8px}.arenavida .vida.mana i{background:linear-gradient(#8fd0ff,#2a6fe0)}
+.arenaacoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.arenaacoes .btn{min-height:52px;font-size:15px}
+.arenaacoes .atk:not(:disabled){background:linear-gradient(#ff8a5a,#c9302c)}
+.arenaacoes .pow:not(:disabled){background:linear-gradient(#b98cff,#6a32c9)}
+.arenaacoes .def:not(:disabled){background:linear-gradient(#6fc4ff,#2261b8)}
+.arenaacoes .pot:not(:disabled){background:linear-gradient(#6fe08a,#1d8a48)}
+.roomcode{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--gold);user-select:all;-webkit-user-select:all}
+.card.product.pet .big-emoji{line-height:1;margin:0;min-height:0}.petpic{width:112px;height:112px}

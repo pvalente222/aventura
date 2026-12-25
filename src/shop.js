@@ -170,11 +170,12 @@
       Object.keys(P.species).forEach(function (id) {
         var p = P.species[id];
         if (!p.price) return;
-        var mine = P.owns(id);
-        product(grid, p.emoji, p.name, p.desc, mine ? 'Já é seu ✔' : price(p.price), mine || G.state.gold < p.price, function () {
-          if (P.adopt(id)) { emit('toast', 'Você adotou ' + p.name + '!'); if (G.state.squad.length < P.max) P.toggle(id); }
+        var mine = P.count(id);
+        var card = product(grid, p.emoji, p.name, p.desc + (mine ? ' Você tem ' + mine + '.' : ''), price(p.price), G.state.gold < p.price, function () {
+          if (P.adopt(id)) emit('toast', 'Você adotou ' + p.name + '!');
           redraw();
         }, ['Rank ' + p.rank, P.color[p.rank]]);
+        G.petPicture(card.firstChild, id, 1);
       });
     },
     equip: function (body) { G.gear.gearPanel(el('div', null, null, body)); },
@@ -182,7 +183,7 @@
       var c = el('div', 'card gold ovo', null, body);
       el('div', 'egg', '🥚', c);
       el('h3', null, 'Ovo místico', c);
-      el('p', null, 'Choca um pet ao acaso. Pet repetido vira ouro.', c);
+      el('p', null, 'Choca um pet ao acaso. Repetidos servem para evoluir.', c);
       var row = el('div', 'row center', null, c), odds = G.pets.eggOdds;
       Object.keys(odds).forEach(function (k) { el('span', 'rank', k + ' ' + odds[k] + '%', row).style.background = G.pets.color[k]; });
       button('Chocar por ' + price(1500), G.state.gold < 1500, function () { var m = G.pets.egg(); redraw(); if (m) say(m); }, c).classList.add('buy');

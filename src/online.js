@@ -66,7 +66,7 @@
     db('ranking/' + uid()).set(row).catch(function () { db('ranking/' + uid()).set(Object.assign({}, row, { level: Math.min(30, row.level) })).catch(function () {}); });
     if (clanId) db('members/' + clanId + '/' + uid()).set({ name: s.name, level: s.level }).catch(function () {});
   }
-  G.online = { publish: publish };
+  G.online = { publish: publish, gate: function (c) { return gate(c); }, chatBox: function (c, p) { chatBox(c, p); } };
   G.cloud.onUser(function () { if (!net.online) connect(); });
 
   /* ---------- telas ---------- */
