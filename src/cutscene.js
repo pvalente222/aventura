@@ -239,6 +239,13 @@
   }
   function area(id, done) {
     var m = G.data.maps[id], s = G.state, c = m.start;
+    if (id === 'montanha') {
+      /* panorama: a câmera de longe, subindo pela encosta até o pico */
+      var W = m.w / 2;
+      play([shot(G.data.lore.areas[id].name, AREA[id] || 'A montanha se ergue acima das nuvens.', 'narrador', { x: W, z: m.h - 8, d: 30, a: 0.35, h: 0.22, y: 1 }, { x: W, z: 8, d: 34, a: -0.2, h: 0.2, y: 3 }, { time: 7000, kind: 'win', face: '🗺️', card: ['Nova área', G.data.lore.areas[id].name] }),
+        shot('Rosa, a Alpinista', 'O pico fica lá em cima. Suba com cuidado!', 'alpinista', at(W, 10, 24, 0.2), at(s.x, s.y, 12, 0), { time: 4000 })], done);
+      return;
+    }
     play([shot(G.data.lore.areas[id].name, AREA[id], 'narrador', at((s.x + c.x) / 2, (s.y + c.y) / 2, 24, -0.6), at(s.x, s.y, 12, 0), { time: 5500, kind: 'win', face: '🗺️', card: ['Nova área', G.data.lore.areas[id].name] })], done);
   }
 
@@ -249,7 +256,7 @@
       if (!s || !m || s.mapId !== id || cur || !document.querySelector('.stage') || document.querySelector('.layer, .dialog')) return;
       if (id === 'evento') return;
       var flag = m.lair ? 'cut_boss_' + m.lair : 'cut_area_' + id;
-      if (s.flags[flag] || (m.lair ? s.flags['boss_' + m.lair] : !AREA[id])) return;
+      if (s.flags[flag] || (m.lair ? s.flags['boss_' + m.lair] : !AREA[id] && id !== 'montanha')) return;
       s.flags[flag] = true;
       G.engine.pause();
       (m.lair ? arrive : area)(id, function () { G.engine.resume(); G.save(); });

@@ -38,6 +38,35 @@
   var BEACONS = [[10, 27], [26, 6], [44, 17]];
   var LOOK = { body: 'm', outfit: 3, skin: '#f0c4a0', cloth: '#3a6ab0', hair: '#5a3218', style: 0, hat: '#c2592f' };
 
+  /* montanhas grandes dentro da região: ocupam o chão sem fechar nenhum caminho */
+  (function () {
+    var M = D.maps.montanha, g = M.tiles.map(function (r) { return r.split(''); }), andar = { '.': 1, ',': 1, d: 1 };
+    var guardar = [[M.start.x, M.start.y]].concat((M.portals || []).map(function (p) { return [p.x, p.y]; }), (M.chests || []).map(function (c) { return [c.x, c.y]; }),
+      (M.npcs || []).map(function (n) { return [n.x, n.y]; }), LOST.map(function (l) { return [l[1], l[2]]; }), BEACONS);
+    function alcance() {
+      var fila = [[Math.floor(M.start.x), Math.floor(M.start.y)]], visto = {};
+      visto[fila[0]] = 1;
+      for (var i = 0; i < fila.length; i++) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var x = fila[i][0] + d[0], y = fila[i][1] + d[1];
+        if (!visto[[x, y]] && g[y] && andar[g[y][x]]) { visto[[x, y]] = 1; fila.push([x, y]); }
+      });
+      return visto;
+    }
+    var antes = alcance();
+    M.peaks = [];
+    for (var y = 5; y < M.h - 4 && M.peaks.length < 9; y += 3) for (var x = 5; x < M.w - 4 && M.peaks.length < 9; x += 3) {
+      if (guardar.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 5; })) continue;
+      if (M.peaks.some(function (p) { return Math.hypot(p[0] - x - 0.5, p[1] - y - 0.5) < 10; })) continue;
+      var mudou = [];
+      for (var j = -2; j <= 2; j++) for (var i = -2; i <= 2; i++) if (i * i + j * j <= 5 && g[y + j][x + i] !== '#') { mudou.push([x + i, y + j, g[y + j][x + i]]); g[y + j][x + i] = '#'; }
+      var depois = alcance();
+      var fechou = Object.keys(antes).some(function (k) { var p = k.split(','); return g[p[1]][p[0]] !== '#' && !depois[k]; }) || guardar.some(function (p) { return antes[p] && !depois[p]; });
+      if (fechou) mudou.forEach(function (c) { g[c[1]][c[0]] = c[2]; });
+      else { M.peaks.push([x + 0.5, y + 0.5, 5 + (x * 7 + y * 3) % 3]); antes = depois; }
+    }
+    M.tiles = g.map(function (r) { return r.join(''); });
+  })();
+
   function F(k) { return !!(G.state && G.state.flags[k]); }
   function count(p, n) { var c = 0; for (var i = 0; i < n; i++) if (F(p + i)) c++; return c; }
   function objects(map) {
