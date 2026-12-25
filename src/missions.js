@@ -313,6 +313,7 @@
       if (map === 'vila') { list.push(liaNpc()); if (F('a2_moon') && !F('key_nyx') && !run) list.push(bell()); }
       if (map === 'pantano' && F('a2_lia') && !F('a2_moon')) list = list.concat(moonStones());
     }
+    if (G.mountain) list = list.concat(G.mountain.objects(map));
     return list.concat(chapterObjects(map));
   }
 
@@ -320,19 +321,52 @@
   var BOSS_MOVES = {
     golem_pedra: { slam: 6 }, yeti: { slam: 6, rain: 7 }, dragao: { slam: 7, rain: 5 },
     rei_sombrio: { slam: 7, rain: 6, call: ['esqueleto', 14] }, morvan: { slam: 6, rain: 5, call: ['sombra', 13] }, nyx: { slam: 5, rain: 4, call: ['sombra', 10] },
+    roc: { slam: 6, rain: 5, call: ['aguia', 14] },
     kraken: { slam: 4.5, rain: 3.5, call: ['siri', 12] }, farao: { slam: 4.5, rain: 3.5, call: ['mumia', 12] }, rainha: { slam: 4, rain: 3.2, call: ['tecela', 11] },
     fenix_negra: { slam: 4, rain: 2.8, call: ['harpia', 11] }, devorador: { slam: 3.5, rain: 2.4, call: ['vazio', 9] }
   };
-  function zone(x, y, r, wait, frac) { zones.push({ x: x, y: y, r: r, t: 0, wait: wait, frac: frac }); }
+  function zone(x, y, r, wait, frac, color) { zones.push({ x: x, y: y, r: r, t: 0, wait: wait, frac: frac, color: color }); }
+  /* golpes com nome: cada chefe tem os seus, com desenho próprio no chão */
+  var SPECIALS = {
+    golem_pedra: [['Avalanche', 'line', '#c9b8a0'], ['Terremoto', 'ring', '#d8a040']],
+    yeti: [['Sopro Congelante', 'fan', '#7ad7ff'], ['Prisão de Gelo', 'cage', '#bfefff']],
+    dragao: [['Sopro de Fogo', 'fan', '#ff6a1c'], ['Chuva de Brasas', 'spiral', '#ffb02e'], ['Investida Flamejante', 'line', '#ff3a1a']],
+    rei_sombrio: [['Cruz das Sombras', 'cross', '#b14bff'], ['Prisão Real', 'cage', '#8a2ad0'], ['Coroa Explosiva', 'ring', '#d26bff']],
+    morvan: [['Raios do Eclipse', 'cross', '#3fffb0'], ['Espiral Verde', 'spiral', '#2ad080'], ['Maré Negra', 'wave', '#14603f']],
+    nyx: [['Lua Cadente', 'meteor', '#e8f6ff'], ['Cacos de Lua', 'spiral', '#bfe4ff'], ['Noite sem Fim', 'wave', '#8f7bff'], ['Anel Lunar', 'ring', '#c9e8ff']],
+    roc: [['Raio Certeiro', 'meteor', '#fff27a'], ['Ventania', 'wave', '#dfe8ff'], ['Mergulho', 'line', '#ffd23f']],
+    kraken: [['Tentáculos', 'cross', '#c04ad0'], ['Maremoto', 'wave', '#35d0c0'], ['Redemoinho', 'spiral', '#35a7e0']],
+    farao: [['Praga de Areia', 'spiral', '#e8c172'], ['Sarcófago', 'cage', '#ffd84a'], ['Olhar do Faraó', 'line', '#2a8ac0'], ['Sol Caído', 'meteor', '#ffb02e']],
+    rainha: [['Teia Mortal', 'cross', '#e8f4ff'], ['Casulo', 'cage', '#ff6ad0'], ['Canção Cortante', 'ring', '#c070ff'], ['Fios de Luz', 'fan', '#9ff6ff']],
+    fenix_negra: [['Penas em Chamas', 'fan', '#c0306a'], ['Mergulho Negro', 'line', '#ff6a2a'], ['Cinzas', 'wave', '#7a5a8a'], ['Ovo do Sol', 'meteor', '#ffd23f']],
+    devorador: [['Engolir Sóis', 'meteor', '#ffd23f'], ['Boca do Abismo', 'cage', '#ff3a8a'], ['Espiral do Vazio', 'spiral', '#7a2aff'], ['Fim dos Tempos', 'wave', '#ff2d4a'], ['Estrela Negra', 'cross', '#b46bff']]
+  };
+  var PATTERN = {
+    line: function (e, s, c) { var a = Math.atan2(s.y - e.y, s.x - e.x); for (var i = 1; i <= 8; i++) zone(e.x + Math.cos(a) * i * 1.2, e.y + Math.sin(a) * i * 1.2, 1.05, 0.95 + i * 0.1, 0.4, c); },
+    fan: function (e, s, c) { var a = Math.atan2(s.y - e.y, s.x - e.x); [-0.6, 0, 0.6].forEach(function (d) { for (var i = 1; i <= 5; i++) zone(e.x + Math.cos(a + d) * i * 1.4, e.y + Math.sin(a + d) * i * 1.4, 0.55 + i * 0.16, 1.1 + i * 0.09, 0.36, c); }); },
+    ring: function (e, s, c) { for (var i = 0; i < 14; i++) zone(e.x + Math.cos(i * 0.449) * 3.6, e.y + Math.sin(i * 0.449) * 3.6, 1, 1.25, 0.36, c); zone(e.x, e.y, 2.2, 2.4, 0.42, c); },
+    cage: function (e, s, c) { var x = s.x, y = s.y; for (var i = 0; i < 10; i++) zone(x + Math.cos(i * 0.628) * 2.5, y + Math.sin(i * 0.628) * 2.5, 0.85, 1.0, 0.3, c); zone(x, y, 1.7, 2.1, 0.45, c); },
+    cross: function (e, s, c) { var x = s.x, y = s.y; zone(x, y, 1.1, 1.2, 0.34, c); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { for (var i = 1; i <= 4; i++) zone(x + d[0] * i * 1.4, y + d[1] * i * 1.4, 0.9, 1.2 + i * 0.12, 0.34, c); }); },
+    spiral: function (e, s, c) { for (var i = 0; i < 18; i++) zone(e.x + Math.cos(i * 0.75) * (1.2 + i * 0.26), e.y + Math.sin(i * 0.75) * (1.2 + i * 0.26), 1.05, 0.9 + i * 0.12, 0.3, c); },
+    wave: function (e, s, c) { var x = s.x, y = s.y, dir = Math.random() < 0.5 ? 1 : -1; for (var col = 0; col < 4; col++) for (var i = -2; i <= 2; i++) zone(x + dir * (col - 1.5) * 2.6, y + i * 1.6, 0.95, 1.0 + col * 0.55, 0.32, c); },
+    meteor: function (e, s, c) { zone(s.x, s.y, 3, 1.9, 0.55, c); for (var i = 0; i < 4; i++) zone(s.x + Math.cos(i * 1.57 + 0.78) * 4, s.y + Math.sin(i * 1.57 + 0.78) * 4, 1.2, 2.4, 0.3, c); }
+  };
   function bosses(dt) {
     var s = S();
     G.combat.enemies.slice().forEach(function (e) {
       var m = BOSS_MOVES[e.id];
       if (!m || Math.hypot(e.x - s.x, e.y - s.y) > 8) return;
-      var t = timers.get(e) || { slam: 3, rain: 5, call: 8 };
+      var t = timers.get(e) || { slam: 3, rain: 5, call: 8, special: 6, next: 0 };
       timers.set(e, t);
       var rage = e.hp < e.maxHp * 0.4 ? 0.65 : 1;
-      t.slam -= dt; t.rain -= dt; t.call -= dt;
+      t.slam -= dt; t.rain -= dt; t.call -= dt; t.special -= dt;
+      var sp = SPECIALS[e.id];
+      if (sp && t.special <= 0) {
+        var move = sp[t.next++ % sp.length];
+        t.special = 8 * rage; t.rain = Math.max(t.rain, 3.2); t.slam = Math.max(t.slam, 2.6);
+        PATTERN[move[1]](e, s, move[2]);
+        toast(e.name.split(',')[0] + ' usou ' + move[0] + '!');
+      }
       if (m.slam && t.slam <= 0) { t.slam = m.slam * rage; zone(e.x, e.y, 3, 1.1, 0.42); }
       if (m.rain && t.rain <= 0) {
         t.rain = m.rain * rage;
@@ -355,9 +389,10 @@
     bosses(dt);
     for (var i = zones.length - 1; i >= 0; i--) {
       var z = zones[i];
+      if (!z) continue; /* o golpe anterior pode ter derrubado o herói e limpado a lista */
       z.t += dt;
       if (z.t < z.wait) continue;
-      G.combat.ring(z.x, z.y, z.r, '#ff5a5a', 0.45);
+      G.combat.ring(z.x, z.y, z.r, z.color || '#ff5a5a', 0.45);
       if (Math.hypot(s.x - z.x, s.y - z.y) <= z.r) G.combat.strike(z.frac);
       zones.splice(i, 1);
     }
@@ -372,12 +407,14 @@
   G.bus.on('map', function () {
     zones = []; run = null; sung = 0; moon = 0; step2 = {};
     var s = S();
-    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx'].concat(G.chapters ? G.chapters.list.map(function (c) { return c.boss[0]; }) : []).forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
+    ['golem_pedra', 'yeti', 'dragao', 'rei_sombrio', 'morvan', 'nyx', 'roc'].concat(G.chapters ? G.chapters.list.map(function (c) { return c.boss[0]; }) : []).forEach(function (b) { if (s.flags['boss_' + b]) s.flags['key_' + b] = true; });
     if (game) game.close();
   });
+  G.bus.on('kill', function (e) { if (e.boss) zones = []; });
   G.bus.on('death', function () { zones = []; run = null; fireT = 0; fires = []; });
 
   G.mission = {
+    helpers: { obj: obj, say: say, around: around, set: set, pay: pay, toast: toast },
     step: step, objects: function () { return S() ? objects(S().mapId) : []; }, status: status, zones: function () { return zones; },
     escort: function () { return run && run.kind === 'escort' ? { x: run.x, y: run.y, w: run.w, yaw: run.yaw, look: NINA, hp: run.hp, goal: run.goal } : null; },
     night: function () { return !!(run && S().mapId === 'vila'); },

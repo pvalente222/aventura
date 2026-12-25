@@ -147,6 +147,7 @@
     attacks(dt);
     for (var i = zones.length - 1; i >= 0; i--) {
       var z = zones[i];
+      if (!z) continue; /* o golpe anterior pode ter derrubado o herói e limpado a lista */
       z.t += dt;
       if (z.t < z.wait) continue;
       G.combat.ring(z.x, z.y, z.r, '#ff5a5a', 0.45);

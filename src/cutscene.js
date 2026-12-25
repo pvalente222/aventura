@@ -12,6 +12,7 @@
     nyx: { n: 6, title: 'Nyx, a Rainha Sem Rosto', pre: [['Narrador', 'Sob uma lua partida ao meio, uma figura sem rosto se levanta do trono.'], ['boss', 'Vocês acenderam um sol. Que graça. Toda chama um dia se apaga.'], ['Lia', 'O sino! Ela tem medo do sino!'], ['hero', 'Então escute bem, Nyx. Esta noite acaba agora.']] }
   };
   if (G.chapters) G.chapters.list.forEach(function (c) { BOSS[c.boss[0]] = { n: c.n, chapter: true, title: c.boss[1], pre: c.pre }; });
+  if (G.mountain) BOSS.roc = G.mountain.boss;
   var AREA = {
     campos: 'Os Campos Dourados. Sem sol, o trigo quase não cresce. Bom lugar para treinar.',
     praia: 'A Costa das Marés. Foi daqui que o barco de Morvan partiu.',
@@ -21,7 +22,8 @@
     neve: 'Os Picos Gelados. O segundo Fragmento dorme com o Yeti.',
     vulcao: 'O Monte Ignar. O calor aqui é o choro de um dragão acorrentado.',
     castelo: 'O Castelo Sem Manhã. O quarto Fragmento está na coroa do rei.',
-    torre: 'A Torre do Eclipse. O último Fragmento. É aqui que tudo termina.'
+    torre: 'A Torre do Eclipse. O último Fragmento. É aqui que tudo termina.',
+    montanha: 'A Montanha do Trovão. O vento grita, e lá no pico alguma coisa responde.'
   };
 
   if (G.chapters) for (var area_ in G.chapters.area) AREA[area_] = G.chapters.area[area_];
@@ -150,7 +152,7 @@
       }
       return shot(l[0], l[1], 'narrador', i ? at(b.x, b.y, 7, -0.6) : at(s.x, s.y, 12, 0), at(b.x, b.y, 11, i ? 0.4 : 0));
     });
-    shots[0].card = [BOSS[boss].chapter ? 'Capítulo ' + BOSS[boss].n : boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
+    shots[0].card = [BOSS[boss].chapter ? 'Capítulo ' + BOSS[boss].n : boss === 'nyx' ? 'Capítulo 2' : BOSS[boss].side ? 'Missão da montanha' : BOSS[boss].n + 'º Fragmento', BOSS[boss].title];
     play(shots, done);
   }
   /* ---------- derrota dos chefes: quem fala aparece em cena ---------- */
@@ -173,7 +175,7 @@
     function narr(text, cams, actors, extra) { return say('Narrador', 'narrador', text, cams, actors, extra); }
     function talkBoss(text, a) { return say(boss, id, text, near(6, a || 0.4), [down, hero], { kind: 'boss', face: '🏆' }); }
     var shots = [shot('Vitória!', boss + ' foi derrotado!', 'narrador', at(p.x, p.y, 6, -0.5, 1), at(p.x, p.y, 9, 0.6, 1),
-      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: BOSS[id].chapter ? ['Capítulo ' + n + ' completo', boss] : n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: BOSS[id].chapter || n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
+      { kind: 'win', face: '🏆', sound: 'mission', burst: { x: p.x, z: p.y, c: '#ffd166' }, card: BOSS[id].side ? ['Montanha conquistada', boss] : BOSS[id].chapter ? ['Capítulo ' + n + ' completo', boss] : n > 5 ? ['Capítulo 2 completo', 'A Lua Partida'] : ['Fragmento recuperado', n + ' de 5'], frags: BOSS[id].side || BOSS[id].chapter || n > 5 ? null : n, stage: { actors: [down, hero, gem] } })];
     var lia = person('lia', p.x + 2.2, p.y + 0.4, { mirror: true });
     var liaCam = [at(p.x + 2.2, p.y + 0.4, 6, -0.3, 1), at(p.x + 2.2, p.y + 0.4, 4, 0, 1)];
     if (id === 'golem_pedra') shots.push(
@@ -193,13 +195,13 @@
       talkBoss('Morvan me disse que minha filha tinha morrido... Ela está viva?'),
       say(s.name, heroVoice(), 'Está viva. E eu vou trazê-la de volta.', [at(hero.x, hero.y, 6, 0.9, 1), at(hero.x, hero.y, 4.5, 0.6, 1)], [down, hero], { kind: 'hero' }),
       talkBoss('Então vá à Torre do Eclipse. Traga a minha Lia para casa.', -0.4));
-    else if (BOSS[id].chapter) {
-      var ch = G.chapters.byBoss(id), friend = person('lia', p.x + 1.8, p.y + 1.4), guide = person(ch.npc[0], p.x - 1.9, p.y + 1.2);
+    else if (BOSS[id].chapter || BOSS[id].side) {
+      var ch = BOSS[id].side ? { npc: ['alpinista'], end: G.mountain.end } : G.chapters.byBoss(id), friend = person('lia', p.x + 2.8, p.y + 2), guide = person(ch.npc[0], p.x - 2.9, p.y + 1.8);
       ch.end.forEach(function (l, i) {
         if (l[0] === 'boss') return shots.push(talkBoss(l[1]));
         if (l[0] === 'narr') return shots.push(narr(l[1], near(9 + i, i % 2 ? 0.7 : -0.6), [down, hero, gem]));
         var a = l[0] === 'lia' ? friend : guide;
-        shots.push(say(a.name, l[0], l[1], [at(a.x, a.y, 6, -0.3, 1), at(a.x, a.y, 4, 0, 1)], [hero, a]));
+        shots.push(say(a.name, l[0], l[1], [at(a.x, a.y, 6, -0.3, 1), at(a.x, a.y, 4, 0, 1)], [down, hero, a]));
       });
     }
     else if (id === 'nyx') shots.push(
@@ -211,7 +213,7 @@
       var free = person('lia', p.x + 1.3, p.y + 1.6), brasa = { gem: true, big: true, x: p.x, y: p.y };
       var vx = 25.5, vy = 18, village = [
         person('lia', vx, vy), person('anciao', vx - 1.6, vy - 0.5), person('crianca', vx + 1.1, vy + 0.3, { cheer: true, small: true }),
-        { monster: 'rei_sombrio', x: vx + 2.3, y: vy - 0.6, small: true }, person('ferreira', vx - 3, vy + 0.6, { cheer: true }),
+        { monster: 'rei_sombrio', x: vx + 2.3, y: vy - 0.6, small: true, freed: true }, person('ferreira', vx - 3, vy + 0.6, { cheer: true }),
         person('pipa', vx + 3.6, vy + 0.8, { cheer: true }), person('mercador', vx - 2.2, vy - 2, { cheer: true }), person('guarda', vx + 1.8, vy - 2.2, { cheer: true }),
         { look: s.hero, x: vx - 0.9, y: vy + 0.9, sword: true, name: s.name }];
       var town = function (actors, a, b) { return { map: 'vila', actors: actors, dawn: [a, b] }; };
