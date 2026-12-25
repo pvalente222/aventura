@@ -328,10 +328,77 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .arenaacoes .pot:not(:disabled){background:linear-gradient(#6fe08a,#1d8a48)}
 .roomcode{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--gold);user-select:all;-webkit-user-select:all}
 .card.product.pet .big-emoji{line-height:1;margin:0;min-height:0}.petpic{width:112px;height:112px}
+
+/* ===== telas compactas (celular) ===== */
+.layer>header{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top))}
+.layer>header strong{font-size:17px}
+.layer>header .btn{min-height:34px;padding:5px 12px}
+.layer>.body{padding:8px;font-size:13px}
+.layer>.body p{margin:4px 0}
+.layer>.body h2{margin:8px 0 5px;font-size:12px}
+.layer .card{padding:8px 10px;margin-bottom:6px;border-radius:14px}
+.layer .card h3{font-size:14px;margin-bottom:3px}
+.layer .grid{gap:6px}.layer .grid .card{margin:0}
+.layer .btn{min-height:34px;padding:5px 10px;font-size:13px}
+.layer .row{gap:6px}
+.layer .line{margin:4px 0}
+.layer .big-emoji{font-size:30px}
+.layer .frags{font-size:22px;margin:2px 0}
+.layer .card.step{padding:6px 10px}
+.layer .card.attr{gap:8px}.layer .attr .mid p{margin-bottom:3px}
+.layer .shopgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.layer .card.product{padding:7px;gap:3px}
+.layer .product p{font-size:11px;line-height:1.25}
+.layer .product .big-emoji{font-size:30px}
+.layer .shopgrid .petpic{width:70px;height:70px}
+.layer .shopbar{top:-8px;margin:-8px -8px 6px;padding:5px 8px}
+.layer .wallet{margin-bottom:4px;padding:2px 14px;font-size:15px}
+.layer .tab{padding:3px 0;gap:0}.layer .tab span{font-size:19px}
+.layer .ovo .egg{font-size:58px}
+.layer .chatlist{height:34vh}
+.layer .roomcode{font-size:30px}
+/* pets em linhas: desenho à esquerda, botões lado a lado */
+.layer .petlist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.layer .petlist .card.product{display:block;text-align:left;overflow:hidden}
+.petlist .card .big-emoji{float:left;width:76px;margin-right:8px;text-align:center}
+.layer .petlist .petpic{width:76px;height:76px}
+.petlist .card h3{display:inline;margin-right:6px}
+.petlist .card .rank{font-size:10px;padding:1px 7px}
+.layer .petlist .card p{margin:2px 0}
+.layer .petlist .card .btn{width:auto;display:inline-block;margin:3px 4px 2px 0}
+/* menu principal: cabe inteiro */
+.menu{grid-template-columns:repeat(4,1fr);gap:7px;padding:10px}
+.menu .btn{gap:2px}.menu .btn span{font-size:24px}.menu small{font-size:10px}
+.menu .close{min-height:34px}
+/* arena: a luta inteira numa tela só, sem rolar */
+.layer>.body.duel{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:6px;min-height:0}
+.body.duel>*{flex:none;width:100%}
+.body.duel .arenatopo{margin:0 auto}
+.body.duel .vida{margin:2px 0;height:16px}.body.duel .vida.mana{height:7px}
+.body.duel .arenapalco{flex:1;min-height:120px;margin:0 auto}
+.body.duel .arenacena{position:absolute;inset:0;width:100%;height:100%}
+.body.duel .arenabaixo{margin:0 auto;max-width:640px}
+.arenavez{display:flex;align-items:center;gap:8px}.arenavez .btn{margin-left:auto;min-height:28px;padding:2px 9px;font-size:11px}
+.layer .arenaacoes{margin:6px 0 0;gap:6px}.layer .arenaacoes .btn{min-height:42px;font-size:14px}
+.arenapalco .arenacena{aspect-ratio:8/5}.body.duel .arenacena{aspect-ratio:auto}
+.body:not(.duel) .arenapalco{max-width:min(640px,56vh)}
+@media (orientation:landscape) and (max-height:600px){
+.layer>header{padding:3px 10px}.layer>header .btn{min-height:28px}
+.layer>.body.duel{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr);max-width:none}
+.body.duel .arenatopo{grid-column:1/-1;max-width:none}
+.body.duel .arenapalco{grid-column:1;grid-row:2;min-height:0;max-width:none;height:100%}
+.body.duel .arenabaixo{grid-column:2;grid-row:2;align-self:center}
+.menu{grid-template-columns:repeat(6,1fr);width:min(600px,calc(100% - 20px));gap:6px}
+.menu::before{display:none}.menu .btn{min-height:52px}
+}
+@media (orientation:portrait){
+.body.duel .arenapalco{max-height:96vw}
+.body.duel .arenabaixo{margin-top:auto}
+}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '6371ccec62ba';</script>
+<script>window.APP_VERSION = '05f74af0b238';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -3764,7 +3831,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var keep = clock;
     clock = performance.now() / 1000;
     var shake = sc.hit && sc.hit.a === 'pow' && sc.hit.k > 0.5 && sc.hit.k < 0.75 ? Math.sin(clock * 70) * 0.09 : 0;
-    var ph = begin({ sky: '#2a1a52', fog: '#3c2766', sun: [0.8, 0.66, 0.5], amb: [0.66, 0.6, 0.8] }, [AX + shake, 3.9, AX + 9.3], [AX, 0.8, AX], 0.64, { w: W, h: H });
+    var ph = begin({ sky: '#2a1a52', fog: '#3c2766', sun: [0.8, 0.66, 0.5], amb: [0.66, 0.6, 0.8] }, [AX + shake, 3.9, AX + 9.3], [AX, 0.8, AX], Math.max(0.64, 2 * Math.atan(Math.tan(0.32) * 1.5 / (W / H))), { w: W, h: H });
     put(mesh.ball, trs(AX + 5, 6, AX - 14, 0, 0, 0, 2.2), color('#fff1c4'), { e: 1 });
     put(mesh.cyl, trs(AX, -0.6, AX, 0, 0, 0, 13, 1.1, 8), color('#4a3a6e'));
     put(mesh.cyl, trs(AX, -0.02, AX, 0, 0, 0, 9.6, 0.08, 5.6), color('#c9a878'));
@@ -6142,7 +6209,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       return (P.inSquad(b.u) - P.inSquad(a.u)) || P.ranks.indexOf(P.species[b.id].rank) - P.ranks.indexOf(P.species[a.id].rank) || (a.id < b.id ? -1 : a.id > b.id ? 1 : b.st - a.st || b.xp - a.xp);
     });
     el('p', 'hint', 'Para evoluir: junte cópias do mesmo pet, suba o nível dele e pague em ouro. Cópias fora do squad são usadas.', c);
-    var grid = el('div', 'grid shopgrid', null, c);
+    var grid = el('div', 'grid petlist', null, c);
     list.forEach(function (p) {
       var sp = P.species[p.id], on = P.inSquad(p.u);
       var k = card(grid, p.id, p.st, on ? ' on' : '');
@@ -6167,7 +6234,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     });
   }
   function album(c) {
-    var P = G.pets, grid = el('div', 'grid shopgrid', null, c);
+    var P = G.pets, grid = el('div', 'grid petlist', null, c);
     Object.keys(P.species).sort(function (a, b) { return P.ranks.indexOf(P.species[a].rank) - P.ranks.indexOf(P.species[b].rank); }).forEach(function (id) {
       var sp = P.species[id], n = P.count(id), seen = G.state.petsOwned.indexOf(id) >= 0;
       var k = card(grid, id, 1, seen ? '' : ' locked');
@@ -6668,7 +6735,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       if (mode === 'comprar') list = list.filter(function (l) { return !l.buyer && l.seller !== uid(); });
       wait.remove();
       if (!list.length) el('div', 'card', mode === 'meus' ? 'Você não tem anúncios.' : 'Nenhum pet à venda agora.', c);
-      var grid = el('div', 'grid shopgrid', null, c);
+      var grid = el('div', 'grid petlist', null, c);
       list.forEach(function (l) {
         var k = G.petCard(grid, l.pet, l.st);
         el('p', 'hint', 'Nível ' + G.pets.lv(l) + ' · ' + G.petRole(G.pets.species[l.pet]), k);
@@ -6695,7 +6762,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       return;
     }
     el('p', 'hint', 'Escolha um pet que não está no squad.', c);
-    var grid = el('div', 'grid shopgrid', null, c), n = 0;
+    var grid = el('div', 'grid petlist', null, c), n = 0;
     P.list().forEach(function (p) {
       if (P.inSquad(p.u) || P.list().length <= 1) return;
       n++;
@@ -7531,6 +7598,9 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     if (!tela || !tela.isConnected) { animando = false; return; }
     requestAnimationFrame(quadro);
     if (!G.state) return;
+    /* o desenho acompanha o tamanho que o quadro tem na tela */
+    var lw = Math.round(Math.min(720, tela.clientWidth * 1.6)), lh = Math.round(lw * tela.clientHeight / (tela.clientWidth || 1));
+    if (lw > 100 && lh > 60 && (Math.abs(tela.width - lw) > 2 || Math.abs(tela.height - lh) > 2)) { tela.width = lw; tela.height = lh; }
     var d = duelo, lados, golpe = null;
     if (d) {
       var ordem = [d.eu, 1 - d.eu];
@@ -7563,6 +7633,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     relogio = null;
     assinatura = sig();
     caixa.textContent = '';
+    caixa.classList.toggle('duel', !!duelo);
     if (recebido) {
       var c = el('div', 'card gold', undefined, caixa);
       el('h3', '', '⚔️ ' + recebido.stats.name + ' (nível ' + recebido.stats.level + ') desafiou você!', c);
@@ -7617,26 +7688,21 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var palco = el('div', 'arenapalco', undefined, caixa);
     palco.appendChild(cena());
     if (d.log.length) el('div', 'arenaplacar', d.log[0], palco);
-    var c = el('div', 'card' + (d.fim ? ' gold' : ''), undefined, caixa);
+    var c = el('div', 'card arenabaixo' + (d.fim ? ' gold' : ''), undefined, caixa);
     if (d.fim) {
       el('h3', '', d.fim.venceu ? '🏆 Você venceu!' : '💀 Você perdeu', c);
-      el('div', '', d.fim.motivo, c);
-      el('div', '', d.fim.premio, c);
+      el('div', '', d.fim.motivo + ' ' + d.fim.premio, c);
       botao(c, 'Voltar', function () { duelo = null; desenhar(); }).classList.add('buy');
     } else {
       var minha = d.vez === d.eu, eu = d.l[d.eu];
-      var linha = el('div', 'row', undefined, c);
+      var linha = el('div', 'arenavez', undefined, c);
       el('strong', '', minha ? 'Sua vez!' : 'Vez do oponente…', linha);
       relogio = el('span', '', contagem(), linha);
+      botao(linha, '🏳️ Desistir', desistir);
       var r = el('div', 'arenaacoes', undefined, c);
       [['atk', '⚔️ Atacar'], ['pow', '✨ Poder (' + custo(eu) + ' MP)'], ['def', '🛡️ Defender'], ['pot', '🧪 Poção (' + eu.pocoes + ')']].forEach(function (a) {
         botao(r, a[1], function () { agir(a[0]); }, !minha || !pode(eu, a[0])).classList.add(a[0]);
       });
-      botao(c, '🏳️ Desistir', desistir);
-    }
-    if (d.log.length > 1) {
-      var l = el('div', 'card', undefined, caixa);
-      d.log.slice(1).forEach(function (x) { el('div', '', x, l); });
     }
   }
 

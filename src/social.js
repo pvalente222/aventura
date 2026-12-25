@@ -225,7 +225,7 @@
       if (mode === 'comprar') list = list.filter(function (l) { return !l.buyer && l.seller !== uid(); });
       wait.remove();
       if (!list.length) el('div', 'card', mode === 'meus' ? 'Você não tem anúncios.' : 'Nenhum pet à venda agora.', c);
-      var grid = el('div', 'grid shopgrid', null, c);
+      var grid = el('div', 'grid petlist', null, c);
       list.forEach(function (l) {
         var k = G.petCard(grid, l.pet, l.st);
         el('p', 'hint', 'Nível ' + G.pets.lv(l) + ' · ' + G.petRole(G.pets.species[l.pet]), k);
@@ -252,7 +252,7 @@
       return;
     }
     el('p', 'hint', 'Escolha um pet que não está no squad.', c);
-    var grid = el('div', 'grid shopgrid', null, c), n = 0;
+    var grid = el('div', 'grid petlist', null, c), n = 0;
     P.list().forEach(function (p) {
       if (P.inSquad(p.u) || P.list().length <= 1) return;
       n++;

@@ -314,3 +314,70 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .arenaacoes .pot:not(:disabled){background:linear-gradient(#6fe08a,#1d8a48)}
 .roomcode{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--gold);user-select:all;-webkit-user-select:all}
 .card.product.pet .big-emoji{line-height:1;margin:0;min-height:0}.petpic{width:112px;height:112px}
+
+/* ===== telas compactas (celular) ===== */
+.layer>header{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top))}
+.layer>header strong{font-size:17px}
+.layer>header .btn{min-height:34px;padding:5px 12px}
+.layer>.body{padding:8px;font-size:13px}
+.layer>.body p{margin:4px 0}
+.layer>.body h2{margin:8px 0 5px;font-size:12px}
+.layer .card{padding:8px 10px;margin-bottom:6px;border-radius:14px}
+.layer .card h3{font-size:14px;margin-bottom:3px}
+.layer .grid{gap:6px}.layer .grid .card{margin:0}
+.layer .btn{min-height:34px;padding:5px 10px;font-size:13px}
+.layer .row{gap:6px}
+.layer .line{margin:4px 0}
+.layer .big-emoji{font-size:30px}
+.layer .frags{font-size:22px;margin:2px 0}
+.layer .card.step{padding:6px 10px}
+.layer .card.attr{gap:8px}.layer .attr .mid p{margin-bottom:3px}
+.layer .shopgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.layer .card.product{padding:7px;gap:3px}
+.layer .product p{font-size:11px;line-height:1.25}
+.layer .product .big-emoji{font-size:30px}
+.layer .shopgrid .petpic{width:70px;height:70px}
+.layer .shopbar{top:-8px;margin:-8px -8px 6px;padding:5px 8px}
+.layer .wallet{margin-bottom:4px;padding:2px 14px;font-size:15px}
+.layer .tab{padding:3px 0;gap:0}.layer .tab span{font-size:19px}
+.layer .ovo .egg{font-size:58px}
+.layer .chatlist{height:34vh}
+.layer .roomcode{font-size:30px}
+/* pets em linhas: desenho à esquerda, botões lado a lado */
+.layer .petlist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.layer .petlist .card.product{display:block;text-align:left;overflow:hidden}
+.petlist .card .big-emoji{float:left;width:76px;margin-right:8px;text-align:center}
+.layer .petlist .petpic{width:76px;height:76px}
+.petlist .card h3{display:inline;margin-right:6px}
+.petlist .card .rank{font-size:10px;padding:1px 7px}
+.layer .petlist .card p{margin:2px 0}
+.layer .petlist .card .btn{width:auto;display:inline-block;margin:3px 4px 2px 0}
+/* menu principal: cabe inteiro */
+.menu{grid-template-columns:repeat(4,1fr);gap:7px;padding:10px}
+.menu .btn{gap:2px}.menu .btn span{font-size:24px}.menu small{font-size:10px}
+.menu .close{min-height:34px}
+/* arena: a luta inteira numa tela só, sem rolar */
+.layer>.body.duel{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:6px;min-height:0}
+.body.duel>*{flex:none;width:100%}
+.body.duel .arenatopo{margin:0 auto}
+.body.duel .vida{margin:2px 0;height:16px}.body.duel .vida.mana{height:7px}
+.body.duel .arenapalco{flex:1;min-height:120px;margin:0 auto}
+.body.duel .arenacena{position:absolute;inset:0;width:100%;height:100%}
+.body.duel .arenabaixo{margin:0 auto;max-width:640px}
+.arenavez{display:flex;align-items:center;gap:8px}.arenavez .btn{margin-left:auto;min-height:28px;padding:2px 9px;font-size:11px}
+.layer .arenaacoes{margin:6px 0 0;gap:6px}.layer .arenaacoes .btn{min-height:42px;font-size:14px}
+.arenapalco .arenacena{aspect-ratio:8/5}.body.duel .arenacena{aspect-ratio:auto}
+.body:not(.duel) .arenapalco{max-width:min(640px,56vh)}
+@media (orientation:landscape) and (max-height:600px){
+.layer>header{padding:3px 10px}.layer>header .btn{min-height:28px}
+.layer>.body.duel{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto minmax(0,1fr);max-width:none}
+.body.duel .arenatopo{grid-column:1/-1;max-width:none}
+.body.duel .arenapalco{grid-column:1;grid-row:2;min-height:0;max-width:none;height:100%}
+.body.duel .arenabaixo{grid-column:2;grid-row:2;align-self:center}
+.menu{grid-template-columns:repeat(6,1fr);width:min(600px,calc(100% - 20px));gap:6px}
+.menu::before{display:none}.menu .btn{min-height:52px}
+}
+@media (orientation:portrait){
+.body.duel .arenapalco{max-height:96vw}
+.body.duel .arenabaixo{margin-top:auto}
+}

@@ -39,7 +39,7 @@
       return (P.inSquad(b.u) - P.inSquad(a.u)) || P.ranks.indexOf(P.species[b.id].rank) - P.ranks.indexOf(P.species[a.id].rank) || (a.id < b.id ? -1 : a.id > b.id ? 1 : b.st - a.st || b.xp - a.xp);
     });
     el('p', 'hint', 'Para evoluir: junte cópias do mesmo pet, suba o nível dele e pague em ouro. Cópias fora do squad são usadas.', c);
-    var grid = el('div', 'grid shopgrid', null, c);
+    var grid = el('div', 'grid petlist', null, c);
     list.forEach(function (p) {
       var sp = P.species[p.id], on = P.inSquad(p.u);
       var k = card(grid, p.id, p.st, on ? ' on' : '');
@@ -64,7 +64,7 @@
     });
   }
   function album(c) {
-    var P = G.pets, grid = el('div', 'grid shopgrid', null, c);
+    var P = G.pets, grid = el('div', 'grid petlist', null, c);
     Object.keys(P.species).sort(function (a, b) { return P.ranks.indexOf(P.species[a].rank) - P.ranks.indexOf(P.species[b].rank); }).forEach(function (id) {
       var sp = P.species[id], n = P.count(id), seen = G.state.petsOwned.indexOf(id) >= 0;
       var k = card(grid, id, 1, seen ? '' : ' locked');

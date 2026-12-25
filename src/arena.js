@@ -368,6 +368,9 @@
     if (!tela || !tela.isConnected) { animando = false; return; }
     requestAnimationFrame(quadro);
     if (!G.state) return;
+    /* o desenho acompanha o tamanho que o quadro tem na tela */
+    var lw = Math.round(Math.min(720, tela.clientWidth * 1.6)), lh = Math.round(lw * tela.clientHeight / (tela.clientWidth || 1));
+    if (lw > 100 && lh > 60 && (Math.abs(tela.width - lw) > 2 || Math.abs(tela.height - lh) > 2)) { tela.width = lw; tela.height = lh; }
     var d = duelo, lados, golpe = null;
     if (d) {
       var ordem = [d.eu, 1 - d.eu];
@@ -400,6 +403,7 @@
     relogio = null;
     assinatura = sig();
     caixa.textContent = '';
+    caixa.classList.toggle('duel', !!duelo);
     if (recebido) {
       var c = el('div', 'card gold', undefined, caixa);
       el('h3', '', '⚔️ ' + recebido.stats.name + ' (nível ' + recebido.stats.level + ') desafiou você!', c);
@@ -454,26 +458,21 @@
     var palco = el('div', 'arenapalco', undefined, caixa);
     palco.appendChild(cena());
     if (d.log.length) el('div', 'arenaplacar', d.log[0], palco);
-    var c = el('div', 'card' + (d.fim ? ' gold' : ''), undefined, caixa);
+    var c = el('div', 'card arenabaixo' + (d.fim ? ' gold' : ''), undefined, caixa);
     if (d.fim) {
       el('h3', '', d.fim.venceu ? '🏆 Você venceu!' : '💀 Você perdeu', c);
-      el('div', '', d.fim.motivo, c);
-      el('div', '', d.fim.premio, c);
+      el('div', '', d.fim.motivo + ' ' + d.fim.premio, c);
       botao(c, 'Voltar', function () { duelo = null; desenhar(); }).classList.add('buy');
     } else {
       var minha = d.vez === d.eu, eu = d.l[d.eu];
-      var linha = el('div', 'row', undefined, c);
+      var linha = el('div', 'arenavez', undefined, c);
       el('strong', '', minha ? 'Sua vez!' : 'Vez do oponente…', linha);
       relogio = el('span', '', contagem(), linha);
+      botao(linha, '🏳️ Desistir', desistir);
       var r = el('div', 'arenaacoes', undefined, c);
       [['atk', '⚔️ Atacar'], ['pow', '✨ Poder (' + custo(eu) + ' MP)'], ['def', '🛡️ Defender'], ['pot', '🧪 Poção (' + eu.pocoes + ')']].forEach(function (a) {
         botao(r, a[1], function () { agir(a[0]); }, !minha || !pode(eu, a[0])).classList.add(a[0]);
       });
-      botao(c, '🏳️ Desistir', desistir);
-    }
-    if (d.log.length > 1) {
-      var l = el('div', 'card', undefined, caixa);
-      d.log.slice(1).forEach(function (x) { el('div', '', x, l); });
     }
   }
 
