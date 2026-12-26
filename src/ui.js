@@ -154,6 +154,71 @@
     el('span', null, label.slice(0, cut), mb);
     el('small', null, label.slice(cut + 1), mb);
   }
+  /* telas compridas viram páginas, com setas no topo, para não precisar rolar */
+  var SEM_PAGINAS = { chat: 1, sala: 1, arena: 1 };
+  var repaginar = null;
+  function paginar(tela, head, corpo, fechar) {
+    var pag = 0, total = 1, marcado = false, nav = el('div', 'pager');
+    head.insertBefore(nav, fechar);
+    var antes = btn('‹', function () { pag--; aplicar(); }, nav);
+    var conta = el('span', null, '', nav);
+    var depois = btn('›', function () { pag++; aplicar(); }, nav);
+    antes.setAttribute('aria-label', 'Página anterior');
+    depois.setAttribute('aria-label', 'Próxima página');
+    function aplicar() {
+      marcado = false;
+      if (!tela.isConnected) return;
+      var itens = [], grades = [], fixo = 0;
+      corpo.querySelectorAll('.pg-off').forEach(function (e) { e.classList.remove('pg-off'); });
+      /* grades e caixas sem estilo contam pelo que têm dentro */
+      (function juntar(pai) {
+        Array.prototype.forEach.call(pai.children, function (f) {
+          if (f.classList.contains('shopbar')) fixo += f.offsetHeight;
+          else if (f.classList.contains('grid') || (f.tagName === 'DIV' && !f.className)) { juntar(f); grades.push(f); }
+          else itens.push(f);
+        });
+      })(corpo);
+      var topo = corpo.getBoundingClientRect().top - corpo.scrollTop, estilo = getComputedStyle(corpo);
+      var cabe = corpo.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom) - fixo;
+      /* junta o que está na mesma linha */
+      var linhas = [];
+      itens.forEach(function (e) {
+        var r = e.getBoundingClientRect();
+        if (!r.height) return;
+        var y = r.top - topo, ult = linhas[linhas.length - 1];
+        if (ult && y < ult.y + 4) { ult.fim = Math.max(ult.fim, y + r.height); ult.itens.push(e); } else linhas.push({ y: y, fim: y + r.height, itens: [e] });
+      });
+      var paginas = [], atual = [];
+      linhas.forEach(function (l) {
+        if (atual.length && l.fim - atual[0].y > cabe) {
+          var leva = [];
+          /* título não fica sozinho no fim da página */
+          if (atual.length > 1 && atual[atual.length - 1].itens[0].tagName === 'H2') leva.push(atual.pop());
+          paginas.push(atual); atual = leva;
+        }
+        atual.push(l);
+      });
+      paginas.push(atual);
+      total = paginas.length;
+      pag = Math.max(0, Math.min(pag, total - 1));
+      paginas.forEach(function (p, i) {
+        if (i !== pag) p.forEach(function (l) { l.itens.forEach(function (e) { e.classList.add('pg-off'); }); });
+      });
+      grades.forEach(function (g) { if (!g.querySelector(':scope > :not(.pg-off)')) g.classList.add('pg-off'); });
+      nav.hidden = total < 2;
+      conta.textContent = (pag + 1) + '/' + total;
+      antes.disabled = pag === 0;
+      depois.disabled = pag === total - 1;
+      corpo.scrollTop = 0;
+    }
+    function marcar() { if (!marcado) { marcado = true; requestAnimationFrame(aplicar); } }
+    corpo.addEventListener('click', function (e) { if (e.target.closest('.tab')) pag = 0; }, true); /* aba nova começa na primeira página */
+    new MutationObserver(marcar).observe(corpo, { childList: true, subtree: true });
+    repaginar = marcar;
+    aplicar();
+  }
+  window.addEventListener('resize', function () { if (repaginar) repaginar(); });
+
   function closePanel() {
     if (layer) layer.remove();
     layer = null;
@@ -171,8 +236,12 @@
     layer = el('div', 'layer', null, app);
     var head = el('header', null, null, layer);
     el('strong', null, p.label, head);
-    btn('✕ Fechar', closePanel, head);
-    p.render(el('div', 'body', null, layer));
+    var fechar = btn('✕ Fechar', closePanel, head);
+    var corpo = el('div', 'body', null, layer);
+    layer.dataset.p = id;
+    p.render(corpo);
+    repaginar = null;
+    if (!SEM_PAGINAS[id]) paginar(layer, head, corpo, fechar);
   }
 
   function bag(c) {
@@ -206,9 +275,12 @@
       var x = btn('Receber', function () { G.prog.claimBounty(b.slot); quests(c); refresh(); }, row);
       x.disabled = b.have < b.need;
     });
-    var chapter = '', done = 0;
+    var chapter = '', done = 0, abertos = [], depois = 0;
     G.data.progression.quests.forEach(function (q) {
       if (G.state.flags['quest_' + q.id]) { done++; return; }
+      /* só os dois capítulos atuais (e o que já dá para receber), para a lista não ficar enorme */
+      if (abertos.indexOf(q.chapter) < 0 && abertos.length < 2) abertos.push(q.chapter);
+      if (abertos.indexOf(q.chapter) < 0 && G.prog.questProgress(q) < q.count) { depois++; return; }
       if (q.chapter !== chapter) el('h2', null, chapter = q.chapter, c);
       var card = el('div', 'card', null, c), n = G.prog.questProgress(q);
       el('h3', null, q.name, card);
@@ -216,7 +288,7 @@
       el('i', null, null, el('div', 'prog', null, card)).style.width = (n / q.count * 100) + '%';
       if (n >= q.count) btn('Receber recompensa', function () { G.prog.claimQuest(q.id); quests(c); refresh(); }, card);
     });
-    el('div', 'card', '✔ Missões concluídas: ' + done + ' de ' + G.data.progression.quests.length, c);
+    el('div', 'card', '✔ Missões concluídas: ' + done + ' de ' + G.data.progression.quests.length + (depois ? ' · mais ' + depois + ' aparecem conforme você avança' : ''), c);
   }
 
   function travel(c) {

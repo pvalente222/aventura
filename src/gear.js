@@ -138,7 +138,7 @@
       el('i', null, null, el('div', 'prog', null, mid)).style.width = (n / MAX_ATTR * 100) + '%';
       btn('+1', function () { if (add(x[0])) { G.sound.play('pet'); attrPanel(c); } }, card).disabled = !free() || n >= MAX_ATTR;
     });
-    var r = btn('Redistribuir pontos (' + s.level * 50 + ' 🪙)', function () { if (reset()) attrPanel(c); }, c);
+    var r = btn('Redistribuir pontos (' + s.level * 50 + ' 🪙)', function () { if (reset()) attrPanel(c); }, top);
     r.disabled = !spent() || s.gold < s.level * 50;
   }
 

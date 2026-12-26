@@ -381,3 +381,28 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .body.duel .arenapalco{max-height:96vw}
 .body.duel .arenabaixo{margin-top:auto}
 }
+/* páginas em vez de rolagem */
+.pg-off{display:none!important}
+.pager{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px}
+.pager[hidden]{display:none}
+.layer>header .pager .btn{min-width:44px;font-size:20px;line-height:1;padding:2px 10px}
+.pager span{font-size:13px;min-width:34px;text-align:center}
+@media (orientation:landscape) and (max-height:600px){
+.layer>.body{max-width:960px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+/* listas compridas lado a lado */
+.layer:is([data-p="atributos"],[data-p="equip"],[data-p="jornada"],[data-p="missoes"],[data-p="poderes"],[data-p="baus"],[data-p="ajuda"],[data-p="mochila"])>.body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;column-gap:6px}
+.layer:is([data-p="atributos"],[data-p="equip"],[data-p="jornada"],[data-p="missoes"],[data-p="poderes"],[data-p="baus"],[data-p="ajuda"],[data-p="mochila"])>.body>:is(h2,.card.gold){grid-column:1/-1}
+.layer[data-p="atributos"]>.body{grid-template-columns:repeat(2,minmax(0,1fr))}
+.layer[data-p="mochila"]>.body>.card:only-child{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:600px){
+.layer[data-p="baus"]>.body>.card:not(.chest):not(:has(table)){grid-column:1/-1}
+.layer[data-p="baus"] table.drops{font-size:11px;width:100%}
+.layer[data-p="baus"] table.drops :is(td,th){padding:3px 2px}
+.layer[data-p="ajuda"]>.body>.btn{align-self:start}
+}
+.layer .days span{aspect-ratio:auto;min-height:38px}
+@media (orientation:landscape) and (max-height:600px){
+.layer[data-p="loja"]>.body div:not([class]):has(>.gear){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6px}
+.layer[data-p="loja"]>.body div:not([class]):has(>.gear)>:is(h2,.card.gold){grid-column:1/-1}
+}

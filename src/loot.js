@@ -90,10 +90,13 @@
     });
     el('h2', null, 'Chance de cada monstro deixar um baú', c);
     el('div', 'card', 'Campeões dourados têm 4 vezes mais chance. Chefes sempre deixam um baú lendário.', c);
-    var table = el('table', 'drops', null, el('div', 'card', null, c));
-    var head = el('tr', null, null, table);
-    ['Monstro', 'Comum', 'Incomum', 'Raro', 'Lendário'].forEach(function (t, i) { el('th', i ? 't' + (i - 1) : null, t, head); });
-    Object.keys(DROPS).forEach(function (id) {
+    var table;
+    Object.keys(DROPS).forEach(function (id, n) {
+      if (n % 6 === 0) { /* tabela em blocos, para caber na tela */
+        table = el('table', 'drops', null, el('div', 'card', null, c));
+        var head = el('tr', null, null, table);
+        ['Monstro', 'Comum', 'Incom.', 'Raro', 'Lend.'].forEach(function (t, i) { el('th', i ? 't' + (i - 1) : null, t, head); });
+      }
       var tr = el('tr', null, null, table);
       el('td', null, G.data.monsters[id].name, tr);
       DROPS[id].forEach(function (v) { el('td', null, v + '%', tr); });

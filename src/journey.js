@@ -154,6 +154,7 @@
     };
     el('h2', null, 'Seu caminho', c);
     STEPS.forEach(function (st, k) {
+      if (k < now - 2 || k > now + 6) return; /* só o trecho perto de onde você está */
       var card = el('div', 'card step' + (k < now ? ' done' : k === now ? ' now' : ''), null, c);
       el('h3', null, (k < now ? '✔ ' : k === now ? '➜ ' : '🔒 ') + st.title, card);
       if (k === now) el('p', null, goal().text + '. ' + st.why, card);
