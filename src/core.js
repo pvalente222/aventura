@@ -37,7 +37,7 @@
       facing: { x: 0, y: 1 },
       powers: ['golpe_luz'], inventory: {}, flags: {}, kills: {},
       passes: [], codes: [], wins: 0, losses: 0,
-      hero: { body: 'm', outfit: 0, skin: '#e8b791', hair: '#4a2c1a', style: 0, cloth: '#3b6fd4', acc: 0, eyes: '#2a1d18' },
+      hero: { body: 'm', outfit: 0, skin: '#e8b791', hair: '#4a2c1a', style: 0, cloth: '#3b6fd4', acc: 0, eyes: '#2a1d18', face: 0, back: 0, detail: '#e0303f', noArmor: 0 },
       buffs: {}, stats: {}, bounty: {}, attr: {}, gear: {}, pet: '', squad: [], admin: false, petsOwned: [], petXp: {}, savedAt: 0
     };
   }

@@ -171,10 +171,10 @@
   function color(c) { return typeof c === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c); }
   function safeHero(json) {
     try {
-      var h = JSON.parse(json), o = { body: h.body === 'f' ? 'f' : 'm', outfit: Number(h.outfit) || 0, style: Number(h.style) || 0, acc: Number(h.acc) || 0, sword: true }, w = h.wpn || {};
+      var h = JSON.parse(json), o = { body: h.body === 'f' ? 'f' : 'm', outfit: Number(h.outfit) || 0, style: Number(h.style) || 0, acc: Number(h.acc) || 0, face: Number(h.face) || 0, back: Number(h.back) || 0, sword: true }, w = h.wpn || {};
       if (color(w.color) && /^[a-z]{1,12}$/.test(w.kind) && /^[a-z]{1,12}$/.test(w.id)) o.wpn = { id: w.id, kind: w.kind, color: w.color, glow: !!w.glow };
       if (/^[a-z]{1,12}$/.test(h.armor)) o.armor = h.armor;
-      ['skin', 'cloth', 'hair', 'eyes', 'arm', 'hat', 'crown'].forEach(function (k) { if (color(h[k])) o[k] = h[k]; });
+      ['skin', 'cloth', 'hair', 'eyes', 'detail', 'arm', 'hat', 'crown'].forEach(function (k) { if (color(h[k])) o[k] = h[k]; });
       o.skin = o.skin || '#e0b090'; o.cloth = o.cloth || '#3566c4'; o.hair = o.hair || '#3a2418';
       return o;
     } catch (e) { return null; }

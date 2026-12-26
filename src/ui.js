@@ -387,8 +387,18 @@
     el('h2', null, 'Crie seu herói', scr);
     var spacer = el('div', 'spacer', null, scr);
     var form = el('div', 'form card', null, scr);
+    /* versões antigas guardavam óculos e asas como acessório */
+    if (h.acc === 5) { h.acc = 0; h.face = 1; }
+    if (h.acc === 6) { h.acc = 0; h.back = 2; }
+    var abas = el('div', 'abas', null, form), paginas = [];
+    function aba(nome) {
+      var pag = el('div', 'aba', null, form), b = btn(nome, function () { abrir(pag); }, abas, 'btn opt');
+      paginas.push([pag, b]);
+      return pag;
+    }
+    function abrir(p) { paginas.forEach(function (x) { x[0].hidden = x[0] !== p; x[1].classList.toggle('on', x[0] === p); }); form.scrollTop = 0; }
     function group(title, options, key, swatch) {
-      var g = el('div', 'group', null, form);
+      var g = el('div', 'group', null, paginas[paginas.length - 1][0]);
       el('b', null, title, g);
       var row = el('div', 'row', null, g);
       options.forEach(function (o) {
@@ -397,15 +407,30 @@
         b.dataset.k = key; b.dataset.v = o[1];
       });
     }
+    function num(nomes) { return nomes.map(function (n, i) { return [n, i]; }); }
+    var CORES = [['preto', '#17120f'], ['castanho', '#4a2c1a'], ['loiro', '#e3b64f'], ['ruivo', '#b8431f'], ['branco', '#e9e9ee'], ['azul', '#3b7ee0'], ['rosa', '#e968a8'], ['verde', '#3fbf6a'], ['roxo', '#8a4fe0'], ['turquesa', '#2fd0c4'], ['prata', '#b8bccb'], ['vinho', '#7a1f3a']];
+    var TINTAS = [['azul', '#3b6fd4'], ['vermelho', '#c23b4e'], ['verde', '#2f9a62'], ['roxo', '#7b4fc9'], ['preto', '#2b2b38'], ['rosa', '#e06aa0'], ['amarelo', '#e0a828'], ['branco', '#d8dbe8'], ['turquesa', '#1f9a9a'], ['laranja', '#e0702a'], ['marinho', '#1f2f6a'], ['menta', '#8fe0b0'], ['lilás', '#c0a0f0'], ['marrom', '#6b4226']];
+
+    var primeira = aba('Corpo');
     group('Personagem', [['Masculino', 'm'], ['Feminino', 'f']], 'body');
-    group('Roupa', [['Aventura', 0], ['Armadura', 1], ['Mago', 2], ['Ninja', 3], ['Realeza', 4]], 'outfit');
-    group('Acessório', [['Nenhum', 0], ['👑 Coroa', 1], ['🎩 Chapéu', 2], ['🐱 Orelhas', 3], ['🎀 Faixa', 4], ['👓 Óculos', 5], ['🦋 Asas', 6], ['😇 Auréola', 7]], 'acc');
-    group('Cor dos olhos', [['castanho', '#2a1d18'], ['azul', '#1f6fd4'], ['verde', '#1f8a4a'], ['mel', '#a86a18'], ['roxo', '#7a3fd0'], ['vermelho', '#c2203a']], 'eyes', true);
-    group('Cabelo', [['Curto', 0], ['Longo', 1], ['Rabo', 2], ['Cacheado', 3], ['Moicano', 4]], 'style');
-    group('Cor do cabelo', [['preto', '#17120f'], ['castanho', '#4a2c1a'], ['loiro', '#e3b64f'], ['ruivo', '#b8431f'], ['branco', '#e9e9ee'], ['azul', '#3b7ee0'], ['rosa', '#e968a8'], ['verde', '#3fbf6a'], ['roxo', '#8a4fe0'], ['turquesa', '#2fd0c4']], 'hair', true);
     group('Cor da pele', [['1', '#ffdfc4'], ['2', '#f0c4a0'], ['3', '#e8b791'], ['4', '#c98d65'], ['5', '#a5673f'], ['6', '#7a4a2c'], ['7', '#4f2f1f']], 'skin', true);
-    group('Cor da roupa', [['azul', '#3b6fd4'], ['vermelho', '#c23b4e'], ['verde', '#2f9a62'], ['roxo', '#7b4fc9'], ['preto', '#2b2b38'], ['rosa', '#e06aa0'], ['amarelo', '#e0a828'], ['branco', '#d8dbe8'], ['turquesa', '#1f9a9a'], ['laranja', '#e0702a']], 'cloth', true);
+    group('Cor dos olhos', [['castanho', '#2a1d18'], ['azul', '#1f6fd4'], ['verde', '#1f8a4a'], ['mel', '#a86a18'], ['roxo', '#7a3fd0'], ['vermelho', '#c2203a'], ['cinza', '#6a7488'], ['rosa', '#d0408a']], 'eyes', true);
     if (!G.pets.owns(s.pet)) group('Seu primeiro pet', [['\uE001 Fagulha', 'fagulha'], ['\uE002 Brotinho', 'brotinho'], ['\uE003 Morcegaz', 'morcegaz']], 'pet');
+    aba('Cabelo');
+    group('Corte', num(['Curto', 'Longo', 'Rabo', 'Cacheado', 'Moicano', 'Chanel', 'Chiquinhas', 'Coque', 'Espetado', 'Black power', 'Trança', 'Franjão']), 'style');
+    group('Cor do cabelo', CORES, 'hair', true);
+    aba('Roupa');
+    group('Modelo', num(['Aventura', 'Armadura', 'Mago', 'Ninja', 'Realeza', 'Moletom', 'Explorador', 'Gala', 'Quimono', 'Pirata', 'Jaqueta']), 'outfit');
+    group('Armadura equipada', [['Mostrar', 0], ['Esconder (ver a roupa)', 1]], 'noArmor');
+    aba('Cores');
+    group('Cor principal', TINTAS, 'cloth', true);
+    group('Cor dos detalhes', TINTAS, 'detail', true);
+    aba('Enfeites');
+    group('Na cabeça', [['Nada', 0], ['Coroa', 1], ['Chapéu', 2], ['Gatinho', 3], ['Faixa', 4], ['Auréola', 7], ['Boné', 8], ['Laço', 9], ['Flores', 10], ['Chifres', 11], ['Fones', 12], ['Cartola', 13], ['Coelho', 14]], 'acc');
+    aba('Extras');
+    group('No rosto', num(['Nada', 'Óculos', 'Escuros', 'Sardas', 'Barba', 'Bigode', 'Pintura', 'Máscara', 'Tapa-olho']), 'face');
+    group('Nas costas', num(['Nada', 'Capa', 'Asas de anjo', 'Asas de fada', 'Mochila', 'Asas de dragão', 'Espadas']), 'back');
+    abrir(primeira);
     function mark() {
       form.querySelectorAll('[data-k]').forEach(function (b) {
         var v = b.dataset.k === 'pet' ? pet : String(h[b.dataset.k]);
@@ -526,6 +551,7 @@
     addPanel('jornada', '🎯 Jornada', G.journey.panel);
     addPanel('missoes', '📜 Missões', quests);
     addPanel('mapa', '🗺️ Mapa', travel);
+    btn('👑 Visual', function () { menu.hidden = true; G.engine.stop(); creator(function () { G.save(); play(); }); }, menu, 'btn');
     addPanel('pets', '🐾 Pets', function (c) { G.petPanel(c); });
     addPanel('poderes', '✨ Poderes', powers);
     addPanel('loja', '🛒 Loja', function (c) { G.shop.render(c); });

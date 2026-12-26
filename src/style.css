@@ -406,3 +406,10 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .layer[data-p="loja"]>.body div:not([class]):has(>.gear){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6px}
 .layer[data-p="loja"]>.body div:not([class]):has(>.gear)>:is(h2,.card.gold){grid-column:1/-1}
 }
+/* criação do herói em abas */
+.creator .abas{display:flex;gap:4px;position:sticky;top:0;z-index:1;padding-bottom:6px;background:#1b1630}
+.creator .abas .btn{flex:1;min-width:0;padding:6px 1px;font-size:12px}
+.creator .aba .group{margin-bottom:6px}
+.creator .aba .row{gap:5px}
+.creator .aba .btn.opt{padding:5px 9px;font-size:13px}
+.creator .aba .sw{width:30px;height:30px;min-width:30px}
