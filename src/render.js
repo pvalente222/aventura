@@ -1341,8 +1341,9 @@
     var rel = relevo(map);
     if (rel[0]) {
       REL = rel;
-      if (!cine) { at = [s.x + jx, asp < 1 ? 1.7 : 2.2, s.y - (asp < 1 ? 1.6 : 2.6)]; eye = [at[0], at[1] + dist * 0.43, at[2] + dist * 0.9]; }
-      var chao = alto(at[0], at[2]);
+      /* herói no meio da tela (um pouco abaixo do centro em pé), câmera só um pouco mais baixa que nos outros mapas */
+      if (!cine) { at = [s.x + jx, 0.6, s.y + (asp < 1 ? 0.5 : -0.3)]; eye = [at[0], at[1] + dist * 0.72, at[2] + dist * 0.7]; }
+      var chao = cine ? alto(at[0], at[2]) : alto(s.x, s.y);
       at = [at[0], at[1] + chao, at[2]]; eye = [eye[0], eye[1] + chao, eye[2]];
     }
     var H = begin(th, eye, at, rel[0] && !cine ? 0.78 : 0.72);
