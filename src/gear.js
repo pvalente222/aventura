@@ -24,14 +24,19 @@
     w('prisma', 'Machado Prisma', 480, 60, 55000, 'machado', '#d07aff', 0.18, null, 'Quebra a luz em cores.'),
     w('celeste', 'Martelo Celeste', 820, 74, 110000, 'martelo', '#fff3b0', 0.2, null, 'Pesa como um trovão.'),
     w('infinito', 'Lâmina das Mil Auroras', 1500, 86, 200000, 'espada', '#ff9ae0', 0.25, null, 'A arma de uma lenda.')
+    ,
+    admin(w('criador', 'Espada do Criador', 2600, 1, 0, 'espada', '#ff3ad0', 0.35, null, 'Forjada antes da primeira aurora.')),
+    admin(w('juizo', 'Martelo do Juízo', 2400, 1, 0, 'martelo', '#3affe0', 0.3, null, 'Só os guardiões do mundo o erguem.'))
   ];
+  function admin(x) { x.adm = true; return x; }
   function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: price, color: color }; }
   var ARMORS = [
     a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 120, '#a8692f'),
     a('ferro', 'Cota de Ferro', 7, 50, 7, 600, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 1600, '#6fd0ff'),
     a('brasa', 'Armadura de Brasa', 18, 170, 16, 3000, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 4500, '#2fa86a'),
     a('coral', 'Couraça de Coral', 60, 800, 32, 9000, '#e8607a'), a('areia', 'Manto do Faraó', 120, 1800, 46, 22000, '#e3b64f'),
-    a('celeste', 'Armadura Celeste', 260, 4200, 66, 80000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 180000, '#4a1a7a')
+    a('celeste', 'Armadura Celeste', 260, 4200, 66, 80000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 180000, '#4a1a7a'),
+    admin(a('divina', 'Armadura do Criador', 950, 18000, 1, 0, '#ffd700'))
   ];
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
@@ -83,7 +88,7 @@
   function info(type) { var g = bag(); return type === 'arm' ? { list: ARMORS, own: g.arms, key: 'armor' } : { list: WEAPONS, own: g.owned, key: 'weapon' }; }
   function buy(type, id) {
     var t = info(type), x = find(t.list, id), s = G.state;
-    if (t.own[x.id] != null || x.boss || s.level < x.level || s.gold < x.price) return false;
+    if (t.own[x.id] != null || x.boss || x.adm || s.level < x.level || s.gold < x.price) return false;
     s.gold -= x.price; t.own[x.id] = 0; s.gear[t.key] = x.id;
     G.sound.play('chest'); changed();
     return true;
@@ -150,6 +155,7 @@
       el('h2', null, sec[1], c);
       var t = info(sec[0]);
       t.list.forEach(function (x) {
+        if (x.adm && t.own[x.id] == null) return; /* só aparece para quem ganhou pelo painel */
         var plus = t.own[x.id], has = plus != null, on = g[t.key] === x.id || (!g[t.key] && x === t.list[0]);
         var card = el('div', 'card gear' + (on ? ' on' : ''), null, c);
         el('h3', null, x.name + (has && plus ? ' +' + plus : '') + (on ? ' · em uso' : ''), card);
@@ -168,11 +174,19 @@
     c.scrollTop = top;
   }
 
+  function catalog(type) { return type === 'arm' ? ARMORS : WEAPONS; }
+  /* presente do painel: entrega a peça já com a melhoria */
+  function grant(type, id, plus) {
+    var t = info(type), x = find(t.list, id);
+    if (x.id !== id) return '';
+    t.own[id] = Math.max(t.own[id] || 0, plus || 0); changed();
+    return x.name;
+  }
   G.bus.on('levelup', function () { G.bus.emit('toast', '✨ +' + POINTS + ' pontos! Abra Atributos no menu.'); });
   G.bus.on('boss', function (id) {
     WEAPONS.forEach(function (x) { if (x.boss === id) G.bus.emit('toast', '⚔️ Arma nova: ' + x.name + '! Abra Equipamento.'); });
     bag();
   });
 
-  G.gear = { apply: apply, look: look, free: free, attrPanel: attrPanel, gearPanel: gearPanel, add: add, buy: buy, equip: equip, upgrade: upgrade, WEAPONS: WEAPONS, ARMORS: ARMORS };
+  G.gear = { catalog: catalog, grant: grant, apply: apply, look: look, free: free, attrPanel: attrPanel, gearPanel: gearPanel, add: add, buy: buy, equip: equip, upgrade: upgrade, WEAPONS: WEAPONS, ARMORS: ARMORS };
 })();

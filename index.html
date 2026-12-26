@@ -436,10 +436,13 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .boost small{font-size:13px;font-weight:700;color:#c8ffd8}
 .creating>.boosts,#app.cine .boosts{visibility:hidden}
 @media (orientation:landscape) and (max-height:600px){.boosts{top:122px}}
+.doar label{display:block;margin:4px 0;font-size:13px}
+.doar select,.doar input{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:7px;border-radius:9px;border:2px solid #6a55c8;background:#221858;color:#fff;font:inherit;font-size:16px}
+@media (orientation:landscape){.layer[data-p=doar] .card{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}.layer[data-p=doar] .card>h3,.layer[data-p=doar] .card>.status,.layer[data-p=doar] .card>.btn{grid-column:1/-1;margin:2px 0}}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = 'bffabb5d8783';</script>
+<script>window.APP_VERSION = 'e92c64601a71';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -1289,14 +1292,19 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     w('prisma', 'Machado Prisma', 480, 60, 55000, 'machado', '#d07aff', 0.18, null, 'Quebra a luz em cores.'),
     w('celeste', 'Martelo Celeste', 820, 74, 110000, 'martelo', '#fff3b0', 0.2, null, 'Pesa como um trovão.'),
     w('infinito', 'Lâmina das Mil Auroras', 1500, 86, 200000, 'espada', '#ff9ae0', 0.25, null, 'A arma de uma lenda.')
+    ,
+    admin(w('criador', 'Espada do Criador', 2600, 1, 0, 'espada', '#ff3ad0', 0.35, null, 'Forjada antes da primeira aurora.')),
+    admin(w('juizo', 'Martelo do Juízo', 2400, 1, 0, 'martelo', '#3affe0', 0.3, null, 'Só os guardiões do mundo o erguem.'))
   ];
+  function admin(x) { x.adm = true; return x; }
   function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: price, color: color }; }
   var ARMORS = [
     a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 120, '#a8692f'),
     a('ferro', 'Cota de Ferro', 7, 50, 7, 600, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 1600, '#6fd0ff'),
     a('brasa', 'Armadura de Brasa', 18, 170, 16, 3000, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 4500, '#2fa86a'),
     a('coral', 'Couraça de Coral', 60, 800, 32, 9000, '#e8607a'), a('areia', 'Manto do Faraó', 120, 1800, 46, 22000, '#e3b64f'),
-    a('celeste', 'Armadura Celeste', 260, 4200, 66, 80000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 180000, '#4a1a7a')
+    a('celeste', 'Armadura Celeste', 260, 4200, 66, 80000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 180000, '#4a1a7a'),
+    admin(a('divina', 'Armadura do Criador', 950, 18000, 1, 0, '#ffd700'))
   ];
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
@@ -1348,7 +1356,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   function info(type) { var g = bag(); return type === 'arm' ? { list: ARMORS, own: g.arms, key: 'armor' } : { list: WEAPONS, own: g.owned, key: 'weapon' }; }
   function buy(type, id) {
     var t = info(type), x = find(t.list, id), s = G.state;
-    if (t.own[x.id] != null || x.boss || s.level < x.level || s.gold < x.price) return false;
+    if (t.own[x.id] != null || x.boss || x.adm || s.level < x.level || s.gold < x.price) return false;
     s.gold -= x.price; t.own[x.id] = 0; s.gear[t.key] = x.id;
     G.sound.play('chest'); changed();
     return true;
@@ -1415,6 +1423,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       el('h2', null, sec[1], c);
       var t = info(sec[0]);
       t.list.forEach(function (x) {
+        if (x.adm && t.own[x.id] == null) return; /* só aparece para quem ganhou pelo painel */
         var plus = t.own[x.id], has = plus != null, on = g[t.key] === x.id || (!g[t.key] && x === t.list[0]);
         var card = el('div', 'card gear' + (on ? ' on' : ''), null, c);
         el('h3', null, x.name + (has && plus ? ' +' + plus : '') + (on ? ' · em uso' : ''), card);
@@ -1433,13 +1442,21 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     c.scrollTop = top;
   }
 
+  function catalog(type) { return type === 'arm' ? ARMORS : WEAPONS; }
+  /* presente do painel: entrega a peça já com a melhoria */
+  function grant(type, id, plus) {
+    var t = info(type), x = find(t.list, id);
+    if (x.id !== id) return '';
+    t.own[id] = Math.max(t.own[id] || 0, plus || 0); changed();
+    return x.name;
+  }
   G.bus.on('levelup', function () { G.bus.emit('toast', '✨ +' + POINTS + ' pontos! Abra Atributos no menu.'); });
   G.bus.on('boss', function (id) {
     WEAPONS.forEach(function (x) { if (x.boss === id) G.bus.emit('toast', '⚔️ Arma nova: ' + x.name + '! Abra Equipamento.'); });
     bag();
   });
 
-  G.gear = { apply: apply, look: look, free: free, attrPanel: attrPanel, gearPanel: gearPanel, add: add, buy: buy, equip: equip, upgrade: upgrade, WEAPONS: WEAPONS, ARMORS: ARMORS };
+  G.gear = { catalog: catalog, grant: grant, apply: apply, look: look, free: free, attrPanel: attrPanel, gearPanel: gearPanel, add: add, buy: buy, equip: equip, upgrade: upgrade, WEAPONS: WEAPONS, ARMORS: ARMORS };
 })();
 
 </script>
@@ -1552,7 +1569,15 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     });
   }
 
-  G.classes = { panel: panel, apply: apply, sortear: sortear, usar: usar, lista: LISTA };
+  function grant(id, estrelas) {
+    var c = achar(id), d = dados();
+    if (!c) return '';
+    d.own[id] = Math.max(d.own[id] || 0, Math.min(MAX, estrelas));
+    G.prog.recalcStats(); G.save();
+    return c[1];
+  }
+
+  G.classes = { grant: grant, panel: panel, apply: apply, sortear: sortear, usar: usar, lista: LISTA };
 })();
 
 </script>
@@ -2773,6 +2798,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     else if (id === 'areia') { plate(c, '#2a6ae0'); for (i = 0; i < 5; i++) P(b, 'box', (i - 2) * 0.09, 0.86 - Math.abs(i - 2) * 0.03, 0.2, 0.07, 0.09, 0.03, i % 2 ? '#2a6ae0' : '#ffd84a', { e: 0.4 }); pads('box', '#ffd84a', 0.26, 0.09, 0.28, 0.9, 0.35, 0.4); cape('#e8e0c0'); }
     else if (id === 'celeste') { plate(c, '#7ad7ff'); pads('ball', '#ffffff', 0.3, 0.2, 0.3, 0.89, 0.25, 0.3); [-1, 1].forEach(function (k) { var wg = J(b, k * 0.14, 0.82, -0.24, 0, k * (0.4 + Math.sin(clock * 3) * 0.22), 0); for (var f = 0; f < 4; f++) P(wg, 'ball', k * (0.22 + f * 0.13), 0.12 - f * 0.1, 0, 0.34 - f * 0.04, 0.12, 0.03, '#f4f8ff', { e: 0.6, rz: k * (0.5 - f * 0.22) }); }); }
     else if (id === 'vazio') { plate('#1a0a30', '#ff4ad0'); pads('rock', c, 0.34, 0.24, 0.34, 0.9, 0.3, 0.2); pads('cone', '#ff4ad0', 0.11, 0.44, 0.11, 1.08, 0.65, 0.9); cape('#12061f'); for (i = 0; i < 4; i++) P(b, 'rock', Math.sin(clock * 2 + i * 1.57) * 0.55, 0.6 + Math.sin(clock * 3 + i) * 0.2, Math.cos(clock * 2 + i * 1.57) * 0.55, 0.09, 0.13, 0.09, '#ff6ad0', { e: 1 }); }
+    else if (id === 'divina') { plate('#fff7d0', '#ff3ad0'); pads('ball', '#ffd700', 0.34, 0.24, 0.34, 0.9, 0.25, 0.5); pads('cone', '#ff3ad0', 0.1, 0.42, 0.1, 1.09, 0.6, 0.9); pads('cone', '#3affe0', 0.08, 0.3, 0.08, 1.02, 1.1, 0.9); cape('#3a0a4a'); [-1, 1].forEach(function (k) { var wg = J(b, k * 0.14, 0.84, -0.26, 0, k * (0.4 + Math.sin(clock * 3) * 0.22), 0); for (var q = 0; q < 5; q++) P(wg, 'ball', k * (0.25 + q * 0.11), 0.28 - q * 0.13, 0, 0.55 - q * 0.05, 0.13, 0.04, q % 2 ? '#ffd700' : '#fff7d0', { e: 0.8, rz: k * (0.7 - q * 0.13) }); }); P(b, 'ball', 0, 1.6, 0, 0.34, 0.04, 0.34, '#fff3a0', { e: 1, a: 0.8 }); }
     else { plate(c, '#ffffff'); pads('ball', '#ffd84a', 0.32, 0.21, 0.32, 0.89, 0.25, 0.25); pads('cone', c, 0.12, 0.36, 0.12, 1.06, 0.55, 0.6); cape(c); P(b, 'ball', 0, 0.95, -0.26, 0.6, 0.6, 0.06, c, { e: 1, a: 0.2 }); }
   }
 
@@ -3288,6 +3314,36 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       [-1, 1].forEach(function (k) { seg(up, [k * 0.09, 0.92, 0.44], [k * 0.22, 1.24, 0.3], 0.07, '#ffd23f', { e: 0.8 }); seg(up, [k * 0.17, 1.13, 0.34], [k * 0.34, 1.16, 0.48], 0.05, '#ffd23f', { e: 0.8 }); });
       for (var i = 0; i < 5; i++) P(up, 'cone', 0, 0.82 - i * 0.07, 0.22 - i * 0.13, 0.1, 0.2, 0.1, '#8ff0ff', { e: 1 });
       [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { P(b, 'ball', k * 0.2, 0.08 + Math.sin(t * 4 + j + k) * 0.03, j * 0.24, 0.24, 0.1, 0.24, '#e8fbff', { e: 0.8, a: 0.6 }); }); });
+    },
+    pet_imperial: function (b, t) {
+      var h = J(b, 0, 0.85 + Math.sin(t * 2.2) * 0.1, 0), f = Math.sin(t * 5) * 0.45;
+      P(h, 'ball', 0, 0, 0, 0.42, 0.44, 0.52, '#ffb000', { e: 0.35 }); P(h, 'ball', 0, -0.05, 0.14, 0.3, 0.3, 0.3, '#fff3c0', { e: 0.4 });
+      P(h, 'ball', 0, 0.34, 0.2, 0.32, 0.31, 0.32, '#ffc830', { e: 0.35 }); P(h, 'cone', 0, 0.31, 0.43, 0.11, 0.2, 0.11, '#c2203a', { rx: 1.57 }); eyes(h, 0.1, 0.38, 0.34, 0.07, '#2a0a10');
+      for (var c = -2; c <= 2; c++) P(h, 'cone', c * 0.07, 0.56 - Math.abs(c) * 0.03, 0.18, 0.06, 0.22, 0.06, c % 2 ? '#ff3a1a' : '#fff06a', { e: 1, rz: -c * 0.3 });
+      [-1, 1].forEach(function (k) { var w = J(h, k * 0.18, 0.08, -0.02, 0, 0, k * f); for (var q = 0; q < 4; q++) P(w, 'ball', k * (0.22 + q * 0.13), 0.06 - q * 0.07, -0.03 * q, 0.42, 0.09, 0.2 - q * 0.02, ['#ffd23f', '#ff8a1a', '#ff3a1a', '#c2203a'][q], { e: 0.7 }); });
+      for (var k2 = -2; k2 <= 2; k2++) { seg(h, [0, -0.08, -0.2], [k2 * 0.17, -0.35 + Math.sin(t * 3 + k2) * 0.07, -0.78], 0.09, '#ffb000', null, 'cone'); P(h, 'ball', k2 * 0.17, -0.35 + Math.sin(t * 3 + k2) * 0.07, -0.78, 0.13, 0.13, 0.13, '#ff3a1a', { e: 1 }); }
+      P(h, 'ball', 0, 0.1, 0, 1.1, 1.1, 1.1, '#ffb000', { e: 1, a: 0.1 });
+    },
+    pet_draco_criador: function (b, t) {
+      var h = J(b, 0, 0.75 + Math.sin(t * 2) * 0.09, 0), f = Math.sin(t * 4) * 0.4;
+      P(h, 'ball', 0, 0, 0, 0.5, 0.46, 0.66, '#17121f'); P(h, 'ball', 0, -0.1, 0.12, 0.36, 0.3, 0.46, '#ffd700', { e: 0.35 });
+      seg(h, [0, 0.08, 0.24], [0, 0.36, 0.42], 0.22, '#17121f'); P(h, 'ball', 0, 0.44, 0.47, 0.34, 0.29, 0.36, '#17121f'); P(h, 'ball', 0, 0.39, 0.66, 0.2, 0.15, 0.22, '#2a2238'); eyes(h, 0.12, 0.49, 0.6, 0.075, '#ffb000', 1);
+      [-1, 1].forEach(function (k) { P(h, 'cone', k * 0.12, 0.66, 0.38, 0.09, 0.3, 0.09, '#ffd700', { e: 0.5, rx: -0.6, rz: -k * 0.3 }); var w = J(h, k * 0.2, 0.16, -0.05, 0, 0, k * f); seg(w, [0, 0, 0], [k * 0.72, 0.34, -0.08], 0.07, '#ffd700'); for (var q = 0; q < 3; q++) P(w, 'cone', k * (0.2 + q * 0.21), 0.01 + q * 0.09, -0.07, 0.26, 0.42 - q * 0.05, 0.03, '#5a1a7a', { rz: 3.14 + k * 0.2, e: 0.25 }); });
+      var ant = [0, -0.02, -0.3]; for (var s = 1; s <= 4; s++) { var p = [Math.sin(t * 2.4 - s * 0.8) * 0.09 * s, -0.02 + s * 0.04, -0.3 - s * 0.17]; seg(h, ant, p, 0.17 - s * 0.03, '#17121f'); P(h, 'cone', p[0], p[1] + 0.09, p[2], 0.06, 0.14, 0.06, '#ffd700', { e: 0.6 }); ant = p; }
+    },
+    pet_astral: function (b, t) {
+      var h = J(b, 0, 0.12 + Math.abs(Math.sin(t * 3)) * 0.06, 0);
+      P(h, 'ball', 0, 0.34, 0, 0.36, 0.34, 0.54, '#2a2470', { e: 0.3 }); P(h, 'ball', 0, 0.56, 0.3, 0.34, 0.31, 0.32, '#3a32a0', { e: 0.3 }); P(h, 'cone', 0, 0.51, 0.5, 0.16, 0.22, 0.14, '#dff8ff', { rx: 1.57 }); eyes(h, 0.09, 0.6, 0.44, 0.065, '#6ff6ff', 1);
+      [-1, 1].forEach(function (k) { P(h, 'cone', k * 0.12, 0.8, 0.27, 0.13, 0.27, 0.09, '#6ff6ff', { e: 0.7, rz: -k * 0.2 }); P(h, 'cyl', k * 0.12, 0.13, 0.16, 0.09, 0.26, 0.09, '#2a2470'); P(h, 'cyl', k * 0.12, 0.13, -0.16, 0.09, 0.26, 0.09, '#2a2470'); });
+      P(h, 'rock', 0, 0.72, 0.42, 0.08, 0.08, 0.08, '#fff6a8', { e: 1 });
+      for (var i = 0; i < 9; i++) { var a = (i - 4) * 0.36, v = Math.sin(t * 2.5 + i) * 0.08, fim = [Math.sin(a) * 0.62, 0.62 + Math.cos(a) * 0.3 + v, -0.6]; seg(h, [0, 0.38, -0.24], fim, 0.11, i % 2 ? '#6a4ae0' : '#3ac8e8', null, 'cone'); P(h, 'ball', fim[0], fim[1], fim[2], 0.13, 0.13, 0.13, i % 2 ? '#d07aff' : '#6ff6ff', { e: 1 }); }
+    },
+    pet_prisma: function (b, t) {
+      var h = J(b, 0, 0.1 + Math.abs(Math.sin(t * 3.4)) * 0.07, 0), cores = ['#ff4a5a', '#ff9a2a', '#ffe13a', '#4ade6a', '#3aa8ff', '#a86aff'];
+      P(h, 'ball', 0, 0.36, 0, 0.48, 0.42, 0.66, '#f8f4ff', { e: 0.25 }); P(h, 'ball', 0, 0.62, 0.36, 0.4, 0.36, 0.36, '#f8f4ff', { e: 0.25 }); P(h, 'ball', 0, 0.55, 0.54, 0.2, 0.14, 0.12, '#ffffff'); P(h, 'ball', 0, 0.58, 0.6, 0.07, 0.05, 0.04, '#ff7aa8'); eyes(h, 0.1, 0.68, 0.52, 0.07, '#3a1a7a', 0.6);
+      for (var i = 0; i < 6; i++) { P(h, 'box', 0, 0.58, 0.24 - i * 0.11, 0.4, 0.05, 0.05, cores[i], { e: 0.8 }); P(h, 'cone', (i - 2.5) * 0.09, 0.85 - Math.abs(i - 2.5) * 0.04, 0.24, 0.09, 0.18, 0.08, cores[i], { e: 0.6, rz: -(i - 2.5) * 0.2 }); }
+      [-1, 1].forEach(function (k) { P(h, 'cyl', k * 0.16, 0.13, 0.2, 0.12, 0.26, 0.12, '#f8f4ff'); P(h, 'cyl', k * 0.16, 0.13, -0.2, 0.12, 0.26, 0.12, '#f8f4ff'); });
+      var ant = [0, 0.4, -0.3]; for (var s = 0; s < 6; s++) { var p = [Math.sin(t * 3 - s * 0.7) * 0.05 * s, 0.42 + s * 0.08, -0.38 - s * 0.1]; seg(h, ant, p, 0.11, cores[s]); ant = p; }
     },
     pet_baleia: function (b, t) {
       var h = J(b, 0, 0.9 + Math.sin(t * 1.8) * 0.12, 0), f = Math.sin(t * 2.6) * 0.3;
@@ -4330,7 +4386,12 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     kirin: sp('SS', '🐾', 'Kirin', 'Cervo celestial que traz a chuva e o raio.', { ranged: '#8ff0ff', heal: 0.04, mana: 2 }),
     solaris: sp('SSS', '\uE00F', 'Solaris', 'O Dragão da Aurora, filho do próprio sol.', { ranged: '#ffd23f', heal: 0.05, mana: 4, cd: 0.9 }),
     nyx: sp('SSS', '\uE010', 'Nyx', 'Rainha da noite estrelada.', { ranged: '#8f7bff', heal: 0.04, mana: 5, cd: 0.8 }),
-    baleia: sp('SSS', '🐾', 'Baleia Celeste', 'Nada entre as estrelas e canta para curar.', { ranged: '#7fe0ff', heal: 0.06, mana: 4 })
+    baleia: sp('SSS', '🐾', 'Baleia Celeste', 'Nada entre as estrelas e canta para curar.', { ranged: '#7fe0ff', heal: 0.06, mana: 4 }),
+    /* exclusivos: só saem pelo painel de ADM (guardados para lançamentos futuros) */
+    imperial: sp('SSS', '🐾', 'Fênix Imperial', 'A rainha de fogo dourado.', { adm: true, power: 0.95, ranged: '#ffd23f', heal: 0.07, mana: 5, cd: 0.8 }),
+    draco_criador: sp('SSS', '🐾', 'Dragão do Criador', 'Negro e dourado, o primeiro dos dragões.', { adm: true, power: 1.0, ranged: '#ffb000', heal: 0.05, mana: 4, cd: 0.75 }),
+    astral: sp('SSS', '🐾', 'Raposa Astral', 'Nove caudas feitas de estrelas.', { adm: true, power: 0.9, ranged: '#6ff6ff', heal: 0.06, mana: 6, cd: 0.7 }),
+    prisma: sp('SSS', '🐾', 'Tigre Prisma', 'Corre deixando um arco-íris.', { adm: true, power: 0.95, ranged: '#ff7ad0', heal: 0.05, mana: 4, cd: 0.65 })
   };
   /* pets antigos viram os novos, sem perder experiência */
   var OLD = { lume: 'fagulha', tuga: 'brotinho', coruja_velha: 'morcegaz', coelho: 'cogumelo', gato: 'kitsune', pinguim: 'golem_cristal', panda: 'cerbero', lobinho: 'grifo', pedrito: 'golem_cristal', draguinho: 'raiju' };
@@ -4458,7 +4519,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     for (k in odds) total += odds[k];
     var roll = Math.random() * total;
     for (k in odds) { rank = k; if ((roll -= odds[k]) < 0) break; }
-    var pool = Object.keys(species).filter(function (id) { return species[id].rank === rank; });
+    var pool = Object.keys(species).filter(function (id) { return species[id].rank === rank && !species[id].adm; });
     var id = pool[Math.floor(Math.random() * pool.length)], p = species[id];
     var had = count(id);
     if (!give(id)) { G.state.gold += REFUND[rank]; return p.emoji + ' Mochila de pets cheia: ' + p.name + ' virou ' + REFUND[rank] + ' de ouro'; }
@@ -5922,7 +5983,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     el('small', null, label.slice(cut + 1), mb);
   }
   /* telas compridas viram páginas, com setas no topo, para não precisar rolar */
-  var SEM_PAGINAS = { chat: 1, sala: 1, arena: 1 };
+  var SEM_PAGINAS = { doar: 1, chat: 1, sala: 1, arena: 1 };
   var repaginar = null;
   function paginar(tela, head, corpo, fechar) {
     var pag = 0, total = 1, marcado = false, nav = el('div', 'pager');
@@ -6491,6 +6552,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       G.state.admin = true;
       G.save();
       show();
+      if (G.gifts) G.gifts.mostrar();
       return 'Poderes de ADM liberados! Feche a loja e toque em 🛠️ ADM.';
     }
   };
@@ -6755,6 +6817,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     var P = G.pets, grid = el('div', 'grid petlist', null, c);
     Object.keys(P.species).sort(function (a, b) { return P.ranks.indexOf(P.species[a].rank) - P.ranks.indexOf(P.species[b].rank); }).forEach(function (id) {
       var sp = P.species[id], n = P.count(id), seen = G.state.petsOwned.indexOf(id) >= 0;
+      if (sp.adm && !seen) return;
       var k = card(grid, id, 1, seen ? '' : ' locked');
       el('p', null, sp.desc, k);
       el('p', 'hint', n ? 'Você tem ' + n : sp.price ? 'Vende na loja' : '🔒 ' + (sp.how || (sp.rank.charAt(0) === 'S' ? 'Baú lendário ou mercado' : 'Baús, ovo ou mercado')), k);
@@ -6765,7 +6828,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     c.textContent = '';
     function redraw() { G.petPanel(c); }
     P.list();
-    var all = Object.keys(P.species).length, seen = G.state.petsOwned.length;
+    var all = Object.keys(P.species).filter(function (id) { return !P.species[id].adm; }).length, seen = G.state.petsOwned.filter(function (id) { return !(P.species[id] || {}).adm; }).length;
     var head = el('div', 'card gold', null, c);
     el('h3', null, '🐾 Coleção: ' + seen + ' de ' + all + ' · Mochila: ' + P.list().length + '/' + P.box, head);
     el('i', null, null, el('div', 'prog', null, head)).style.width = (seen / all * 100) + '%';
@@ -7286,7 +7349,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       n++;
       var k = G.petCard(grid, p.id, p.st);
       el('p', 'hint', 'Nível ' + P.lv(p), k);
-      btn('Vender', function () { selling = p.u; redrawMarket(); }, k);
+      if (P.species[p.id].adm) el('p', 'hint', 'Exclusivo: não pode ser vendido', k);
+      else btn('Vender', function () { selling = p.u; redrawMarket(); }, k);
     });
     if (!n) el('div', 'card', 'Todos os seus pets estão no squad. Consiga mais um para vender.', c);
   }
@@ -7299,6 +7363,146 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       G.ui.addPanel('mercado', '🛒 Mercado', marketPanel);
     }
   };
+})();
+
+</script>
+<script>
+/* gifts.js: presentes enviados pelo painel de ADM (o Firebase só aceita de quem tem o código) */
+(function () {
+  'use strict';
+
+  var G = window.G;
+  var ouvindo = false, fila = {}, para = 'eu', tipo = 'gold', qual = '', qtd = '';
+  var VALIDADE = 30 * 86400000;
+
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function db(p) { return G.cloud.db.ref(p); }
+  function inteiro(v, min, max, padrao) { v = Math.floor(Number(v)); return v >= min ? Math.min(v, max) : padrao; }
+
+  /* aplica um presente; devolve o texto, ou null se não deu agora (mochila cheia) */
+  function aplicar(g) {
+    var s = G.state, id = String(g.id || ''), n;
+    if (g.type === 'gold') { n = inteiro(g.n, 1, 1e8, 0); s.gold += n; return n + ' de ouro'; }
+    if (g.type === 'xp') { n = inteiro(g.n, 1, 1e8, 0); G.prog.addXp(n); return n + ' de XP'; }
+    if (g.type === 'level') { n = inteiro(g.n, 1, 99, 1); s.level = Math.min(G.data.progression.maxLevel, s.level + n); s.xp = 0; G.prog.recalcStats(); return n + ' nível(is)'; }
+    if (g.type === 'item') {
+      var it = G.data.progression.items[id];
+      if (!it) return '';
+      n = inteiro(g.n, 1, 999, 1); G.prog.addItem(id, n); return n + 'x ' + it.name;
+    }
+    if (g.type === 'pet') {
+      var sp = G.pets.species[id];
+      if (!sp) return '';
+      var st = inteiro(g.n, 1, 3, 1);
+      return G.pets.give(id, 0, st) ? 'o pet ' + sp.name + (st > 1 ? ' (' + st + ' estrelas)' : '') : null;
+    }
+    if (g.type === 'weapon' || g.type === 'armor') { var nome = G.gear.grant(g.type === 'armor' ? 'arm' : 'wpn', id, inteiro(g.n, 0, 10, 0)); return nome || ''; }
+    if (g.type === 'class') { var c = G.classes.grant(id, inteiro(g.n, 1, 5, 1)); return c ? 'a classe ' + c : ''; }
+    return '';
+  }
+  function receber(g) {
+    var txt = aplicar(g);
+    if (txt === null) return false;
+    if (txt) { G.ui.toast('🎁 Presente recebido: ' + txt + '!'); G.sound.play('chest'); }
+    G.save(); G.ui.refresh();
+    return true;
+  }
+
+  function entregar() {
+    var s = G.state, app = document.getElementById('app');
+    if (!s || !app || app.classList.contains('creating')) return;
+    Object.keys(fila).forEach(function (k) {
+      var f = fila[k];
+      s.flags = s.flags || {};
+      if (f.todos && s.flags['gift_' + k]) { delete fila[k]; return; }
+      if (!receber(f.g)) return;
+      delete fila[k];
+      if (f.todos) { s.flags['gift_' + k] = true; G.save(); } else db('gifts/to/' + G.cloud.user.uid + '/' + k).remove().catch(function () {});
+    });
+  }
+  function ouvir() {
+    if (ouvindo || !G.cloud.user || !G.state) return;
+    ouvindo = true;
+    db('gifts/to/' + G.cloud.user.uid).on('child_added', function (x) { fila[x.key] = { g: x.val() || {} }; }, function () {});
+    db('gifts/all').on('child_added', function (x) {
+      var g = x.val() || {};
+      if (Date.now() - (Number(g.ts) || 0) < VALIDADE) fila[x.key] = { g: g, todos: true };
+    }, function () {});
+    setInterval(entregar, 2000);
+  }
+
+  /* ---------- aba de doação (só ADM) ---------- */
+  function opcoes(t) {
+    if (t === 'pet') return Object.keys(G.pets.species).map(function (id) { var p = G.pets.species[id]; return [id, (p.adm ? '★ Exclusivo · ' : p.rank + ' · ') + p.name]; });
+    if (t === 'weapon' || t === 'armor') return G.gear.catalog(t === 'armor' ? 'arm' : 'wpn').map(function (x) { return [x.id, (x.adm ? '★ ADM · ' : '') + x.name]; });
+    if (t === 'item') return Object.keys(G.data.progression.items).map(function (id) { return [id, G.data.progression.items[id].name]; });
+    if (t === 'class') return G.classes.lista.map(function (c) { return [c[0], c[1]]; });
+    return [];
+  }
+  var TIPOS = [['gold', 'Ouro', 'Quanto ouro?', '1000'], ['xp', 'XP', 'Quanto XP?', '1000'], ['level', 'Níveis', 'Quantos níveis?', '1'], ['pet', 'Pet', 'Estrelas (1 a 3)', '1'],
+    ['weapon', 'Espada / arma', 'Melhoria (0 a 10)', '0'], ['armor', 'Armadura', 'Melhoria (0 a 10)', '0'], ['item', 'Poção / item', 'Quantidade', '5'], ['class', 'Classe', 'Estrelas (1 a 5)', '1']];
+
+  function panel(c) {
+    c.textContent = '';
+    var card = el('div', 'card gold doar', null, c), logado = !!G.cloud.user;
+    el('h3', null, '🎁 Doar', card);
+    function campo(titulo, lista, valor, mudou) {
+      var l = el('label', null, titulo, card), s = el('select', null, null, l);
+      lista.forEach(function (o) { var op = el('option', null, o[1], s); op.value = o[0]; });
+      if (lista.some(function (o) { return o[0] === valor; })) s.value = valor;
+      s.onchange = function () { mudou(s.value); };
+      return s;
+    }
+    var quem = [['eu', 'Para mim']];
+    if (logado) quem.push(['todos', 'TODOS os jogadores']);
+    var sQuem = campo('Para quem', quem, para, function (v) { para = v; });
+    if (logado) {
+      Promise.all([db('ranking').orderByChild('score').limitToLast(200).get(), db('presence').get()]).then(function (r) {
+        var nomes = {}, on = r[1].val() || {};
+        var rank = r[0].val() || {};
+        Object.keys(rank).forEach(function (u) { nomes[u] = rank[u].name + ' · nível ' + rank[u].level; });
+        Object.keys(on).forEach(function (u) { nomes[u] = '🟢 ' + on[u].name + (on[u].level ? ' · nível ' + on[u].level : ''); });
+        Object.keys(nomes).sort(function (a, b) { return nomes[a].replace('🟢 ', '').localeCompare(nomes[b].replace('🟢 ', '')); }).forEach(function (u) {
+          var op = el('option', null, nomes[u], sQuem); op.value = u;
+        });
+        sQuem.value = para;
+      }).catch(function () {});
+    }
+    var info = TIPOS.filter(function (t) { return t[0] === tipo; })[0];
+    campo('O que doar', TIPOS.map(function (t) { return [t[0], t[1]]; }), tipo, function (v) { tipo = v; qual = ''; qtd = ''; panel(c); });
+    var lista = opcoes(tipo);
+    if (lista.length) {
+      if (!lista.some(function (o) { return o[0] === qual; })) qual = lista[0][0];
+      campo('Qual', lista, qual, function (v) { qual = v; });
+    }
+    var l = el('label', null, info[2], card), num = el('input', null, null, l);
+    num.type = 'number'; num.inputMode = 'numeric'; num.value = qtd || info[3];
+    num.oninput = function () { qtd = num.value; };
+    var aviso = el('p', 'status', logado ? '' : 'Entre com o Google para doar a outras pessoas.', card);
+    var b = el('button', 'btn buy', 'Enviar presente', card);
+    b.type = 'button';
+    b.onclick = function () {
+      var g = { type: tipo, id: lista.length ? qual : '', n: Math.floor(Number(num.value)) || 0, ts: Date.now() };
+      if (para === 'eu') { aviso.textContent = receber(g) ? 'Entregue para você.' : 'Mochila de pets cheia.'; return; }
+      var destino = para === 'todos' ? 'gifts/all' : 'gifts/to/' + para;
+      if (para === 'todos' && !window.confirm('Enviar para TODOS os jogadores?')) return;
+      b.disabled = true;
+      db(destino).push(g).then(function () { aviso.textContent = 'Presente enviado! Chega quando a pessoa estiver no jogo.'; b.disabled = false; },
+        function () { aviso.textContent = 'O Firebase recusou. Confira se as regras novas foram publicadas.'; b.disabled = false; });
+    };
+  }
+
+  function mostrar() { if (G.state && G.state.admin) G.ui.addPanel('doar', '🎁 Doar', panel); }
+  G.bus.on('map', function () { mostrar(); ouvir(); });
+  G.cloud.onUser(function () { if (G.state && G.state.mapId) setTimeout(ouvir, 3000); });
+
+  G.gifts = { mostrar: mostrar, aplicar: aplicar };
 })();
 
 </script>

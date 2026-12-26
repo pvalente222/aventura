@@ -422,3 +422,6 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .boost small{font-size:13px;font-weight:700;color:#c8ffd8}
 .creating>.boosts,#app.cine .boosts{visibility:hidden}
 @media (orientation:landscape) and (max-height:600px){.boosts{top:122px}}
+.doar label{display:block;margin:4px 0;font-size:13px}
+.doar select,.doar input{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:7px;border-radius:9px;border:2px solid #6a55c8;background:#221858;color:#fff;font:inherit;font-size:16px}
+@media (orientation:landscape){.layer[data-p=doar] .card{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}.layer[data-p=doar] .card>h3,.layer[data-p=doar] .card>.status,.layer[data-p=doar] .card>.btn{grid-column:1/-1;margin:2px 0}}

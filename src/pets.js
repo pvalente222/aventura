@@ -43,7 +43,12 @@
     kirin: sp('SS', '🐾', 'Kirin', 'Cervo celestial que traz a chuva e o raio.', { ranged: '#8ff0ff', heal: 0.04, mana: 2 }),
     solaris: sp('SSS', '\uE00F', 'Solaris', 'O Dragão da Aurora, filho do próprio sol.', { ranged: '#ffd23f', heal: 0.05, mana: 4, cd: 0.9 }),
     nyx: sp('SSS', '\uE010', 'Nyx', 'Rainha da noite estrelada.', { ranged: '#8f7bff', heal: 0.04, mana: 5, cd: 0.8 }),
-    baleia: sp('SSS', '🐾', 'Baleia Celeste', 'Nada entre as estrelas e canta para curar.', { ranged: '#7fe0ff', heal: 0.06, mana: 4 })
+    baleia: sp('SSS', '🐾', 'Baleia Celeste', 'Nada entre as estrelas e canta para curar.', { ranged: '#7fe0ff', heal: 0.06, mana: 4 }),
+    /* exclusivos: só saem pelo painel de ADM (guardados para lançamentos futuros) */
+    imperial: sp('SSS', '🐾', 'Fênix Imperial', 'A rainha de fogo dourado.', { adm: true, power: 0.95, ranged: '#ffd23f', heal: 0.07, mana: 5, cd: 0.8 }),
+    draco_criador: sp('SSS', '🐾', 'Dragão do Criador', 'Negro e dourado, o primeiro dos dragões.', { adm: true, power: 1.0, ranged: '#ffb000', heal: 0.05, mana: 4, cd: 0.75 }),
+    astral: sp('SSS', '🐾', 'Raposa Astral', 'Nove caudas feitas de estrelas.', { adm: true, power: 0.9, ranged: '#6ff6ff', heal: 0.06, mana: 6, cd: 0.7 }),
+    prisma: sp('SSS', '🐾', 'Tigre Prisma', 'Corre deixando um arco-íris.', { adm: true, power: 0.95, ranged: '#ff7ad0', heal: 0.05, mana: 4, cd: 0.65 })
   };
   /* pets antigos viram os novos, sem perder experiência */
   var OLD = { lume: 'fagulha', tuga: 'brotinho', coruja_velha: 'morcegaz', coelho: 'cogumelo', gato: 'kitsune', pinguim: 'golem_cristal', panda: 'cerbero', lobinho: 'grifo', pedrito: 'golem_cristal', draguinho: 'raiju' };
@@ -171,7 +176,7 @@
     for (k in odds) total += odds[k];
     var roll = Math.random() * total;
     for (k in odds) { rank = k; if ((roll -= odds[k]) < 0) break; }
-    var pool = Object.keys(species).filter(function (id) { return species[id].rank === rank; });
+    var pool = Object.keys(species).filter(function (id) { return species[id].rank === rank && !species[id].adm; });
     var id = pool[Math.floor(Math.random() * pool.length)], p = species[id];
     var had = count(id);
     if (!give(id)) { G.state.gold += REFUND[rank]; return p.emoji + ' Mochila de pets cheia: ' + p.name + ' virou ' + REFUND[rank] + ' de ouro'; }

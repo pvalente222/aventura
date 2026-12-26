@@ -67,6 +67,7 @@
     var P = G.pets, grid = el('div', 'grid petlist', null, c);
     Object.keys(P.species).sort(function (a, b) { return P.ranks.indexOf(P.species[a].rank) - P.ranks.indexOf(P.species[b].rank); }).forEach(function (id) {
       var sp = P.species[id], n = P.count(id), seen = G.state.petsOwned.indexOf(id) >= 0;
+      if (sp.adm && !seen) return;
       var k = card(grid, id, 1, seen ? '' : ' locked');
       el('p', null, sp.desc, k);
       el('p', 'hint', n ? 'Você tem ' + n : sp.price ? 'Vende na loja' : '🔒 ' + (sp.how || (sp.rank.charAt(0) === 'S' ? 'Baú lendário ou mercado' : 'Baús, ovo ou mercado')), k);
@@ -77,7 +78,7 @@
     c.textContent = '';
     function redraw() { G.petPanel(c); }
     P.list();
-    var all = Object.keys(P.species).length, seen = G.state.petsOwned.length;
+    var all = Object.keys(P.species).filter(function (id) { return !P.species[id].adm; }).length, seen = G.state.petsOwned.filter(function (id) { return !(P.species[id] || {}).adm; }).length;
     var head = el('div', 'card gold', null, c);
     el('h3', null, '🐾 Coleção: ' + seen + ' de ' + all + ' · Mochila: ' + P.list().length + '/' + P.box, head);
     el('i', null, null, el('div', 'prog', null, head)).style.width = (seen / all * 100) + '%';

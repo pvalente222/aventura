@@ -106,5 +106,13 @@
     });
   }
 
-  G.classes = { panel: panel, apply: apply, sortear: sortear, usar: usar, lista: LISTA };
+  function grant(id, estrelas) {
+    var c = achar(id), d = dados();
+    if (!c) return '';
+    d.own[id] = Math.max(d.own[id] || 0, Math.min(MAX, estrelas));
+    G.prog.recalcStats(); G.save();
+    return c[1];
+  }
+
+  G.classes = { grant: grant, panel: panel, apply: apply, sortear: sortear, usar: usar, lista: LISTA };
 })();

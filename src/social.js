@@ -258,7 +258,8 @@
       n++;
       var k = G.petCard(grid, p.id, p.st);
       el('p', 'hint', 'Nível ' + P.lv(p), k);
-      btn('Vender', function () { selling = p.u; redrawMarket(); }, k);
+      if (P.species[p.id].adm) el('p', 'hint', 'Exclusivo: não pode ser vendido', k);
+      else btn('Vender', function () { selling = p.u; redrawMarket(); }, k);
     });
     if (!n) el('div', 'card', 'Todos os seus pets estão no squad. Consiga mais um para vender.', c);
   }

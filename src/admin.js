@@ -112,6 +112,7 @@
       G.state.admin = true;
       G.save();
       show();
+      if (G.gifts) G.gifts.mostrar();
       return 'Poderes de ADM liberados! Feche a loja e toque em 🛠️ ADM.';
     }
   };
