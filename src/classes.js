@@ -3,7 +3,7 @@
   'use strict';
 
   var G = window.G;
-  var PRECO = 4000, GARANTIA = 20, MAX = 5, VOLTA = 1000;
+  var PRECO = 2500, GARANTIA = 20, MAX = 5, VOLTA = 1000;
   var RAR = [['Comum', '#9aa0b4', 55], ['Rara', '#4aa8ff', 30], ['Épica', '#c06bff', 12], ['Lendária', '#ffb43a', 3]];
   /* bônus: atk, def, hp, mp em %; crit, vel, ouro e recarga em % diretos */
   var LISTA = [

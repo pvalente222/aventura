@@ -7,32 +7,31 @@
     ['forca', '💪', 'Força', '+2 de ataque'], ['vida', '💚', 'Vitalidade', '+12 de HP'], ['defesa', '🛡️', 'Resistência', '+1 de defesa'],
     ['energia', '🔷', 'Energia', '+5 de MP'], ['agilidade', '💨', 'Agilidade', '+1,5% de velocidade'], ['sorte', '🍀', 'Sorte', '+1,5% de golpe crítico e +2% de ouro']
   ];
-  function caro(p) { return Math.round((p <= 500 ? p : p <= 5000 ? p * 1.5 : p * 2) / 10) * 10 || 0; }
-  function w(id, name, atk, level, price, kind, color, crit, boss, desc) { return { id: id, name: name, atk: atk, level: level, price: caro(price), kind: kind, color: color, crit: crit || 0, boss: boss, desc: desc }; }
+  function w(id, name, atk, level, price, kind, color, crit, boss, desc) { return { id: id, name: name, atk: atk, level: level, price: price, kind: kind, color: color, crit: crit || 0, boss: boss, desc: desc }; }
   var WEAPONS = [
     w('madeira', 'Espada de Treino', 0, 1, 0, 'espada', '#c9975a', 0, null, 'Simples, mas é sua.'),
-    w('ferro', 'Espada de Ferro', 7, 3, 250, 'espada', '#dfe8f5', 0, null, 'Forjada por Bruna.'),
-    w('machado', 'Machado do Lenhador', 13, 6, 700, 'machado', '#b8c4d8', 0.03, null, 'Pesado e certeiro.'),
-    w('lanca', 'Lança da Maré', 19, 9, 1500, 'lanca', '#6fe3ff', 0.05, null, 'Presente do mar.'),
-    w('cristal', 'Lâmina de Cristal', 28, 12, 3000, 'espada', '#8fd8ff', 0.08, null, 'Corta como gelo.'),
-    w('brasa', 'Espada em Brasa', 40, 15, 6000, 'espada', '#ff8a3c', 0.1, null, 'Nunca esfria.'),
+    w('ferro', 'Espada de Ferro', 7, 3, 150, 'espada', '#dfe8f5', 0, null, 'Forjada por Bruna.'),
+    w('machado', 'Machado do Lenhador', 13, 6, 400, 'machado', '#b8c4d8', 0.03, null, 'Pesado e certeiro.'),
+    w('lanca', 'Lança da Maré', 19, 9, 900, 'lanca', '#6fe3ff', 0.05, null, 'Presente do mar.'),
+    w('cristal', 'Lâmina de Cristal', 28, 12, 1800, 'espada', '#8fd8ff', 0.08, null, 'Corta como gelo.'),
+    w('brasa', 'Espada em Brasa', 40, 15, 3000, 'espada', '#ff8a3c', 0.1, null, 'Nunca esfria.'),
     w('martelo', 'Martelo de Baruk', 16, 1, 0, 'martelo', '#9a97ad', 0.02, 'golem_pedra', 'Prêmio por libertar o Golem.'),
     w('gelo', 'Lança do Yeti', 33, 1, 0, 'lanca', '#dff6ff', 0.1, 'yeti', 'Prêmio por vencer o Yeti.'),
     w('presa', 'Presa de Ignar', 52, 1, 0, 'machado', '#ff5468', 0.12, 'dragao', 'Prêmio por libertar o dragão.'),
     w('aurora', 'Lâmina da Aurora', 75, 1, 0, 'espada', '#ffd95a', 0.18, 'rei_sombrio', 'A espada dos reis de Alvorim.'),
-    w('coral', 'Tridente de Coral', 130, 32, 60000, 'lanca', '#ff7a8a', 0.12, null, 'Três pontas do fundo do mar.'),
-    w('vidro', 'Cimitarra de Vidro', 260, 46, 180000, 'espada', '#9ff0ff', 0.16, null, 'Curva e afiadíssima.'),
-    w('prisma', 'Machado Prisma', 480, 60, 500000, 'machado', '#d07aff', 0.18, null, 'Quebra a luz em cores.'),
-    w('celeste', 'Martelo Celeste', 820, 74, 1400000, 'martelo', '#fff3b0', 0.2, null, 'Pesa como um trovão.'),
-    w('infinito', 'Lâmina das Mil Auroras', 1500, 86, 4000000, 'espada', '#ff9ae0', 0.25, null, 'A arma de uma lenda.')
+    w('coral', 'Tridente de Coral', 130, 32, 10000, 'lanca', '#ff7a8a', 0.12, null, 'Três pontas do fundo do mar.'),
+    w('vidro', 'Cimitarra de Vidro', 260, 46, 25000, 'espada', '#9ff0ff', 0.16, null, 'Curva e afiadíssima.'),
+    w('prisma', 'Machado Prisma', 480, 60, 55000, 'machado', '#d07aff', 0.18, null, 'Quebra a luz em cores.'),
+    w('celeste', 'Martelo Celeste', 820, 74, 110000, 'martelo', '#fff3b0', 0.2, null, 'Pesa como um trovão.'),
+    w('infinito', 'Lâmina das Mil Auroras', 1500, 86, 200000, 'espada', '#ff9ae0', 0.25, null, 'A arma de uma lenda.')
   ];
-  function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: caro(price), color: color }; }
+  function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: price, color: color }; }
   var ARMORS = [
-    a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 200, '#a8692f'),
-    a('ferro', 'Cota de Ferro', 7, 50, 7, 900, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 2800, '#6fd0ff'),
-    a('brasa', 'Armadura de Brasa', 18, 170, 16, 6500, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 12000, '#2fa86a'),
-    a('coral', 'Couraça de Coral', 60, 800, 32, 55000, '#e8607a'), a('areia', 'Manto do Faraó', 120, 1800, 46, 170000, '#e3b64f'),
-    a('celeste', 'Armadura Celeste', 260, 4200, 66, 700000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 3000000, '#4a1a7a')
+    a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 120, '#a8692f'),
+    a('ferro', 'Cota de Ferro', 7, 50, 7, 600, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 1600, '#6fd0ff'),
+    a('brasa', 'Armadura de Brasa', 18, 170, 16, 3000, '#e8542c'), a('escama', 'Armadura de Escamas', 26, 260, 20, 4500, '#2fa86a'),
+    a('coral', 'Couraça de Coral', 60, 800, 32, 9000, '#e8607a'), a('areia', 'Manto do Faraó', 120, 1800, 46, 22000, '#e3b64f'),
+    a('celeste', 'Armadura Celeste', 260, 4200, 66, 80000, '#cfe4ff'), a('vazio', 'Armadura do Abismo', 520, 9500, 86, 180000, '#4a1a7a')
   ];
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
@@ -54,7 +53,7 @@
   function wAtk(x, plus) { return Math.round(x.atk * factor(plus) + 2 * (plus || 0)); }
   function aDef(x, plus) { return Math.round(x.def * factor(plus) + (plus || 0)); }
   function aHp(x, plus) { return Math.round(x.hp * factor(plus) + 8 * (plus || 0)); }
-  function upCost(x, plus) { return Math.round(Math.max(120, x.price * 0.4, x.atk * 25 || 0) * (plus + 1)); }
+  function upCost(x, plus) { return Math.round(Math.max(60, x.price * 0.05, x.atk * 4 || 0) * (plus + 1)); }
 
   /* somado aos atributos base em recalcStats */
   function apply(s) {

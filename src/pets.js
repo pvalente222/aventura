@@ -18,14 +18,14 @@
     brotinho: sp('F', '\uE002', 'Brotinho', 'Espírito da floresta que cura um pouco.', { heal: 0.02, starter: true, price: 300 }),
     gotinha: sp('F', '🐾', 'Gotinha', 'Gota de orvalho viva que devolve MP.', { mana: 1, ranged: '#6fd0ff', price: 400 }),
     pedrinho: sp('F', '🐾', 'Pedrinho', 'Pedrinha teimosa que dá cabeçadas.', { cd: 1.5, price: 400 }),
-    morcegaz: sp('D', '\uE003', 'Morcegaz', 'Diabrete das sombras, rápido e devolve MP.', { mana: 2, cd: 0.9, starter: true, price: 1200 }),
-    cogumelo: sp('D', '\uE004', 'Fungo Ancião', 'Guardião cogumelo de esporos curativos.', { heal: 0.03, price: 1350 }),
-    sapinho: sp('D', '🐾', 'Sapo Saltador', 'Pula em cima de quem chegar perto.', { cd: 1.0, price: 1350 }),
-    coruja: sp('D', '🐾', 'Coruja Sábia', 'Lança penas mágicas de longe.', { ranged: '#ffe9a8', price: 1500 }),
-    kitsune: sp('C', '\uE005', 'Kitsune', 'Raposa espiritual de três caudas.', { ranged: '#7ad7ff', price: 3750 }),
+    morcegaz: sp('D', '\uE003', 'Morcegaz', 'Diabrete das sombras, rápido e devolve MP.', { mana: 2, cd: 0.9, starter: true, price: 800 }),
+    cogumelo: sp('D', '\uE004', 'Fungo Ancião', 'Guardião cogumelo de esporos curativos.', { heal: 0.03, price: 900 }),
+    sapinho: sp('D', '🐾', 'Sapo Saltador', 'Pula em cima de quem chegar perto.', { cd: 1.0, price: 900 }),
+    coruja: sp('D', '🐾', 'Coruja Sábia', 'Lança penas mágicas de longe.', { ranged: '#ffe9a8', price: 1000 }),
+    kitsune: sp('C', '\uE005', 'Kitsune', 'Raposa espiritual de três caudas.', { ranged: '#7ad7ff', price: 2500 }),
     golem_cristal: sp('C', '\uE006', 'Golem de Cristal', 'Soco pesado de cristal vivo.', { cd: 1.6, how: 'Vença o Golem de Pedra', need: function (s) { return !!s.flags.boss_golem_pedra; } }),
-    tartaruga: sp('C', '🐾', 'Tartaruga Anciã', 'Lenta, mas cuida da sua vida.', { heal: 0.035, cd: 1.6, price: 3900 }),
-    escorpiao: sp('C', '🐾', 'Escorpião Rubi', 'Ferroadas rápidas.', { cd: 0.8, price: 3900 }),
+    tartaruga: sp('C', '🐾', 'Tartaruga Anciã', 'Lenta, mas cuida da sua vida.', { heal: 0.035, cd: 1.6, price: 2600 }),
+    escorpiao: sp('C', '🐾', 'Escorpião Rubi', 'Ferroadas rápidas.', { cd: 0.8, price: 2600 }),
     grifo: sp('B', '\uE007', 'Grifo', 'Águia e leão. Ataca do alto.', { cd: 1.0 }),
     cerbero: sp('B', '\uE008', 'Cérbero', 'Cão de três cabeças que morde sem parar.', { cd: 0.8 }),
     lobo: sp('B', '🐾', 'Lobo Boreal', 'Lobo das neves de presas geladas.', { cd: 0.9 }),
@@ -124,7 +124,7 @@
   function evoInfo(u) {
     var p = byU(u);
     if (!p || p.st >= 3) return null;
-    var need = p.st, minLv = p.st === 1 ? 5 : 12, cost = Math.round(EVO_GOLD[species[p.id].rank] * 1.5 * (p.st === 1 ? 1 : 2.5));
+    var need = p.st, minLv = p.st === 1 ? 5 : 12, cost = Math.round(EVO_GOLD[species[p.id].rank] * (p.st === 1 ? 0.5 : 1));
     var have = spare(p).length;
     return { need: need, have: have, level: minLv, cost: cost, ok: have >= need && lv(p) >= minLv && G.state.gold >= cost };
   }
@@ -179,8 +179,8 @@
     return p.emoji + (had ? ' Mais um ' + p.name + ' (' + rank + ')! Agora você tem ' + (had + 1) + '.' : ' NOVO PET rank ' + rank + ': ' + p.name + '!');
   }
   function egg() {
-    if (G.state.gold < 2250) return null;
-    G.state.gold -= 2250;
+    if (G.state.gold < 1500) return null;
+    G.state.gold -= 1500;
     var t = hatch(EGG); G.save();
     return t;
   }
