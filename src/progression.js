@@ -97,7 +97,7 @@
 
   function xpForNext(level) {
     /* depois do nível 10 cada nível pede bem mais; o 100 é para quem insiste */
-    var k = level < 3 ? 1.5 : level < 10 ? 4 : level < 30 ? 6 : 8;
+    var k = level < 3 ? 1 : level < 10 ? 2 : level < 30 ? 3 : 4;
     return Math.round((30 + 12 * Math.pow(level, 1.6)) * k / 5) * 5;
   }
 
@@ -231,7 +231,7 @@
     s.flags['quest_' + quest.id] = true;
     if (G.sound) G.sound.play('mission');
     var r = quest.reward;
-    s.gold += r.gold || 0;
+    s.gold += Math.round((r.gold || 0) * 0.4);
     toast('Missão concluída: ' + quest.name);
     if (r.item) addItem(r.item, r.itemN || 1);
     addXp(r.xp);
@@ -254,7 +254,7 @@
         b = s.bounty[i] = { m: m, n: 5 + Math.floor(Math.random() * 8), base: s.kills[m] || 0 };
       }
       var d = G.data.monsters[b.m];
-      out.push({ slot: i, name: d.name, have: Math.min(b.n, (s.kills[b.m] || 0) - b.base), need: b.n, gold: d.gold * b.n * 2, xp: d.xp * b.n });
+      out.push({ slot: i, name: d.name, have: Math.min(b.n, (s.kills[b.m] || 0) - b.base), need: b.n, gold: Math.round(d.gold * b.n * 2 * 0.4), xp: d.xp * b.n });
     }
     return out;
   }

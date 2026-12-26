@@ -18,7 +18,7 @@
     G.engine.pause();
     G.ui.dialog(title, lines, function () { G.engine.resume(); if (then) then(); });
   }
-  function pay(gold, xp) { S().gold += gold; G.prog.addXp(xp); toast('+' + gold + ' de ouro, +' + xp + ' XP'); }
+  function pay(gold, xp) { gold = Math.round(gold * 0.4); S().gold += gold; G.prog.addXp(xp); toast('+' + gold + ' de ouro, +' + xp + ' XP'); }
 
   /* piso alcançável mais próximo de um ponto */
   function spot(map, x, y) {
@@ -224,8 +224,8 @@
       if (!bite) { clearTimeout(timer); info.textContent = 'Cedo demais! Os peixes fugiram.'; cast(); return; }
       clearTimeout(timer);
       var s = S(), fish = [['Sardinha prateada', 25], ['Peixe-lua', 60], ['Dourado da aurora', 150], ['Bota velha', 2]][Math.random() < 0.08 ? 2 : Math.random() < 0.1 ? 3 : Math.random() < 0.35 ? 1 : 0];
-      s.fish = (s.fish || 0) + 1; s.gold += fish[1];
-      info.textContent = fish[0] + '! +' + fish[1] + ' de ouro (' + s.fish + ' pescados)';
+      s.fish = (s.fish || 0) + 1; s.gold += Math.round(fish[1] * 0.4);
+      info.textContent = fish[0] + '! +' + Math.round(fish[1] * 0.4) + ' de ouro (' + s.fish + ' pescados)';
       if (s.fish % 8 === 0) G.loot.open(1);
       G.save(); G.ui.refresh(); cast();
     };
@@ -241,7 +241,7 @@
       v.hits++; G.sound.play('hit'); G.render.burst(S().x, S().y, '#7fe9ff');
       if (v.hits < 5) return;
       v.hits = 0; v.back = Date.now() + 90000;
-      var s = S(), gold = 60 + Math.floor(Math.random() * 90);
+      var s = S(), gold = 25 + Math.floor(Math.random() * 35);
       s.mined = (s.mined || 0) + 1; s.gold += gold; G.prog.addItem('crystal', 1);
       toast('+1 Cristal e +' + gold + ' de ouro');
       if (s.mined % 6 === 0) G.loot.open(1);

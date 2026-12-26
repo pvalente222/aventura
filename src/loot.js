@@ -25,7 +25,7 @@
   /* sorteia o conteúdo conforme a raridade (0 a 3) e entrega */
   function reward(tier) {
     var s = G.state, got = [], items = G.data.progression.items;
-    var gold = Math.round(rand(20, 45) * [1, 2.5, 5, 14][tier] * (1 + s.level / 8) * G.shop.goldMult());
+    var gold = Math.round(rand(20, 45) * [1, 2.5, 5, 14][tier] * (1 + s.level / 8) * 0.4 * G.shop.goldMult());
     s.gold += gold; got.push('🪙 ' + gold + ' de ouro');
     var pool = [['potion', 'ether', 'herb'], ['potion', 'superpotion', 'ether'], ['superpotion', 'pocao_ouro', 'pocao_xp'], ['pocao_ouro', 'pocao_xp', 'elixir']][tier];
     var id = pick(pool), qty = tier === 0 ? rand(1, 2) : rand(1, 3);

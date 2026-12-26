@@ -423,7 +423,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.APP_VERSION = '5e4d0c181a10';</script>
+<script>window.APP_VERSION = 'd0ce20389057';</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });</script>
 <script>
 /* core.js: espaco global G, barramento de eventos, estado e salvamento */
@@ -1064,7 +1064,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 
   function xpForNext(level) {
     /* depois do nível 10 cada nível pede bem mais; o 100 é para quem insiste */
-    var k = level < 3 ? 1.5 : level < 10 ? 4 : level < 30 ? 6 : 8;
+    var k = level < 3 ? 1 : level < 10 ? 2 : level < 30 ? 3 : 4;
     return Math.round((30 + 12 * Math.pow(level, 1.6)) * k / 5) * 5;
   }
 
@@ -1198,7 +1198,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     s.flags['quest_' + quest.id] = true;
     if (G.sound) G.sound.play('mission');
     var r = quest.reward;
-    s.gold += r.gold || 0;
+    s.gold += Math.round((r.gold || 0) * 0.4);
     toast('Missão concluída: ' + quest.name);
     if (r.item) addItem(r.item, r.itemN || 1);
     addXp(r.xp);
@@ -1221,7 +1221,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
         b = s.bounty[i] = { m: m, n: 5 + Math.floor(Math.random() * 8), base: s.kills[m] || 0 };
       }
       var d = G.data.monsters[b.m];
-      out.push({ slot: i, name: d.name, have: Math.min(b.n, (s.kills[b.m] || 0) - b.base), need: b.n, gold: d.gold * b.n * 2, xp: d.xp * b.n });
+      out.push({ slot: i, name: d.name, have: Math.min(b.n, (s.kills[b.m] || 0) - b.base), need: b.n, gold: Math.round(d.gold * b.n * 2 * 0.4), xp: d.xp * b.n });
     }
     return out;
   }
@@ -4621,7 +4621,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     emit('kill', { id: e.id, xp: num(d.xp, 0), x: e.x, y: e.y, boss: e.boss, elite: e.elite });
 
     var mult = G.shop && G.shop.goldMult ? num(G.shop.goldMult(), 1) : 1;
-    var gold = Math.round(num(d.gold, 0) * mult * (1 + num(s.luck, 0)));
+    var gold = Math.round(num(d.gold, 0) * 0.4 * mult * (1 + num(s.luck, 0)));
     s.gold = num(s.gold, 0) + gold;
     if (gold) text(e.x, e.y - 0.8, '+' + gold + ' 🪙', '#ffd23f');
 
@@ -4934,7 +4934,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
   /* sorteia o conteúdo conforme a raridade (0 a 3) e entrega */
   function reward(tier) {
     var s = G.state, got = [], items = G.data.progression.items;
-    var gold = Math.round(rand(20, 45) * [1, 2.5, 5, 14][tier] * (1 + s.level / 8) * G.shop.goldMult());
+    var gold = Math.round(rand(20, 45) * [1, 2.5, 5, 14][tier] * (1 + s.level / 8) * 0.4 * G.shop.goldMult());
     s.gold += gold; got.push('🪙 ' + gold + ' de ouro');
     var pool = [['potion', 'ether', 'herb'], ['potion', 'superpotion', 'ether'], ['superpotion', 'pocao_ouro', 'pocao_xp'], ['pocao_ouro', 'pocao_xp', 'elixir']][tier];
     var id = pick(pool), qty = tier === 0 ? rand(1, 2) : rand(1, 3);
@@ -5970,7 +5970,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       if (q.chapter !== chapter) el('h2', null, chapter = q.chapter, c);
       var card = el('div', 'card', null, c), n = G.prog.questProgress(q);
       el('h3', null, q.name, card);
-      el('p', null, q.desc + ' (' + n + '/' + q.count + ') · ' + q.reward.xp + ' XP, ' + q.reward.gold + ' de ouro', card);
+      el('p', null, q.desc + ' (' + n + '/' + q.count + ') · ' + q.reward.xp + ' XP, ' + Math.round((q.reward.gold || 0) * 0.4) + ' de ouro', card);
       el('i', null, null, el('div', 'prog', null, card)).style.width = (n / q.count * 100) + '%';
       if (n >= q.count) btn('Receber recompensa', function () { G.prog.claimQuest(q.id); quests(c); refresh(); }, card);
     });
@@ -7194,7 +7194,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
     G.engine.pause();
     G.ui.dialog(title, lines, function () { G.engine.resume(); if (then) then(); });
   }
-  function pay(gold, xp) { S().gold += gold; G.prog.addXp(xp); toast('+' + gold + ' de ouro, +' + xp + ' XP'); }
+  function pay(gold, xp) { gold = Math.round(gold * 0.4); S().gold += gold; G.prog.addXp(xp); toast('+' + gold + ' de ouro, +' + xp + ' XP'); }
 
   /* piso alcançável mais próximo de um ponto */
   function spot(map, x, y) {
@@ -7400,8 +7400,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       if (!bite) { clearTimeout(timer); info.textContent = 'Cedo demais! Os peixes fugiram.'; cast(); return; }
       clearTimeout(timer);
       var s = S(), fish = [['Sardinha prateada', 25], ['Peixe-lua', 60], ['Dourado da aurora', 150], ['Bota velha', 2]][Math.random() < 0.08 ? 2 : Math.random() < 0.1 ? 3 : Math.random() < 0.35 ? 1 : 0];
-      s.fish = (s.fish || 0) + 1; s.gold += fish[1];
-      info.textContent = fish[0] + '! +' + fish[1] + ' de ouro (' + s.fish + ' pescados)';
+      s.fish = (s.fish || 0) + 1; s.gold += Math.round(fish[1] * 0.4);
+      info.textContent = fish[0] + '! +' + Math.round(fish[1] * 0.4) + ' de ouro (' + s.fish + ' pescados)';
       if (s.fish % 8 === 0) G.loot.open(1);
       G.save(); G.ui.refresh(); cast();
     };
@@ -7417,7 +7417,7 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
       v.hits++; G.sound.play('hit'); G.render.burst(S().x, S().y, '#7fe9ff');
       if (v.hits < 5) return;
       v.hits = 0; v.back = Date.now() + 90000;
-      var s = S(), gold = 60 + Math.floor(Math.random() * 90);
+      var s = S(), gold = 25 + Math.floor(Math.random() * 35);
       s.mined = (s.mined || 0) + 1; s.gold += gold; G.prog.addItem('crystal', 1);
       toast('+1 Cristal e +' + gold + ' de ouro');
       if (s.mined % 6 === 0) G.loot.open(1);

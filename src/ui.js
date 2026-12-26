@@ -284,7 +284,7 @@
       if (q.chapter !== chapter) el('h2', null, chapter = q.chapter, c);
       var card = el('div', 'card', null, c), n = G.prog.questProgress(q);
       el('h3', null, q.name, card);
-      el('p', null, q.desc + ' (' + n + '/' + q.count + ') · ' + q.reward.xp + ' XP, ' + q.reward.gold + ' de ouro', card);
+      el('p', null, q.desc + ' (' + n + '/' + q.count + ') · ' + q.reward.xp + ' XP, ' + Math.round((q.reward.gold || 0) * 0.4) + ' de ouro', card);
       el('i', null, null, el('div', 'prog', null, card)).style.width = (n / q.count * 100) + '%';
       if (n >= q.count) btn('Receber recompensa', function () { G.prog.claimQuest(q.id); quests(c); refresh(); }, card);
     });

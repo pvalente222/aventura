@@ -154,7 +154,7 @@
     emit('kill', { id: e.id, xp: num(d.xp, 0), x: e.x, y: e.y, boss: e.boss, elite: e.elite });
 
     var mult = G.shop && G.shop.goldMult ? num(G.shop.goldMult(), 1) : 1;
-    var gold = Math.round(num(d.gold, 0) * mult * (1 + num(s.luck, 0)));
+    var gold = Math.round(num(d.gold, 0) * 0.4 * mult * (1 + num(s.luck, 0)));
     s.gold = num(s.gold, 0) + gold;
     if (gold) text(e.x, e.y - 0.8, '+' + gold + ' 🪙', '#ffd23f');
 
