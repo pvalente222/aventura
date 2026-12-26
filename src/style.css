@@ -413,3 +413,14 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 .creator .aba .row{gap:5px}
 .creator .aba .btn.opt{padding:5px 9px;font-size:13px}
 .creator .aba .sw{width:30px;height:30px;min-width:30px}
+/* botões das poções de bônus */
+.boosts{position:absolute;z-index:3;left:max(6px,env(safe-area-inset-left));top:158px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.boost{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:7px;padding:4px 12px 4px 8px;border:2px solid var(--gold2);border-radius:14px;background:#2a1f55e6;color:#fff;font:inherit;text-align:left;box-shadow:0 3px 8px #0008}
+.boost[hidden]{display:none}
+.boost i{grid-row:span 2;font-style:normal;font-size:22px}
+.boost b{font-size:11px;line-height:1.2}
+.boost small{font-size:12px;color:var(--gold)}
+.boost.on{border-color:#6dff9a;background:#14503ae6}
+.boost.on small{color:#c8ffd8;font-weight:700}
+.creating>.boosts,#app.cine .boosts{visibility:hidden}
+@media (orientation:landscape) and (max-height:600px){.boosts{top:122px}}
