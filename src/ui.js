@@ -155,7 +155,7 @@
     el('small', null, label.slice(cut + 1), mb);
   }
   /* telas compridas viram páginas, com setas no topo, para não precisar rolar */
-  var SEM_PAGINAS = { doar: 1, chat: 1, sala: 1, arena: 1 };
+  var SEM_PAGINAS = { chat: 1, sala: 1, arena: 1 };
   var repaginar = null;
   function paginar(tela, head, corpo, fechar) {
     var pag = 0, total = 1, marcado = false, nav = el('div', 'pager');

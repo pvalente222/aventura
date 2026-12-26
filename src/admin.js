@@ -49,6 +49,10 @@
       });
       return card;
     }
+    group('🎁 Presentes', [], 'Dar ouro, pets, armas, armaduras, poções e classes para você ou para os jogadores.');
+    var doar = el('button', 'btn buy', '🎁 Doar coisas', c.lastChild);
+    doar.type = 'button';
+    doar.onclick = function () { G.gifts.panel(c, function () { panel(c); }); };
     var ev = G.event.info(), logged = !!G.cloud.user;
     if (ev) group('🔥 Evento em andamento', [['⚔️ Entrar', G.event.join], ['Encerrar evento', G.event.stop]], 'Vida do Colosso: ' + Math.ceil(ev.left) + ' de ' + ev.hp);
     else group('🔥 Evento global: Colosso do Eclipse', [
@@ -112,7 +116,6 @@
       G.state.admin = true;
       G.save();
       show();
-      if (G.gifts) G.gifts.mostrar();
       return 'Poderes de ADM liberados! Feche a loja e toque em 🛠️ ADM.';
     }
   };

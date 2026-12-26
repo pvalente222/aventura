@@ -79,10 +79,13 @@
   var TIPOS = [['gold', 'Ouro', 'Quanto ouro?', '1000'], ['xp', 'XP', 'Quanto XP?', '1000'], ['level', 'Níveis', 'Quantos níveis?', '1'], ['pet', 'Pet', 'Estrelas (1 a 3)', '1'],
     ['weapon', 'Espada / arma', 'Melhoria (0 a 10)', '0'], ['armor', 'Armadura', 'Melhoria (0 a 10)', '0'], ['item', 'Poção / item', 'Quantidade', '5'], ['class', 'Classe', 'Estrelas (1 a 5)', '1']];
 
-  function panel(c) {
+  function panel(c, voltar) {
     c.textContent = '';
     var card = el('div', 'card gold doar', null, c), logado = !!G.cloud.user;
     el('h3', null, '🎁 Doar', card);
+    var v = el('button', 'btn voltar', 'Voltar', card);
+    v.type = 'button';
+    v.onclick = voltar;
     function campo(titulo, lista, valor, mudou) {
       var l = el('label', null, titulo, card), s = el('select', null, null, l);
       lista.forEach(function (o) { var op = el('option', null, o[1], s); op.value = o[0]; });
@@ -106,7 +109,7 @@
       }).catch(function () {});
     }
     var info = TIPOS.filter(function (t) { return t[0] === tipo; })[0];
-    campo('O que doar', TIPOS.map(function (t) { return [t[0], t[1]]; }), tipo, function (v) { tipo = v; qual = ''; qtd = ''; panel(c); });
+    campo('O que doar', TIPOS.map(function (t) { return [t[0], t[1]]; }), tipo, function (v) { tipo = v; qual = ''; qtd = ''; panel(c, voltar); });
     var lista = opcoes(tipo);
     if (lista.length) {
       if (!lista.some(function (o) { return o[0] === qual; })) qual = lista[0][0];
@@ -129,9 +132,8 @@
     };
   }
 
-  function mostrar() { if (G.state && G.state.admin) G.ui.addPanel('doar', '🎁 Doar', panel); }
-  G.bus.on('map', function () { mostrar(); ouvir(); });
+  G.bus.on('map', ouvir);
   G.cloud.onUser(function () { if (G.state && G.state.mapId) setTimeout(ouvir, 3000); });
 
-  G.gifts = { mostrar: mostrar, aplicar: aplicar };
+  G.gifts = { panel: panel, aplicar: aplicar };
 })();
