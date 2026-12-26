@@ -515,25 +515,19 @@
     });
   }
 
-  /* poções de bônus direto na tela: toque para usar e veja o tempo que falta */
+  /* na tela aparece só o tempo do bônus ativo; a poção é usada pela Mochila */
   function boosts(pai) {
     var box = el('div', 'boosts', null, pai);
-    [['pocao_xp', 'xp', '📘', 'XP em dobro'], ['pocao_ouro', 'gold', '🍯', 'Ouro em dobro']].forEach(function (x) {
-      var b = btn('', function () {
-        var s = G.state;
-        if (s.buffs && s.buffs[x[1]] > 0) toast(x[3] + ' já está ativo!');
-        else { G.prog.useItem(x[0]); ver(); }
-      }, box, 'boost');
-      el('i', null, x[2], b);
-      var nome = el('b', null, x[3], b), info = el('small', null, '', b), antes = '';
+    [['xp', '📘', 'XP em dobro'], ['gold', '🍯', 'Ouro em dobro']].forEach(function (x) {
+      var b = el('div', 'boost', null, box);
+      el('i', null, x[1], b);
+      el('b', null, x[2], b);
+      var info = el('small', null, '', b), antes = '';
       function ver() {
-        var s = G.state;
-        if (!s) { b.hidden = true; return; }
-        var falta = (s.buffs && s.buffs[x[1]]) || 0, tem = (s.inventory && s.inventory[x[0]]) || 0;
-        b.hidden = !(falta > 0 || tem > 0);
-        var txt = falta > 0 ? Math.floor(falta / 60) + ':' + ('0' + Math.floor(falta % 60)).slice(-2) : 'Usar (' + tem + ')';
+        var falta = (G.state && G.state.buffs && G.state.buffs[x[0]]) || 0;
+        b.hidden = !(falta > 0);
+        var txt = falta > 0 ? Math.floor(falta / 60) + ':' + ('0' + Math.floor(falta % 60)).slice(-2) : '';
         if (txt !== antes) info.textContent = antes = txt;
-        b.classList.toggle('on', falta > 0);
       }
       ver();
       setInterval(ver, 500);
