@@ -7,7 +7,8 @@
     ['forca', '💪', 'Força', '+2 de ataque'], ['vida', '💚', 'Vitalidade', '+12 de HP'], ['defesa', '🛡️', 'Resistência', '+1 de defesa'],
     ['energia', '🔷', 'Energia', '+5 de MP'], ['agilidade', '💨', 'Agilidade', '+1,5% de velocidade'], ['sorte', '🍀', 'Sorte', '+1,5% de golpe crítico e +2% de ouro']
   ];
-  function w(id, name, atk, level, price, kind, color, crit, boss, desc) { return { id: id, name: name, atk: atk, level: level, price: price, kind: kind, color: color, crit: crit || 0, boss: boss, desc: desc }; }
+  function caro(p) { return Math.round((p <= 500 ? p : p <= 5000 ? p * 1.5 : p * 2) / 10) * 10 || 0; }
+  function w(id, name, atk, level, price, kind, color, crit, boss, desc) { return { id: id, name: name, atk: atk, level: level, price: caro(price), kind: kind, color: color, crit: crit || 0, boss: boss, desc: desc }; }
   var WEAPONS = [
     w('madeira', 'Espada de Treino', 0, 1, 0, 'espada', '#c9975a', 0, null, 'Simples, mas é sua.'),
     w('ferro', 'Espada de Ferro', 7, 3, 250, 'espada', '#dfe8f5', 0, null, 'Forjada por Bruna.'),
@@ -25,7 +26,7 @@
     w('celeste', 'Martelo Celeste', 820, 74, 1400000, 'martelo', '#fff3b0', 0.2, null, 'Pesa como um trovão.'),
     w('infinito', 'Lâmina das Mil Auroras', 1500, 86, 4000000, 'espada', '#ff9ae0', 0.25, null, 'A arma de uma lenda.')
   ];
-  function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: price, color: color }; }
+  function a(id, name, def, hp, level, price, color) { return { id: id, name: name, def: def, hp: hp, level: level, price: caro(price), color: color }; }
   var ARMORS = [
     a('tecido', 'Roupa de Viagem', 0, 0, 1, 0, null), a('couro', 'Colete de Couro', 3, 20, 3, 200, '#a8692f'),
     a('ferro', 'Cota de Ferro', 7, 50, 7, 900, '#b8c0d4'), a('cristal', 'Armadura de Cristal', 12, 100, 12, 2800, '#6fd0ff'),

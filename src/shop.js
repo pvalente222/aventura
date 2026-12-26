@@ -186,7 +186,7 @@
       el('p', null, 'Choca um pet ao acaso. Repetidos servem para evoluir.', c);
       var row = el('div', 'row center', null, c), odds = G.pets.eggOdds;
       Object.keys(odds).forEach(function (k) { el('span', 'rank', k + ' ' + odds[k] + '%', row).style.background = G.pets.color[k]; });
-      button('Chocar por ' + price(1500), G.state.gold < 1500, function () { var m = G.pets.egg(); redraw(); if (m) say(m); }, c).classList.add('buy');
+      button('Chocar por ' + price(2250), G.state.gold < 2250, function () { var m = G.pets.egg(); redraw(); if (m) say(m); }, c).classList.add('buy');
     },
     premios: function (body, redraw, say) {
       var st = dailyStatus();
