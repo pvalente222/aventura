@@ -260,7 +260,9 @@
       var card = el('div', 'card', null, c);
       el('h3', null, it.emoji + ' ' + it.name + ' × ' + inv[id], card);
       el('p', null, it.desc, card);
-      if (it.heal || it.mana) btn('Usar', function () { G.prog.useItem(id); bag(c); refresh(); }, card);
+      var falta = it.buff && G.state.buffs && G.state.buffs[it.buff];
+      if (falta > 0) el('p', 'hint', 'Ativa: faltam ' + Math.floor(falta / 60) + ':' + ('0' + Math.floor(falta % 60)).slice(-2), card);
+      if (it.heal || it.mana || it.buff) btn('Usar', function () { G.prog.useItem(id); bag(c); refresh(); }, card);
     });
     if (!any) el('div', 'card', 'Sua mochila está vazia.', c);
   }
