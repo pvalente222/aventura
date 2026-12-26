@@ -124,6 +124,7 @@
     s.atk = Math.round(10 + 2.5 * n + 0.08 * n * n);
     s.def = Math.round(3 + 1.5 * n + 0.02 * n * n);
     if (G.gear) G.gear.apply(s);
+    if (G.classes) G.classes.apply(s);
     s.hp = s.hp == null ? s.maxHp : Math.min(s.hp, s.maxHp);
     s.mp = s.mp == null ? s.maxMp : Math.min(s.mp, s.maxMp);
     emit('stats');

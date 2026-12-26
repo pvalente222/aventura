@@ -390,8 +390,8 @@ th.t0{color:#e8b585}th.t1{color:#8be895}th.t2{color:#8cc8ff}th.t3{color:#ffd95a}
 @media (orientation:landscape) and (max-height:600px){
 .layer>.body{max-width:960px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 /* listas compridas lado a lado */
-.layer:is([data-p="atributos"],[data-p="equip"],[data-p="jornada"],[data-p="missoes"],[data-p="poderes"],[data-p="baus"],[data-p="ajuda"],[data-p="mochila"])>.body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;column-gap:6px}
-.layer:is([data-p="atributos"],[data-p="equip"],[data-p="jornada"],[data-p="missoes"],[data-p="poderes"],[data-p="baus"],[data-p="ajuda"],[data-p="mochila"])>.body>:is(h2,.card.gold){grid-column:1/-1}
+.layer:is([data-p="atributos"],[data-p="classes"],[data-p="equip"],[data-p="jornada"],[data-p="missoes"],[data-p="poderes"],[data-p="baus"],[data-p="ajuda"],[data-p="mochila"])>.body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;column-gap:6px}
+.layer:is([data-p="atributos"],[data-p="classes"],[data-p="equip"],[data-p="jornada"],[data-p="missoes"],[data-p="poderes"],[data-p="baus"],[data-p="ajuda"],[data-p="mochila"])>.body>:is(h2,.card.gold){grid-column:1/-1}
 .layer[data-p="atributos"]>.body{grid-template-columns:repeat(2,minmax(0,1fr))}
 .layer[data-p="mochila"]>.body>.card:only-child{grid-column:1/-1}
 }

@@ -272,7 +272,7 @@
       return false;
     }
     s.mp -= cost;
-    cooldowns[powerId] = num(p.cooldown, 1);
+    cooldowns[powerId] = num(p.cooldown, 1) * (1 - num(s.cdr, 0));
     emit('stats');
     return true;
   }
